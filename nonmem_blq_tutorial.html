@@ -1,9 +1,7 @@
-BLQ handling
-
 <!DOCTYPE html>
 <html lang="en-US" dir="ltr">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>BLQ data in NONMEM: Beal's M1&#8211;M7, explained</title>
@@ -66,6 +64,7 @@ code{font-family:var(--font-mono);font-size:.84em;background:var(--surface-2);pa
 .more:hover::after{transform:translateX(3px)}
 /* global nav */
 nav.toc{position:sticky;inset-block-start:0;z-index:50;height:52px;background:var(--nav-bg);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-block-end:1px solid var(--nav-line);transition:background .4s var(--ease),color .4s var(--ease),border-color .4s var(--ease)}
+.home-link{font-size:12px;color:var(--text);opacity:.8;white-space:nowrap;padding-inline-end:16px;border-inline-end:1px solid var(--nav-line);margin-inline-end:-8px}.home-link:hover{opacity:1;color:var(--accent);text-decoration:none}
 .toc-inner{display:flex;align-items:center;height:52px;gap:24px;max-width:var(--maxw);margin-inline:auto;padding-inline:22px}
 .brand{font-size:21px;font-weight:600;color:var(--text);letter-spacing:.011em;white-space:nowrap}
 .brand:hover{text-decoration:none}
@@ -327,11 +326,88 @@ table.mini{background:var(--bg-alt)}
  .dark-panel{clip-path:none;background:#fff;color:#000;--text:#1d1d1f;--surface:#f5f5f7;--muted:#6e6e73;--text-2:#424245}
  .stack-card{position:static;transform:none!important;box-shadow:none;border:1px solid #ddd}.mdetail[hidden]{display:block!important}.mdetail{break-inside:avoid}figure.code{position:static}pre{white-space:pre-wrap}
  .hero-visual{transform:none!important}.hero-visual .pred{stroke-dashoffset:0;animation:none}.hero-visual .pop,.hero-visual .late{opacity:1;animation:none}.cmp{grid-template-columns:repeat(4,1fr)}}
+
+/* ================= THEME: Daylight Spectrum (v1.2, Dec. 2026) =================
+   Same block in every page of the NONMEM Learning Series.
+   To re-colour the whole series: edit the values in the first :root{} below
+   and paste this whole block into each page (replace the old block).        */
+:root{
+  /* core palette: change these */
+  --t-bg:#ffffff;        /* page background */
+  --t-bg-alt:#f5f5f7;    /* alternate sections, cards, former dark panels */
+  --t-card:#ffffff;      /* cards that sit on grey sections */
+  --t-card-2:#e8e8ed;    /* chips, inline code */
+  --t-line:#d2d2d7;      /* hairlines */
+  --t-line-2:#b0b0b8;
+  --t-text:#1d1d1f;      /* main text: near-black */
+  --t-text-2:#424245;
+  --t-muted:#6e6e73;
+  --t-ink-btn:#1d1d1f;   /* primary buttons */
+  --t-accent:#00857c;    /* links and highlights */
+  --t-accent-2:#006b64;
+  --t-accent-soft:#e1f3f0;
+  --t-on-accent:#ffffff;
+  --t-warm:#b8631a;      /* BLQ / warning colour */
+  --t-warm-soft:#fbefe3;
+  --t-blue:#3d5a80;
+  --t-violet:#7a5aa8;
+  --t-code:#1d1d1f;      /* code blocks stay dark */
+  --t-rainbow:linear-gradient(90deg,#e5484d 0%,#f76b15 20%,#d9a400 38%,#30a46c 56%,#0090ff 76%,#8e4ec6 100%);
+
+  /* mapping onto each page's own variables: normally leave alone */
+  --bg:var(--t-bg);--bg-alt:var(--t-bg-alt);--card:var(--t-card);--surface:var(--t-bg-alt);--surface-2:var(--t-card-2);
+  --text:var(--t-text);--text-2:var(--t-text-2);--muted:var(--t-muted);--faint:var(--t-line);
+  --line:var(--t-line);--line-strong:var(--t-line-2);--line-2:var(--t-line-2);
+  --accent:var(--t-accent);--accent-2:var(--t-accent-2);--accent-soft:var(--t-accent-soft);--on-accent:var(--t-on-accent);
+  --accent-ink:var(--t-on-accent);--accent-line:#9fd6cf;
+  --grad-a:#0090ff;--grad-b:var(--t-violet);
+  --slate:var(--t-blue);--warn:var(--t-warm);--warn-soft:var(--t-warm-soft);--violet:var(--t-violet);--bad:#c0392b;
+  --s1:var(--t-accent);--s2:var(--t-blue);--s3:var(--t-violet);--s4:var(--t-warm);
+  --code-bg:var(--t-code);--code-fg:#f5f5f7;--code-dim:#86868b;
+  --nav-bg:rgba(255,255,255,.8);--nav-line:rgba(0,0,0,.08);
+  /* Minimization Explorer names */
+  --ink:var(--t-text);--ink-2:var(--t-text-2);--navy:var(--t-code);--navy-2:#2c2c2e;
+  --teal:var(--t-accent);--teal-deep:var(--t-accent-2);--mint:#6ee2d2;
+  --good:#0f7b4a;--good-soft:#e5f4ec;--bad-soft:#fcebe9;
+  --code-ink:#d5dde8;--code-hl:#5fd4c4;
+}
+html{color-scheme:light}
+::selection{background:#dbe7ff}
+/* rainbow text replaces the two-colour gradient */
+.grad{background-image:var(--t-rainbow)}
+/* primary buttons: near-black pills */
+.pill:not(.ghost),.b.primary{background:var(--t-ink-btn);color:#fff}
+.pill:not(.ghost):hover,.b.primary:hover:not(:disabled){background:#000;border-color:#000;color:#fff}
+.b.primary{border-color:var(--t-ink-btn)}
+/* hint of rainbow: hairlines on the top bar, under the hero and above the footer */
+nav.toc{position:sticky;inset-block-start:0;z-index:50}
+nav.toc::after,.hero::after,footer.fat::before{content:"";display:block;height:2px;background:var(--t-rainbow);opacity:.85}
+nav.toc::after{position:absolute;inset-inline:0;inset-block-end:-1px;height:1px}
+footer.fat::before{margin-block:-44px 42px}
+/* former dark panels become soft grey with dark text */
+.g-item.dark,.lesson.dark,.tile.dark,.sec.alt .tile.dark,.dark-panel{background:var(--t-bg-alt);color:var(--t-text);
+  --bg:var(--t-bg-alt);--bg-alt:var(--t-bg);--surface:var(--t-bg);--surface-2:var(--t-card-2);--line:var(--t-line);
+  --text:var(--t-text);--text-2:var(--t-text-2);--muted:var(--t-muted);--accent:var(--t-accent);--warn:var(--t-warm);
+  --grad-a:#0090ff;--grad-b:var(--t-violet);--on-accent:#fff}
+.sec.alt .tile.dark,.sec.alt .tile{background:var(--t-card)}
+.tile.dark h3{color:var(--t-text)}
+.g-item.dark .pb{fill:var(--t-bg-alt)}
+.lesson.dark .kind{color:var(--t-accent)}
+nav.toc.on-dark{--nav-bg:rgba(255,255,255,.8);--nav-line:rgba(0,0,0,.08);--text:var(--t-text);--accent:var(--t-accent)}
+/* lesson cards on the home page */
+.lesson{background:var(--t-bg-alt)}
+.lesson .lesson-art,.lesson.dark .lesson-art{background:var(--t-bg)}
+.lesson:hover{box-shadow:0 20px 50px -24px rgba(0,0,0,.22)}
+/* carousel controls */
+.dots,.g-play{background:rgba(210,210,215,.64)}
+.dot{background:rgba(0,0,0,.42)}
+/* ================= END THEME ================= */
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="toc" aria-label="Page"><div class="toc-inner">
+  <a class="home-link" href="index.html" aria-label="Back to NONMEM Learning Series home">&#8249; Series</a>
   <a class="brand" href="#top">BLQ in NONMEM</a>
   <ol><li><a class="lnk" href="#summary">Overview</a></li><li><a class="lnk" href="#problem">The problem</a></li><li><a class="lnk" href="#maths">Maths</a></li><li><a class="lnk" href="#explorer">Explorer</a></li><li><a class="lnk" href="#compare">Compare</a></li><li><a class="lnk" href="#choose">Workflow</a></li><li><a class="lnk" href="#practice">Tips</a></li></ol>
   <a class="pill sm" href="#explorer">Try it</a>
@@ -640,11 +716,11 @@ IF (CUMD.LT.1E-30) CUMD = 1E-30</pre></article><article class="tile  reveal"><h3
   <div class="fcols">
     <div><h3>Learn</h3><ul><li><a href="#summary">Plain-language summary</a></li><li><a href="#problem">Why BLQ matters</a></li><li><a href="#maths">The likelihood maths</a></li><li><a href="#choose">Choosing a method</a></li></ul></div>
     <div><h3>Methods</h3><ul><li><a href="#explorer" data-goto="M1">M1 &#183; Discard</a></li><li><a href="#explorer" data-goto="M2">M2 &#183; Discard + condition</a></li><li><a href="#explorer" data-goto="M3">M3 &#183; Censored likelihood</a></li><li><a href="#explorer" data-goto="M4">M4 &#183; Censored, positive</a></li><li><a href="#explorer" data-goto="M5">M5 &#183; Impute LLOQ/2</a></li><li><a href="#explorer" data-goto="M6">M6 &#183; First BLQ = LLOQ/2</a></li><li><a href="#explorer" data-goto="M7">M7 &#183; First BLQ = 0</a></li></ul></div>
-    <div><h3>Resources</h3><ul><li><a href="#compare">Comparison</a></li><li><a href="#practice">Practical tips</a></li><li><a href="#refs">References</a></li><li><a href="#top">Back to top</a></li></ul></div>
+    <div><h3>Resources</h3><ul><li><a href="#compare">Comparison</a></li><li><a href="#practice">Practical tips</a></li><li><a href="#refs">References</a></li><li><a href="#top">Back to top</a></li><li><a href="index.html">&#8249; Series home</a></li></ul></div>
     <div><h3>About this page</h3><p style="margin:0">An educational guide for population PK modellers. Example data are simulated for illustration.</p></div>
   </div>
   <div class="fbot"><p>Code snippets are templates: adapt THETA numbering, data items and error model to your project, and verify against your NONMEM version&#8217;s Users Guide. Not regulatory advice.</p><!-- AUTHOR & VERSION: edit the line below -->
-  <p class="sig">Ruichao Xu &#183; v1.0</p></div>
+  <p class="sig">Ruichao Xu &#183; v1.2 &#183; Dec. 2026</p></div>
 </div></footer>
 <script>
 (function(){
