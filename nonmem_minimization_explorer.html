@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>NONMEM Minimization Explorer: an interactive guide for new learners</title>
+<style>
+:root{
+  --bg:#f6f7f9;--surface:#ffffff;--surface-2:#f1f3f6;--ink:#121826;--ink-2:#3b4558;--muted:#6b7487;
+  --line:#e4e7ec;--line-2:#d3d8e0;
+  --accent:#00857c;--accent-ink:#ffffff;--accent-soft:#e6f4f2;--accent-line:#a8dcd6;
+  --good:#0f7b4a;--good-soft:#e7f5ee;--bad:#b42318;--bad-soft:#fdecea;
+  --code-bg:#0d1420;--code-ink:#d5dde8;--code-dim:#66748a;--code-hl:#5fd4c4;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+  --shadow-lg:0 8px 24px rgba(16,24,40,.08);
+  --r-sm:8px;--r:12px;--r-lg:16px;
+  --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --font-display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c1016;--surface:#141a23;--surface-2:#1b2330;--ink:#eef2f7;--ink-2:#c5cdd9;--muted:#8a95a8;
+    --line:#232c3a;--line-2:#2e3949;
+    --accent:#2cc4b4;--accent-ink:#04201d;--accent-soft:#10302d;--accent-line:#1d5a54;
+    --good:#4ade80;--good-soft:#11291c;--bad:#f87171;--bad-soft:#2d1414;
+    --code-bg:#080c12;--shadow:0 1px 2px rgba(0,0,0,.3);--shadow-lg:0 8px 24px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);padding:0 5px;border-radius:5px}
+.container{max-inline-size:1440px;margin-inline:auto;padding-inline:28px}
+
+/* ---------- hero ---------- */
+.hero{padding-block:44px 28px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.eyebrow::before{content:"";inline-size:18px;block-size:2px;background:var(--accent);border-radius:2px}
+.hero h1{font-family:var(--font-display);font-size:clamp(28px,3.2vw,40px);line-height:1.12;letter-spacing:-.02em;margin:10px 0 12px;font-weight:700}
+.hero p.lede{margin:0;color:var(--ink-2);font-size:16.5px;max-inline-size:780px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-block-start:18px}
+.fact{font-size:12.5px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:5px 12px}
+.fact b{color:var(--ink);font-weight:600}
+
+/* ---------- sticky stepper ---------- */
+.stepbar{position:sticky;inset-block-start:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-block:1px solid var(--line)}
+.stepbar .container{display:flex;align-items:center;gap:16px;padding-block:10px}
+.stepbar .lbl{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;text-transform:uppercase;letter-spacing:.06em}
+.flow{display:flex;gap:0;align-items:stretch;flex:1;overflow-x:auto;scrollbar-width:none}
+.stage{flex:1 1 0;min-inline-size:118px;display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--ink-2);padding:6px 10px;border-radius:var(--r-sm);text-align:start;cursor:pointer;font:inherit;position:relative;transition:background .15s,color .15s}
+.stage+.stage::before{content:"";position:absolute;inset-inline-start:-6px;inset-block-start:50%;inline-size:10px;block-size:1px;background:var(--line-2)}
+.stage:hover{background:var(--surface-2)}
+.stage .n{flex:none;inline-size:24px;block-size:24px;border-radius:50%;border:1.5px solid var(--line-2);background:var(--surface);color:var(--muted);display:grid;place-items:center;font-size:12px;font-weight:700;transition:all .15s}
+.stage .t{font-size:12.5px;font-weight:600;line-height:1.2}
+.stage .d{display:none}
+.stage.loop .n{border-style:dashed}
+.stage.viewing{background:var(--surface);box-shadow:var(--shadow);color:var(--ink)}
+.stage.active{color:var(--ink)}
+.stage.active .n{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 4px var(--accent-soft)}
+
+/* ---------- layout ---------- */
+main.container{display:grid;gap:22px;padding-block:24px 56px}
+.grid{display:grid;gap:22px}
+.g-work{grid-template-columns:300px minmax(0,1fr) 340px;align-items:start}
+.g-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.g-inner{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+@media (max-width:1280px){.g-work{grid-template-columns:290px minmax(0,1fr)}.g-work .side-r{grid-column:1/-1;position:static}}
+@media (max-width:900px){.g-work,.g-2,.g-inner{grid-template-columns:1fr}.stepbar .lbl{display:none}}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:22px}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-block-end:14px}
+.card-h h2{margin:0;font-family:var(--font-display);font-size:17px;font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.num{display:inline-grid;place-items:center;inline-size:24px;block-size:24px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:700;flex:none}
+.sub{color:var(--muted);font-size:13.5px;margin:4px 0 0;max-inline-size:72ch}
+h3.mini{margin:18px 0 8px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.badge{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--surface-2);color:var(--muted);margin-inline-start:6px;border:1px solid var(--line)}
+.note{font-size:13px;color:var(--muted);line-height:1.55}
+
+/* ---------- controls ---------- */
+.field{margin-block-end:16px}
+.field>label,.flabel{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-block-end:7px}
+.val{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{display:block;text-align:center;padding:7px 4px;border-radius:7px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s;line-height:1.2}
+.seg label small{display:block;font-size:10.5px;font-weight:500;opacity:.8}
+.seg input:checked+label{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.seg input:focus-visible+label{outline:2px solid var(--accent);outline-offset:1px}
+input[type=range]{inline-size:100%;accent-color:var(--accent);margin:0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.b{font:inherit;font-size:13px;font-weight:600;padding:9px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);cursor:pointer;transition:all .15s}
+.b:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.b.primary{grid-column:1/-1;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);padding:11px}
+.b.primary:hover:not(:disabled){filter:brightness(1.07);color:var(--accent-ink)}
+.b.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.b:disabled{opacity:.45;cursor:default}
+.b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.divider{block-size:1px;background:var(--line);margin-block:18px}
+.chk{display:flex;gap:9px;align-items:center;font-size:13px;color:var(--ink-2);margin-block-start:10px;cursor:pointer}
+.chk input{accent-color:var(--accent);inline-size:15px;block-size:15px}
+.status{margin-block-start:16px;padding:11px 13px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:13px;color:var(--ink-2);line-height:1.5}
+.status b{color:var(--accent)}
+.status.ok{background:var(--good-soft);border-color:transparent}.status.ok b{color:var(--good)}
+.status.bad{background:var(--bad-soft);border-color:transparent}.status.bad b{color:var(--bad)}
+details.ctlx{margin-block-start:14px;border:1px solid var(--line);border-radius:10px;background:transparent;padding:0}
+details.ctlx summary{padding:10px 13px;font-size:13px}
+details.ctlx pre{margin:0 8px 8px}
+
+/* ---------- explainer ---------- */
+.side-r{position:sticky;inset-block-start:70px}
+.explain h4{margin:0 0 10px;font-family:var(--font-display);font-size:18px;letter-spacing:-.01em;line-height:1.3}
+.explain p{margin:0 0 10px;color:var(--ink-2);font-size:14px}
+.explain ul{margin:0 0 10px;padding-inline-start:18px;color:var(--ink-2);font-size:14px}
+.explain li{margin-block-end:6px}
+.explain li::marker{color:var(--accent)}
+.explain .formula{background:var(--accent-soft);border-radius:8px;padding:10px 12px;text-align:center;font-size:13.5px;color:var(--ink)}
+.navx{display:flex;justify-content:space-between;margin-block-start:14px;padding-block-start:14px;border-block-start:1px solid var(--line)}
+
+/* ---------- code ---------- */
+pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;font:12px/1.6 var(--mono);overflow:auto;margin:0;white-space:pre}
+.term{border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.term-h{display:flex;align-items:center;gap:6px;background:#161e2b;padding:9px 12px;color:#8a97ab;font:12px var(--mono)}
+.term-h i{inline-size:10px;block-size:10px;border-radius:50%;background:#3a4556;display:inline-block}
+.term-h span{margin-inline-start:8px}
+.term pre.code{border-radius:0;block-size:400px}
+.dim{color:var(--code-dim)}.hl{color:var(--code-hl)}.okc{color:#86efac}.badc{color:#fca5a5}
+
+/* ---------- canvas & legend ---------- */
+canvas{display:block;inline-size:100%;border-radius:10px}
+.wrap{position:relative}
+.overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(13,20,32,.55);color:#fff;font-weight:600;border-radius:10px;backdrop-filter:blur(2px)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin-block-start:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{inline-size:10px;block-size:10px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.sw.line{inline-size:16px;block-size:3px;border-radius:2px;box-shadow:none}
+.sw.dash{inline-size:16px;block-size:0;border-block-start:2px dashed var(--muted);border-radius:0;box-shadow:none}
+.readout{font-size:12.5px;color:var(--muted);margin-block-start:10px;font-variant-numeric:tabular-nums;padding:8px 12px;background:var(--surface-2);border-radius:8px}
+
+/* ---------- kpis & tables ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-block-end:16px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .k{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-block-start:2px;letter-spacing:-.01em}
+table.t{border-collapse:collapse;inline-size:100%;font-size:13px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border-block-end:1px solid var(--line);padding:8px 10px;text-align:end}
+table.t th:first-child,table.t td:first-child{text-align:start}
+table.t thead th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;background:var(--surface-2)}
+table.t thead th:first-child{border-start-start-radius:8px}table.t thead th:last-child{border-start-end-radius:8px}
+table.t tr.sel td{background:var(--accent-soft)}
+table.t tbody tr.click{cursor:pointer}
+table.t tbody tr.click:hover td{background:var(--surface-2)}
+.tscroll{max-block-size:240px;overflow:auto;margin-block-start:14px;border-radius:8px}
+select{font:inherit;font-size:13.5px;padding:8px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);inline-size:100%}
+.radio{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin-block-end:14px;flex-wrap:wrap}
+.radio input{position:absolute;opacity:0;pointer-events:none}
+.radio label{padding:6px 12px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.radio input:checked+label{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.empty{display:grid;place-items:center;text-align:center;min-block-size:160px;border:1.5px dashed var(--line-2);border-radius:12px;color:var(--muted);font-size:13.5px;padding:20px}
+
+/* ---------- learn ---------- */
+details.q{border:1px solid var(--line);border-radius:10px;margin-block:8px;background:var(--surface);transition:border-color .15s}
+details.q[open]{border-color:var(--accent-line)}
+details.q summary{cursor:pointer;font-weight:600;font-size:14px;padding:12px 14px;list-style:none;display:flex;gap:10px;align-items:flex-start}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::before{content:"+";flex:none;inline-size:20px;block-size:20px;border-radius:6px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;line-height:1}
+details.q[open] summary::before{content:"–"}
+details.q p{margin:0;padding:0 14px 14px 44px;color:var(--ink-2);font-size:13.5px}
+ol.ex{counter-reset:ex;list-style:none;padding:0;margin:0}
+ol.ex li{counter-increment:ex;position:relative;padding-inline-start:38px;margin-block-end:12px;font-size:14px;color:var(--ink-2)}
+ol.ex li::before{content:counter(ex);position:absolute;inset-inline-start:0;inset-block-start:0;inline-size:26px;block-size:26px;border-radius:50%;border:1.5px solid var(--accent-line);color:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:700}
+ol.ex li b{color:var(--ink)}
+.callout{background:var(--surface-2);border-radius:12px;padding:14px 16px;margin-block-start:18px}
+.callout h3{margin:0 0 8px;font-size:13px}
+.callout ul{margin:0;padding-inline-start:18px}
+.callout li{margin-block-end:5px}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding-block:0 40px}
+</style>
+</head>
+<body>
+<header class="container hero">
+  <span class="eyebrow">Pharmacometrics training · Interactive</span>
+  <h1>NONMEM Minimization Explorer</h1>
+  <p class="lede">See what happens between <code>$ESTIMATION</code> and <code>MINIMIZATION SUCCESSFUL</code>. A simulated PK study is fitted live in your browser, so you can watch the inner loop, the outer loop, the objective function surface and the covariance step.</p>
+  <div class="facts">
+    <span class="fact"><b>12</b> subjects · 4 sparsely sampled</span>
+    <span class="fact"><b>1-cmt</b> IV bolus, 100 mg</span>
+    <span class="fact">True CL <b>5 L/h</b> · V <b>50 L</b></span>
+    <span class="fact"><b>FO · FOCE · FOCE-I</b></span>
+  </div>
+</header>
+
+<nav class="stepbar" aria-label="Estimation steps">
+  <div class="container">
+    <span class="lbl">Process</span>
+    <div class="flow" id="flow"></div>
+  </div>
+</nav>
+
+<main class="container">
+
+<section class="grid g-work">
+  <aside class="card" aria-labelledby="h-setup">
+    <div class="card-h"><h2 id="h-setup"><span class="num">1</span>Run setup</h2></div>
+    <div class="field">
+      <span class="flabel">Estimation method</span>
+      <div class="seg" id="method" role="radiogroup" aria-label="Estimation method">
+        <input type="radio" name="method" id="mFO" value="FO"><label for="mFO">FO<small>METHOD=0</small></label>
+        <input type="radio" name="method" id="mFOCE" value="FOCE"><label for="mFOCE">FOCE<small>METHOD=1</small></label>
+        <input type="radio" name="method" id="mFOCEI" value="FOCEI" checked><label for="mFOCEI">FOCE-I<small>+ INTER</small></label>
+      </div>
+    </div>
+    <div class="field">
+      <label for="nsig">NSIG <span class="val" id="nsigv">3</span></label>
+      <input type="range" id="nsig" min="1" max="6" step="1" value="3">
+    </div>
+    <div class="field">
+      <label for="maxeval">MAXEVAL <span class="val" id="maxevalv">200</span></label>
+      <input type="range" id="maxeval" min="5" max="300" step="5" value="200">
+    </div>
+    <div class="field">
+      <label for="speed">Animation speed <span class="val" id="speedv">Medium</span></label>
+      <input type="range" id="speed" min="0" max="4" step="1" value="2">
+    </div>
+    <div class="btns">
+      <button class="b primary" id="bRun" type="button">▶ Run</button>
+      <button class="b" id="bEval" type="button">Next evaluation</button>
+      <button class="b" id="bIter" type="button">Next iteration</button>
+      <button class="b" id="bFinish" type="button">Finish run</button>
+      <button class="b" id="bReset" type="button">Reset</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="follow" checked> Explain each step as it runs</label>
+    <label class="chk"><input type="checkbox" id="verbose" checked> Show every function evaluation</label>
+    <div class="status" id="status"></div>
+    <details class="ctlx">
+      <summary class="note"><b>Equivalent control stream</b></summary>
+      <pre class="code" id="ctl"></pre>
+    </details>
+  </aside>
+
+  <section class="card" aria-labelledby="h-surf">
+    <div class="card-h">
+      <div>
+        <h2 id="h-surf"><span class="num">2</span>Objective function surface</h2>
+        <p class="sub">OFV (−2 log-likelihood) over CL and V, with Ω and σ held fixed. Darker means lower OFV. Click anywhere to start from new initial estimates.</p>
+      </div>
+      <span class="badge" id="surfMethod">FOCE-I</span>
+    </div>
+    <div class="wrap">
+      <canvas id="surf" aria-label="Objective function surface with optimizer path"></canvas>
+      <div class="overlay" id="surfBusy">Computing the surface…</div>
+    </div>
+    <div class="readout" id="hover">Hover over the surface to read off the OFV.</div>
+    <div class="legend">
+      <span><i class="sw" style="background:#ffffff"></i>Accepted iterations</span>
+      <span><i class="sw" style="background:#9ca3af"></i>Line-search trials</span>
+      <span><i class="sw line" style="background:#f97316"></i>Steepest descent (−gradient)</span>
+      <span><i class="sw line" style="background:#38bdf8"></i>Quasi-Newton step</span>
+      <span><i class="sw" style="background:#facc15"></i>True values</span>
+      <span><i class="sw line" style="background:#f472b6"></i>95% ellipse ($COV)</span>
+      <span><i class="sw dash"></i>ΔOFV = 5.99</span>
+    </div>
+  </section>
+
+  <aside class="card side-r" aria-live="polite">
+    <div class="card-h"><h2><span class="num">?</span>What's happening</h2></div>
+    <div class="explain" id="explain"></div>
+    <div class="navx">
+      <button class="b ghost" id="bPrevStage" type="button">← Previous step</button>
+      <button class="b ghost" id="bNextStage" type="button">Next step →</button>
+    </div>
+  </aside>
+</section>
+
+<section class="grid g-2">
+  <div class="card">
+    <div class="card-h"><div><h2><span class="num">3</span>NONMEM-style output</h2><p class="sub">The PRINT=1 blocks from the .lst file. Grey lines are individual function evaluations that NONMEM does not print.</p></div></div>
+    <div class="term"><div class="term-h"><i></i><i></i><i></i><span>run1.lst</span></div><pre class="code" id="console"></pre></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><div><h2><span class="num">4</span>Progress</h2><p class="sub">OFV drops steeply, then flattens. Late iterations add significant digits rather than OFV.</p></div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">Iteration</div><div class="v" id="kIter">–</div></div>
+      <div class="kpi"><div class="k">OFV</div><div class="v" id="kOfv">–</div></div>
+      <div class="kpi"><div class="k">Func. evals</div><div class="v" id="kEval">–</div></div>
+      <div class="kpi"><div class="k">Sig. digits</div><div class="v" id="kSig">–</div></div>
+    </div>
+    <canvas id="hist" aria-label="OFV by iteration"></canvas>
+    <div class="tscroll"><table class="t" id="iterTable"><thead><tr><th>Iter</th><th>CL</th><th>V</th><th>OFV</th><th>|Gradient|</th><th>Evals</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-h">
+    <div><h2><span class="num">5</span>Inside the inner loop: individual η estimates</h2>
+    <p class="sub">Each subject's η̂ balances <b>misfit to their own data</b> against a <b>penalty for straying from the population</b> (Ω). Pick a subject, or click a table row.</p></div>
+    <div style="min-inline-size:240px"><select id="subj" aria-label="Subject"></select></div>
+  </div>
+  <div class="grid g-inner">
+    <div>
+      <h3 class="mini">Concentration–time profile</h3>
+      <canvas id="conc" aria-label="Observed and predicted concentrations"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--ink)"></i>Observed DV</span>
+        <span><i class="sw line" style="background:#9ca3af"></i>PRED (η = 0)</span>
+        <span><i class="sw line" style="background:#00857c"></i>IPRED (η = η̂)</span>
+      </div>
+    </div>
+    <div>
+      <h3 class="mini">Individual objective over (η<sub>CL</sub>, η<sub>V</sub>)</h3>
+      <canvas id="etaPlane" aria-label="Individual objective surface in eta space"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="background:#ffffff"></i>Inner iterations from η = 0</span>
+        <span><i class="sw" style="background:#00d1b2"></i>η̂</span>
+        <span><i class="sw dash"></i>1 SD of Ω</span>
+      </div>
+    </div>
+  </div>
+  <p class="note" id="innerNote" style="margin-block-start:12px"></p>
+  <h3 class="mini">All subjects at the current θ</h3>
+  <table class="t" id="etaTable"><thead><tr><th>Subject</th><th>Samples</th><th>η̂ CL</th><th>η̂ V</th><th>Indiv. CL</th><th>Indiv. V</th><th>Inner iters</th></tr></thead><tbody></tbody></table>
+  <p class="note" style="margin-block-start:10px">η-shrinkage = 1 − SD(η̂)/ω. Sparse subjects' data say little, so their η̂ is pulled toward 0.</p>
+</section>
+
+<section class="grid g-2">
+  <div class="card">
+    <div class="card-h"><div><h2><span class="num">6</span>Covariance step ($COV)</h2><p class="sub">Runs after a successful minimization. A sharp valley at the minimum gives precise estimates; a flat one gives large SEs.</p></div></div>
+    <div class="radio" role="radiogroup" aria-label="Covariance matrix">
+      <input type="radio" name="mat" id="matRS" value="RS" checked><label for="matRS">R⁻¹SR⁻¹ (default)</label>
+      <input type="radio" name="mat" id="matR" value="R"><label for="matR">MATRIX=R</label>
+      <input type="radio" name="mat" id="matS" value="S"><label for="matS">MATRIX=S</label>
+    </div>
+    <div id="covOut"><div class="empty">Run the estimation to completion to see standard errors, correlation and the confidence ellipse.</div></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><div><h2><span class="num">7</span>Compare estimation methods</h2><p class="sub">FO, FOCE and FOCE-I from the same initial estimates: same data, different likelihood approximations.</p></div>
+      <button class="b" id="bCompare" type="button">Run comparison</button></div>
+    <div id="cmpOut"><div class="empty">Click <b>Run comparison</b>. Each method's minimum is then marked on the surface.</div></div>
+  </div>
+</section>
+
+<section class="grid g-2">
+  <div class="card">
+    <div class="card-h"><h2><span class="num">8</span>Check your understanding</h2></div>
+    <details class="q"><summary>Why is the number of function evaluations much larger than the number of iterations?</summary><p>Each iteration needs a gradient. NONMEM gets it by finite differences: one extra OFV evaluation per parameter (more with central differences), plus one or more line-search trials. Every evaluation re-runs the inner loop for all subjects, so cost grows with parameters × subjects.</p></details>
+    <details class="q"><summary>Why do subjects 9–12 have η̂ values closer to 0?</summary><p>With only two samples, their own data barely constrain η, so the Ω penalty dominates and η̂ shrinks toward the population value. High shrinkage makes EBE-based diagnostics (η vs covariate plots, IPRED fits) less reliable.</p></details>
+    <details class="q"><summary>Why might FO give a different minimum from FOCE-I?</summary><p>FO linearizes the model around η = 0 (the typical individual). With sizeable between-subject variability and a nonlinear model, that biases the likelihood. FOCE linearizes around each subject's η̂. INTER also evaluates the residual error at η̂, which matters for proportional or combined error.</p></details>
+    <details class="q"><summary>Set NSIG = 1 and finish the run. Why is the result worse even though it says “successful”?</summary><p>NSIG is a stopping rule, not a quality guarantee. With NSIG = 1 the optimizer stops as soon as it predicts one significant digit, while still partway down the valley (the OFV is roughly 10 points above the true minimum here). Each extra digit costs more iterations. In real, higher-dimensional models, asking for more digits than the OFV can numerically support ends in <i>MINIMIZATION TERMINATED DUE TO ROUNDING ERRORS (ERROR=134)</i>.</p></details>
+    <details class="q"><summary>Minimization was successful but $COV failed. What does that suggest?</summary><p>Usually a surface that is flat or ill-conditioned in some direction: an over-parameterized model, highly correlated parameters, or a saddle point rather than a true minimum. Check the correlation matrix, the condition number and initial-estimate sensitivity.</p></details>
+    <details class="q"><summary>“MINIMIZATION SUCCESSFUL” means I found the best model, right?</summary><p>No. It means the optimizer met its stopping rule at <i>a</i> minimum. Try several initial estimates (click different places on the surface) and confirm they reach the same OFV. Then judge the model with diagnostics.</p></details>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2><span class="num">9</span>Suggested exercises</h2></div>
+    <ol class="ex">
+      <li><b>Watch one iteration.</b> Reset, then click <i>Next evaluation</i> repeatedly. Iteration 0 uses three evaluations (the starting OFV plus two gradient nudges), followed by line-search trials.</li>
+      <li><b>Gradient vs. quasi-Newton.</b> Compare the orange arrow with the blue step. They differ most early on, before the method has learned the curvature.</li>
+      <li><b>Bad starting values.</b> Click a corner of the surface (e.g. CL ≈ 11, V ≈ 25) and finish the run. Count iterations and evaluations.</li>
+      <li><b>Precision vs. effort.</b> Run with NSIG = 1, then 3 and 5. Compare the final OFV and the number of evaluations.</li>
+      <li><b>Budget limits.</b> Set MAXEVAL = 15 to see the “MAX. NO. OF FUNCTION EVALUATIONS EXCEEDED” message.</li>
+      <li><b>Shrinkage.</b> Select subject 10. The data contours are wide, and the prior (dashed ellipse) pulls η̂ toward 0.</li>
+      <li><b>Method bias.</b> Run the comparison. How far is each minimum from the true values (yellow star)?</li>
+    </ol>
+    <div class="callout">
+      <h3>Teaching simplifications</h3>
+      <ul class="note">
+        <li>Only θ<sub>CL</sub> and θ<sub>V</sub> are estimated. Ω (ω²<sub>CL</sub> = 0.09, ω²<sub>V</sub> = 0.04) and σ (15% proportional, 0.05 mg/L additive) are fixed at their true values so the surface can be drawn in 2D.</li>
+        <li>Parameters start at an internal value of 0.1, as in NONMEM's “PARAMETER:” lines, but the transform here is a simple log scale.</li>
+        <li>The outer loop is textbook BFGS with forward-difference gradients and a backtracking line search. NONMEM follows the same ideas but differs in detail.</li>
+        <li>OFVs omit constant terms, as NONMEM does. Data are simulated.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="container">NONMEM Minimization Explorer · teaching tool with simulated data. Not for regulatory or analysis use.</footer>
+
+<script>
+(function(){
+'use strict';
+/* ================= Data simulation ================= */
+var DOSE=100, TRUE=[5,50], OM=[0.09,0.04], SP=0.15, SA=0.05;
+var LIM={cl:[1.5,12], v:[20,120]};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var rnd=mulberry32(20261211);
+function randn(){var u=0;while(u===0)u=rnd();var v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+var RICH=[0.5,1,2,4,6,8,12,24], SPARSE=[2,12];
+var SUBJ=[];
+for(var i=0;i<12;i++){
+  var t=i<8?RICH:SPARSE, e1=randn()*Math.sqrt(OM[0]), e2=randn()*Math.sqrt(OM[1]);
+  var cl=TRUE[0]*Math.exp(e1), v=TRUE[1]*Math.exp(e2), y=[];
+  for(var j=0;j<t.length;j++){var f=DOSE/v*Math.exp(-cl/v*t[j]);var yy=f*(1+SP*randn())+SA*randn();y.push(Math.max(yy,0.01));}
+  SUBJ.push({id:i+1,t:t,y:y,trueEta:[e1,e2]});
+}
+
+/* ================= Model & likelihood ================= */
+function predict(th,eta,t){
+  var CL=th[0]*Math.exp(eta[0]), V=th[1]*Math.exp(eta[1]), k=CL/V, f=[], G=[];
+  for(var j=0;j<t.length;j++){var fj=DOSE/V*Math.exp(-k*t[j]);f.push(fj);G.push([-fj*k*t[j], fj*(k*t[j]-1)]);}
+  return {f:f,G:G};
+}
+function Rv(f){return (SP*f)*(SP*f)+SA*SA;}
+function innerObj(s,th,eta,R0,inter){
+  var p=predict(th,eta,s.t), o=eta[0]*eta[0]/OM[0]+eta[1]*eta[1]/OM[1];
+  for(var j=0;j<s.t.length;j++){var r=s.y[j]-p.f[j];var R=inter?Rv(p.f[j]):R0[j];o+=r*r/R+(inter?Math.log(R):0);}
+  return o;
+}
+function innerGH(s,th,eta,R0,inter){
+  var p=predict(th,eta,s.t), g=[2*eta[0]/OM[0],2*eta[1]/OM[1]], H=[[2/OM[0],0],[0,2/OM[1]]];
+  for(var j=0;j<s.t.length;j++){
+    var f=p.f[j], r=s.y[j]-f, G=p.G[j], R, c;
+    if(inter){R=Rv(f);var Rp=2*SP*SP*f;c=-2*r/R-r*r*Rp/(R*R)+Rp/R;} else {R=R0[j];c=-2*r/R;}
+    g[0]+=c*G[0];g[1]+=c*G[1];
+    H[0][0]+=2*G[0]*G[0]/R;H[0][1]+=2*G[0]*G[1]/R;H[1][1]+=2*G[1]*G[1]/R;
+  }
+  H[1][0]=H[0][1];
+  return {g:g,H:H};
+}
+function solveInner(s,th,inter,R0){
+  var eta=[0,0], path=[[0,0]], o=innerObj(s,th,eta,R0,inter), it=0;
+  for(it=0;it<50;it++){
+    var gh=innerGH(s,th,eta,R0,inter), g=gh.g, H=gh.H;
+    if(Math.hypot(g[0],g[1])<1e-8)break;
+    var det=H[0][0]*H[1][1]-H[0][1]*H[1][0];
+    var d=[-(H[1][1]*g[0]-H[0][1]*g[1])/det, -(-H[1][0]*g[0]+H[0][0]*g[1])/det];
+    var gd=g[0]*d[0]+g[1]*d[1], a=1, ne=null, no=0;
+    while(a>1e-8){ne=[eta[0]+a*d[0],eta[1]+a*d[1]];no=innerObj(s,th,ne,R0,inter);if(no<=o+1e-4*a*gd)break;a*=0.5;}
+    if(a<=1e-8)break;
+    var prev=o;eta=ne;o=no;path.push(eta.slice());
+    if(Math.abs(prev-o)<1e-12)break;
+  }
+  return {eta:eta,path:path,obj:o,iters:path.length-1};
+}
+function subjOFV(s,th,method,wantPost){
+  var p0=predict(th,[0,0],s.t), R0=p0.f.map(Rv), eta=[0,0], path=[[0,0]], iters=0, p=p0, R=R0;
+  if(method!=='FO'){
+    var inter=method==='FOCEI', r=solveInner(s,th,inter,R0);
+    eta=r.eta;path=r.path;iters=r.iters;p=predict(th,eta,s.t);
+    R=inter?p.f.map(Rv):R0;
+  }
+  var q=0,b0=0,b1=0,M00=1/OM[0],M01=0,M11=1/OM[1],ldR=0;
+  for(var j=0;j<s.t.length;j++){
+    var G=p.G[j], e=s.y[j]-p.f[j]+G[0]*eta[0]+G[1]*eta[1], ri=1/R[j];
+    q+=e*e*ri;b0+=G[0]*e*ri;b1+=G[1]*e*ri;M00+=G[0]*G[0]*ri;M01+=G[0]*G[1]*ri;M11+=G[1]*G[1]*ri;ldR+=Math.log(R[j]);
+  }
+  var det=M00*M11-M01*M01, x0=(M11*b0-M01*b1)/det, x1=(-M01*b0+M00*b1)/det;
+  var ofv=ldR+Math.log(OM[0]*OM[1])+Math.log(det)+q-(b0*x0+b1*x1);
+  var out={ofv:ofv,eta:eta,path:path,iters:iters,posthoc:false};
+  if(method==='FO'&&wantPost){var ph=solveInner(s,th,true,R0);out.eta=ph.eta;out.path=ph.path;out.iters=ph.iters;out.posthoc=true;}
+  return out;
+}
+function popOFV(th,method,full){
+  if(!(th[0]>0&&th[1]>0)||!isFinite(th[0])||!isFinite(th[1]))return {ofv:Infinity,per:[],subs:[]};
+  var tot=0, per=[], subs=[];
+  for(var i=0;i<SUBJ.length;i++){var r=subjOFV(SUBJ[i],th,method,full);tot+=r.ofv;per.push(r.ofv);if(full)subs.push(r);}
+  if(!isFinite(tot))tot=Infinity;
+  return {ofv:tot,per:per,subs:subs};
+}
+
+/* ================= Outer loop (quasi-Newton) ================= */
+function thetaOf(u,th0){return [th0[0]*Math.exp(u[0]-0.1), th0[1]*Math.exp(u[1]-0.1)];}
+function inv2(A){var d=A[0][0]*A[1][1]-A[0][1]*A[1][0];return [[A[1][1]/d,-A[0][1]/d],[-A[1][0]/d,A[0][0]/d]];}
+function mul2(A,B){return [[A[0][0]*B[0][0]+A[0][1]*B[1][0],A[0][0]*B[0][1]+A[0][1]*B[1][1]],[A[1][0]*B[0][0]+A[1][1]*B[1][0],A[1][0]*B[0][1]+A[1][1]*B[1][1]]];}
+function mv2(A,x){return [A[0][0]*x[0]+A[0][1]*x[1],A[1][0]*x[0]+A[1][1]*x[1]];}
+function sigDigits(th,thn){var m=Infinity;for(var k=0;k<2;k++){var rel=Math.abs(thn[k]-th[k])/Math.abs(th[k]);m=Math.min(m,rel>0?-Math.log10(rel):12);}return Math.min(m,12);}
+
+function covStep(th,method){
+  var h=[th[0]*2e-3,th[1]*2e-3], n=0;
+  function F(a,b){n++;return popOFV([th[0]+a,th[1]+b],method,false);}
+  var f0=F(0,0), fp0=F(h[0],0), fm0=F(-h[0],0), f0p=F(0,h[1]), f0m=F(0,-h[1]);
+  var fpp=F(h[0],h[1]), fpm=F(h[0],-h[1]), fmp=F(-h[0],h[1]), fmm=F(-h[0],-h[1]);
+  var H=[[ (fp0.ofv-2*f0.ofv+fm0.ofv)/(h[0]*h[0]), (fpp.ofv-fpm.ofv-fmp.ofv+fmm.ofv)/(4*h[0]*h[1]) ],[0,(f0p.ofv-2*f0.ofv+f0m.ofv)/(h[1]*h[1])]];
+  H[1][0]=H[0][1];
+  var Rm=[[H[0][0]/2,H[0][1]/2],[H[1][0]/2,H[1][1]/2]];
+  var S=[[0,0],[0,0]];
+  for(var i=0;i<SUBJ.length;i++){
+    var g0=(fp0.per[i]-fm0.per[i])/(2*h[0])/2, g1=(f0p.per[i]-f0m.per[i])/(2*h[1])/2;
+    S[0][0]+=g0*g0;S[0][1]+=g0*g1;S[1][1]+=g1*g1;
+  }
+  S[1][0]=S[0][1];
+  var detR=Rm[0][0]*Rm[1][1]-Rm[0][1]*Rm[1][0];
+  var res={H:H,R:Rm,S:S,evals:n,ok:(Rm[0][0]>0&&detR>0)};
+  if(res.ok){var Ri=inv2(Rm);res.cov={R:Ri,S:inv2(S),RS:mul2(mul2(Ri,S),Ri)};}
+  return res;
+}
+
+function* optimize(method,th0,nsig,maxeval){
+  var u=[0.1,0.1], evals=0, iter=0, iterEvals=0, h=1e-3;
+  function* ev(uu,purpose){
+    if(evals>=maxeval)return null;
+    evals++;iterEvals++;
+    var th=thetaOf(uu,th0), r=popOFV(th,method,true);
+    yield {type:'eval',u:uu.slice(),theta:th,ofv:r.ofv,subs:r.subs,purpose:purpose,evals:evals,iter:iter};
+    return r;
+  }
+  function* grad(uu,f0){
+    var g=[0,0];
+    for(var k=0;k<2;k++){var up=uu.slice();up[k]+=h;var r=yield* ev(up,'gradient');if(!r)return null;g[k]=(r.ofv-f0)/h;}
+    return g;
+  }
+  function done(status,sd,f,uu){return {type:'done',status:status,theta:thetaOf(uu,th0),ofv:f,iter:iter,evals:evals,sd:sd};}
+  var r0=yield* ev(u,'initial');
+  var f=r0.ofv;
+  if(!isFinite(f)){yield done('rounding',0,f,u);return;}
+  var g=yield* grad(u,f);
+  if(!g){yield done('maxeval',0,f,u);return;}
+  var gn=Math.hypot(g[0],g[1]), sc=Math.min(1,0.3/gn);
+  var B=[[sc,0],[0,sc]];
+  var p=[-(B[0][0]*g[0]+B[0][1]*g[1]),-(B[1][0]*g[0]+B[1][1]*g[1])];
+  yield {type:'iter',iter:0,u:u.slice(),theta:thetaOf(u,th0),ofv:f,g:g.slice(),p:p,evals:evals,iterEvals:iterEvals,sd:null};
+  var sd=0;
+  while(iter<200){
+    iterEvals=0;
+    p=mv2(B,g);p=[-p[0],-p[1]];
+    var pl=Math.hypot(p[0],p[1]);if(pl>1){p=[p[0]/pl,p[1]/pl];}
+    var gp=g[0]*p[0]+g[1]*p[1];
+    if(gp>=0){B=[[sc,0],[0,sc]];p=[-sc*g[0],-sc*g[1]];gp=g[0]*p[0]+g[1]*p[1];}
+    var a=1, accepted=null, un=null;
+    for(var ls=0;ls<14;ls++){
+      un=[u[0]+a*p[0],u[1]+a*p[1]];
+      var rt=yield* ev(un,'linesearch');
+      if(!rt){yield done('maxeval',sd,f,u);return;}
+      if(rt.ofv<=f+1e-4*a*gp){accepted=rt;break;}
+      a*=0.5;
+    }
+    iter++;
+    if(!accepted){iter--;yield done('rounding',sd,f,u);return;}
+    var gnew=yield* grad(un,accepted.ofv);
+    if(!gnew){u=un;f=accepted.ofv;yield done('maxeval',sd,f,u);return;}
+    var s=[un[0]-u[0],un[1]-u[1]], yv=[gnew[0]-g[0],gnew[1]-g[1]], sy=s[0]*yv[0]+s[1]*yv[1];
+    if(sy>1e-12){
+      var rho=1/sy, I=[[1,0],[0,1]];
+      var A1=[[1-rho*s[0]*yv[0],-rho*s[0]*yv[1]],[-rho*s[1]*yv[0],1-rho*s[1]*yv[1]]];
+      var A2=[[1-rho*yv[0]*s[0],-rho*yv[0]*s[1]],[-rho*yv[1]*s[0],1-rho*yv[1]*s[1]]];
+      B=mul2(mul2(A1,B),A2);B[0][0]+=rho*s[0]*s[0];B[0][1]+=rho*s[0]*s[1];B[1][0]+=rho*s[1]*s[0];B[1][1]+=rho*s[1]*s[1];
+    }
+    u=un;f=accepted.ofv;g=gnew;
+    var pn=mv2(B,g);pn=[-pn[0],-pn[1]];
+    var th=thetaOf(u,th0), thn=thetaOf([u[0]+pn[0],u[1]+pn[1]],th0);
+    sd=sigDigits(th,thn);
+    yield {type:'iter',iter:iter,u:u.slice(),theta:th,ofv:f,g:g.slice(),p:pn,evals:evals,iterEvals:iterEvals,sd:sd};
+    if(sd>=nsig||Math.hypot(g[0],g[1])<1e-7){
+      yield done('success',sd,f,u);
+      var cv=covStep(th,method);
+      yield {type:'cov',theta:th,cov:cv};
+      return;
+    }
+  }
+  yield done('maxiter',sd,f,u);
+}
+
+/* ================= State ================= */
+var state={method:'FOCEI',nsig:3,maxeval:200,start:[2.5,95],gen:null,timer:null,running:false,
+  trials:[],iters:[],lastEval:null,lastIter:null,done:null,cov:null,compare:null,selSubj:0,grids:{},finished:false};
+var SPEEDS=[{n:'Very slow',d:900},{n:'Slow',d:450},{n:'Medium',d:200},{n:'Fast',d:60},{n:'Instant',d:0}];
+var speedIdx=2;
+
+/* ================= Stages ================= */
+var STAGES=[
+ {t:'Initial estimates',d:'$THETA, $OMEGA, $SIGMA',
+  h:'<h4>Step 1 · Initial estimates</h4><p>Estimation starts from the values in <code>$THETA</code>, <code>$OMEGA</code> and <code>$SIGMA</code>. NONMEM rescales every parameter to an internal, unconstrained scale where each initial value becomes <b>0.1</b>. That is why iteration 0 prints <code>PARAMETER: 1.0000E-01</code>. Scaling puts all parameters on a similar footing for the search.</p><ul><li>Poor initial estimates mean more iterations, and in harder models a different (local) minimum.</li><li><b>Try it:</b> click a far corner of the surface to start somewhere unrealistic.</li></ul>'},
+ {t:'Inner loop: η̂ per subject',d:'conditional / EBE step',loop:true,
+  h:'<h4>Step 2 · Inner loop: find each subject\'s η̂</h4><p>For the current population parameters, the conditional methods (FOCE, FOCE-I, Laplacian) find each subject\'s most likely random effects, the <b>empirical Bayes estimates (EBEs)</b>. They do this by minimizing:</p><p class="formula"><i>individual misfit to their data</i> + <i>η′ Ω⁻¹ η</i> (penalty for deviating from the population)</p><ul><li>It runs for <b>every subject in every function evaluation</b>, so it dominates run time.</li><li>Sparse data mean a weak data term, so η̂ shrinks toward 0 (<b>shrinkage</b>).</li><li><b>FO skips this step:</b> it evaluates the likelihood at η = 0 and only computes EBEs afterwards (POSTHOC).</li></ul>'},
+ {t:'Compute OFV',d:'−2 log-likelihood (approx.)',loop:true,
+  h:'<h4>Step 3 · Compute the objective function value</h4><p>The likelihood of a subject\'s data requires integrating over all possible η, which has no closed form for nonlinear models. NONMEM approximates it:</p><ul><li><b>FO</b>: linearizes the model around η = 0.</li><li><b>FOCE</b>: linearizes around each subject\'s η̂ from the inner loop.</li><li><b>FOCE-I (INTER)</b>: also evaluates the residual-error variance at η̂. This matters for proportional or combined error, where error depends on the prediction.</li></ul><p>OFV = −2 log L (without constants), summed over subjects. Differences in OFV between nested models are approximately χ²-distributed.</p>'},
+ {t:'Gradient',d:'finite differences',loop:true,
+  h:'<h4>Step 4 · Gradient by finite differences</h4><p>To find a downhill direction, NONMEM nudges each parameter slightly and re-computes the OFV. Each nudge is a full function evaluation, including the inner loop for all subjects. These slopes are printed as <code>GRADIENT:</code>.</p><ul><li>That is why <code>NO. OF FUNC. EVALS.</code> grows much faster than the iteration count.</li><li>A gradient of exactly 0 at iteration 0 flags a parameter that has no influence on the OFV, which is often a coding error.</li><li>At a true minimum, all gradients approach 0.</li></ul>'},
+ {t:'Quasi-Newton step',d:'direction + line search',loop:true,
+  h:'<h4>Step 5 · Choose a step: quasi-Newton + line search</h4><p>Simply following the steepest slope (orange arrow) zig-zags in long, narrow valleys. NONMEM uses a <b>variable-metric (quasi-Newton)</b> method instead. It builds up an estimate of the surface curvature from successive gradients and steps along <b>−B·g</b> (blue), which points along the valley toward the minimum.</p><p>A <b>line search</b> then tries points along that direction (grey dots) until the OFV drops enough. The accepted point becomes the next iteration.</p>'},
+ {t:'Convergence check',d:'NSIG, MAXEVAL',loop:true,
+  h:'<h4>Step 6 · Convergence check</h4><p>After each iteration NONMEM estimates how many significant digits the parameters have. It stops when all reach <code>NSIG</code> (default 3). Possible endings:</p><ul><li><code>MINIMIZATION SUCCESSFUL</code>: the stopping rule was met.</li><li><code>DUE TO MAX. NO. OF FUNCTION EVALUATIONS EXCEEDED</code>: the <code>MAXEVAL</code> budget ran out.</li><li><code>DUE TO ROUNDING ERRORS (ERROR=134)</code>: no further improvement can be found at the requested precision.</li><li><code>PARAMETER ESTIMATE IS NEAR ITS BOUNDARY</code>: an estimate is approaching a bound.</li></ul><p>Successful does not mean correct: always check that other initial estimates reach the same minimum.</p>'},
+ {t:'Covariance step',d:'$COV: R, S, SEs',
+  h:'<h4>Step 7 · Covariance step ($COV)</h4><p>At the minimum, NONMEM measures the curvature of the surface:</p><ul><li><b>R matrix</b>: Hessian (second derivatives) of −log L.</li><li><b>S matrix</b>: sum over subjects of the cross-products of individual gradients.</li><li>Default covariance = <b>R⁻¹ S R⁻¹</b> (“sandwich”). SE = √diagonal; RSE = SE/estimate.</li></ul><p>A narrow valley gives small SEs. A long, flat or tilted valley gives large SEs and high correlation, and the step may fail (e.g. “R MATRIX ALGORITHMICALLY SINGULAR”). The pink ellipse is the Wald 95% region; compare it with the dashed ΔOFV = 5.99 contour.</p>'}
+];
+var flowEl=document.getElementById('flow'), explainEl=document.getElementById('explain'), viewing=0;
+STAGES.forEach(function(s,i){
+  var b=document.createElement('button');b.type='button';b.className='stage'+(s.loop?' loop':'');b.id='st'+i;
+  b.title=s.d;b.innerHTML='<span class="n">'+(i+1)+'</span><span class="t">'+s.t+'</span><span class="d">'+s.d+'</span>';
+  b.addEventListener('click',function(){showExplain(i);});
+  flowEl.appendChild(b);
+});
+function showExplain(i){viewing=i;explainEl.innerHTML=STAGES[i].h;for(var k=0;k<STAGES.length;k++)document.getElementById('st'+k).classList.toggle('viewing',k===i);}
+function setActive(list){for(var k=0;k<STAGES.length;k++)document.getElementById('st'+k).classList.toggle('active',list.indexOf(k)>=0);
+  if(document.getElementById('follow').checked&&list.length)showExplain(list[list.length-1]);}
+showExplain(0);
+
+/* ================= Helpers ================= */
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function fmtE(x){if(!isFinite(x))return '   Infinity ';var s=x.toExponential(4).toUpperCase();var m=s.match(/^(-?)(\d\.\d+)E([+-])(\d+)$/);if(!m)return s;var e=m[4].length<2?'0'+m[4]:m[4];return (m[1]?'-':' ')+m[2]+'E'+m[3]+e;}
+function pad(s,n){s=String(s);while(s.length<n)s=' '+s;return s;}
+function fx(x,d){return isFinite(x)?x.toFixed(d):'∞';}
+var VIRIDIS=[[9,22,44],[14,42,72],[16,66,96],[18,92,112],[20,118,120],[38,144,128],[78,170,140],[128,195,160],[182,219,190],[232,242,228]];
+function ramp(t){t=Math.max(0,Math.min(1,t));var x=t*(VIRIDIS.length-1),i=Math.floor(x),f=x-i;if(i>=VIRIDIS.length-1)return VIRIDIS[VIRIDIS.length-1];var a=VIRIDIS[i],b=VIRIDIS[i+1];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];}
+function setupCanvas(c,ratio){var w=c.clientWidth||600,h=Math.round(w*ratio),dpr=window.devicePixelRatio||1;c.style.height=h+'px';c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);var ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return {ctx:ctx,w:w,h:h};}
+function marching(z,N,M,level,cb){
+  for(var j=0;j<M-1;j++)for(var i=0;i<N-1;i++){
+    var a=z[j*N+i],b=z[j*N+i+1],c=z[(j+1)*N+i+1],d=z[(j+1)*N+i],pts=[];
+    function edge(v1,v2,x1,y1,x2,y2){if((v1<level)!==(v2<level)){var t=(level-v1)/(v2-v1);pts.push([x1+(x2-x1)*t,y1+(y2-y1)*t]);}}
+    edge(a,b,i,j,i+1,j);edge(b,c,i+1,j,i+1,j+1);edge(c,d,i+1,j+1,i,j+1);edge(d,a,i,j+1,i,j);
+    if(pts.length>=2)cb(pts[0],pts[1]);if(pts.length===4)cb(pts[2],pts[3]);
+  }
+}
+function arrow(ctx,x1,y1,x2,y2,col,w,dash){ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);var an=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-9*Math.cos(an-0.4),y2-9*Math.sin(an-0.4));ctx.lineTo(x2-9*Math.cos(an+0.4),y2-9*Math.sin(an+0.4));ctx.closePath();ctx.fill();ctx.restore();}
+
+/* ================= Surface grid ================= */
+var GN=56;
+function computeGrid(method){
+  var z=new Float64Array(GN*GN),mn=Infinity,mi=0;
+  for(var j=0;j<GN;j++)for(var i=0;i<GN;i++){
+    var cl=LIM.cl[0]+(LIM.cl[1]-LIM.cl[0])*i/(GN-1), v=LIM.v[0]+(LIM.v[1]-LIM.v[0])*j/(GN-1);
+    var o=popOFV([cl,v],method,false).ofv;z[j*GN+i]=o;if(o<mn){mn=o;mi=j*GN+i;}
+  }
+  var cl0=LIM.cl[0]+(LIM.cl[1]-LIM.cl[0])*(mi%GN)/(GN-1), v0=LIM.v[0]+(LIM.v[1]-LIM.v[0])*Math.floor(mi/GN)/(GN-1);
+  var best=runSilent(method,[cl0,v0],5,1000);
+  var mx=-Infinity;for(var k=0;k<z.length;k++)if(isFinite(z[k]))mx=Math.max(mx,z[k]);
+  return {z:z,min:Math.min(mn,best.ofv),max:mx,best:best};
+}
+function runSilent(method,start,nsig,maxeval){
+  var g=optimize(method,start,nsig,maxeval),r,last=null,iters=0,done=null,cov=null;
+  while(!(r=g.next()).done){var e=r.value;if(e.type==='iter')iters=e.iter;if(e.type==='done')done=e;if(e.type==='cov')cov=e.cov;}
+  return {theta:done.theta,ofv:done.ofv,status:done.status,iters:done.iter,evals:done.evals,cov:cov};
+}
+function ensureGrid(method,cb){
+  if(state.grids[method]){cb();return;}
+  var ov=document.getElementById('surfBusy');ov.style.display='flex';
+  setTimeout(function(){state.grids[method]=computeGrid(method);ov.style.display='none';cb();},30);
+}
+
+/* ================= Drawing: surface ================= */
+var surf=document.getElementById('surf'), SM={l:54,r:14,t:12,b:42};
+var heatCache={};
+function heatImage(method){
+  if(heatCache[method])return heatCache[method];
+  var G=state.grids[method],oc=document.createElement('canvas');oc.width=GN;oc.height=GN;var octx=oc.getContext('2d'),img=octx.createImageData(GN,GN);
+  var span=Math.log10(1+G.max-G.min);
+  for(var r=0;r<GN;r++)for(var i=0;i<GN;i++){var j=GN-1-r,zz=G.z[j*GN+i],t=isFinite(zz)?Math.log10(1+zz-G.min)/span:1;var c=ramp(t),k=(r*GN+i)*4;img.data[k]=c[0];img.data[k+1]=c[1];img.data[k+2]=c[2];img.data[k+3]=255;}
+  octx.putImageData(img,0,0);heatCache[method]=oc;return oc;
+}
+var SX,SY,PW,PH;
+function drawSurface(){
+  var G=state.grids[state.method];if(!G)return;
+  var s=setupCanvas(surf,0.72),ctx=s.ctx;PW=s.w-SM.l-SM.r;PH=s.h-SM.t-SM.b;
+  SX=function(cl){return SM.l+(cl-LIM.cl[0])/(LIM.cl[1]-LIM.cl[0])*PW;};
+  SY=function(v){return SM.t+(1-(v-LIM.v[0])/(LIM.v[1]-LIM.v[0]))*PH;};
+  var gx=function(i){return SM.l+i/(GN-1)*PW;}, gy=function(j){return SM.t+(1-j/(GN-1))*PH;};
+  ctx.clearRect(0,0,s.w,s.h);
+  ctx.imageSmoothingEnabled=true;ctx.drawImage(heatImage(state.method),SM.l,SM.t,PW,PH);
+  var levels=[1,3.84,5.99,10,30,100,300,1000,3000];
+  levels.forEach(function(L){
+    ctx.save();ctx.strokeStyle=L===5.99?'rgba(255,255,255,0.95)':'rgba(255,255,255,0.35)';ctx.lineWidth=L===5.99?1.8:1;if(L===5.99)ctx.setLineDash([5,4]);
+    ctx.beginPath();marching(G.z,GN,GN,G.min+L,function(p,q){ctx.moveTo(gx(p[0]),gy(p[1]));ctx.lineTo(gx(q[0]),gy(q[1]));});ctx.stroke();ctx.restore();
+  });
+  // axes
+  
+  ctx.fillStyle=css('--muted');ctx.font='12px Segoe UI Variable Text, Segoe UI, system-ui, sans-serif';ctx.textAlign='center';
+  [2,4,6,8,10,12].forEach(function(c){var x=SX(c);ctx.fillText(c,x,SM.t+PH+16);});
+  ctx.fillText('θ CL (L/h)',SM.l+PW/2,SM.t+PH+34);
+  ctx.textAlign='end';[20,40,60,80,100,120].forEach(function(v){ctx.fillText(v,SM.l-6,SY(v)+4);});
+  ctx.save();ctx.translate(14,SM.t+PH/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText('θ V (L)',0,0);ctx.restore();
+  ctx.save();ctx.beginPath();ctx.rect(SM.l,SM.t,PW,PH);ctx.clip();
+  // true
+  star(ctx,SX(TRUE[0]),SY(TRUE[1]),9,'#facc15');
+  // compare markers
+  if(state.compare){['FO','FOCE','FOCEI'].forEach(function(m){var c=state.compare[m];if(!c)return;var x=SX(c.theta[0]),y=SY(c.theta[1]);ctx.fillStyle='#fff';ctx.strokeStyle='#000';ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(x-4,y-4,8,8);ctx.fill();ctx.stroke();ctx.font='bold 12px Segoe UI Variable Text, Segoe UI, sans-serif';ctx.textAlign='start';ctx.lineWidth=3;ctx.strokeText(m==='FOCEI'?'FOCE-I':m,x+7,y-6);ctx.fillText(m==='FOCEI'?'FOCE-I':m,x+7,y-6);});}
+  // trials
+  state.trials.forEach(function(p){ctx.beginPath();ctx.arc(SX(p[0]),SY(p[1]),3,0,7);ctx.fillStyle='rgba(156,163,175,0.9)';ctx.fill();});
+  // path
+  if(state.iters.length){
+    ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,0.6)';ctx.beginPath();state.iters.forEach(function(e,k){var x=SX(e.theta[0]),y=SY(e.theta[1]);k?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
+    ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();
+    state.iters.forEach(function(e,k){var x=SX(e.theta[0]),y=SY(e.theta[1]);ctx.beginPath();ctx.arc(x,y,k===0?6:4,0,7);ctx.fillStyle=k===0?'#fff':'#e5e7eb';ctx.strokeStyle='#000';ctx.lineWidth=1.5;ctx.fill();ctx.stroke();});
+  } else {
+    var x0=SX(state.start[0]),y0=SY(state.start[1]);ctx.beginPath();ctx.arc(x0,y0,6,0,7);ctx.fillStyle='#fff';ctx.strokeStyle='#000';ctx.lineWidth=1.5;ctx.fill();ctx.stroke();
+  }
+  // current eval
+  if(state.lastEval&&!state.finished){var le=state.lastEval;ctx.beginPath();ctx.arc(SX(le.theta[0]),SY(le.theta[1]),8,0,7);ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.stroke();}
+  // arrows at last iteration
+  var li=state.lastIter;
+  if(li&&!state.done){
+    var th=li.theta,x=SX(th[0]),y=SY(th[1]);
+    var dpx=[-li.g[0]*th[0]*PW/(LIM.cl[1]-LIM.cl[0]), li.g[1]*th[1]*PH/(LIM.v[1]-LIM.v[0])],L=Math.hypot(dpx[0],dpx[1]);
+    if(L>0)arrow(ctx,x,y,x+dpx[0]/L*55,y+dpx[1]/L*55,'#f97316',2.5);
+    var pp=li.p,pl=Math.hypot(pp[0],pp[1]);if(pl>1){pp=[pp[0]/pl,pp[1]/pl];}
+    var tn=[th[0]*Math.exp(pp[0]),th[1]*Math.exp(pp[1])];
+    if(Math.hypot(SX(tn[0])-x,SY(tn[1])-y)>4)arrow(ctx,x,y,SX(tn[0]),SY(tn[1]),'#38bdf8',2.5,[6,4]);
+  }
+  // final + ellipse
+  if(state.done){var d=state.done;star(ctx,SX(d.theta[0]),SY(d.theta[1]),7,'#ffffff');}
+  if(state.cov&&state.cov.ok){
+    var C=state.cov.cov[matChoice()],th2=state.done.theta;
+    var a=C[0][0],b=C[0][1],c=C[1][1];if(a>0&&a*c-b*b>0){
+      var l11=Math.sqrt(a),l21=b/l11,l22=Math.sqrt(c-l21*l21),k=Math.sqrt(5.991);
+      ctx.beginPath();for(var q=0;q<=72;q++){var an=q/72*2*Math.PI,ux=Math.cos(an),uy=Math.sin(an);var ex=th2[0]+k*l11*ux,ey=th2[1]+k*(l21*ux+l22*uy);q?ctx.lineTo(SX(ex),SY(ey)):ctx.moveTo(SX(ex),SY(ey));}
+      ctx.strokeStyle='#f472b6';ctx.lineWidth=2.5;ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function star(ctx,x,y,r,col){ctx.beginPath();for(var i=0;i<10;i++){var rr=i%2?r*0.45:r,a=-Math.PI/2+i*Math.PI/5;ctx.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a));}ctx.closePath();ctx.fillStyle=col;ctx.strokeStyle='#000';ctx.lineWidth=1.2;ctx.fill();ctx.stroke();}
+function matChoice(){var r=document.querySelector('input[name=mat]:checked');return r?r.value:'RS';}
+
+surf.addEventListener('mousemove',function(ev){
+  if(!SX)return;var rc=surf.getBoundingClientRect(),x=ev.clientX-rc.left,y=ev.clientY-rc.top;
+  if(x<SM.l||x>SM.l+PW||y<SM.t||y>SM.t+PH){return;}
+  var cl=LIM.cl[0]+(x-SM.l)/PW*(LIM.cl[1]-LIM.cl[0]), v=LIM.v[0]+(1-(y-SM.t)/PH)*(LIM.v[1]-LIM.v[0]);
+  var o=popOFV([cl,v],state.method,false).ofv, G=state.grids[state.method];
+  document.getElementById('hover').textContent='CL = '+cl.toFixed(2)+' L/h,  V = '+v.toFixed(1)+' L  →  OFV = '+fx(o,2)+'  (ΔOFV from minimum = '+fx(o-G.min,2)+')';
+});
+surf.addEventListener('click',function(ev){
+  if(!SX)return;var rc=surf.getBoundingClientRect(),x=ev.clientX-rc.left,y=ev.clientY-rc.top;
+  if(x<SM.l||x>SM.l+PW||y<SM.t||y>SM.t+PH)return;
+  state.start=[LIM.cl[0]+(x-SM.l)/PW*(LIM.cl[1]-LIM.cl[0]), LIM.v[0]+(1-(y-SM.t)/PH)*(LIM.v[1]-LIM.v[0])];
+  state.start=[Math.round(state.start[0]*100)/100,Math.round(state.start[1]*10)/10];
+  reset();
+});
+
+/* ================= History chart ================= */
+function drawHist(){
+  var c=document.getElementById('hist'),s=setupCanvas(c,0.42),ctx=s.ctx,m={l:62,r:12,t:10,b:30},W=s.w-m.l-m.r,H=s.h-m.t-m.b;
+  ctx.clearRect(0,0,s.w,s.h);ctx.strokeStyle=css('--line');ctx.strokeRect(m.l,m.t,W,H);
+  ctx.fillStyle=css('--muted');ctx.font='11.5px Segoe UI Variable Text, Segoe UI, sans-serif';
+  var it=state.iters;if(!it.length){ctx.textAlign='center';ctx.fillText('OFV by iteration appears here',m.l+W/2,m.t+H/2);return;}
+  var n=Math.max(it.length-1,1),ys=it.map(function(e){return e.ofv;}),lo=Math.min.apply(null,ys),hi=Math.max.apply(null,ys);if(hi-lo<1e-6){hi=lo+1;}
+  var X=function(k){return m.l+k/n*W;},Y=function(v){return m.t+(1-(v-lo)/(hi-lo))*H;};
+  ctx.textAlign='end';for(var q=0;q<=4;q++){var v=lo+(hi-lo)*q/4;ctx.fillText(v.toFixed(hi-lo<10?2:0),m.l-6,Y(v)+4);}
+  ctx.textAlign='center';for(var k=0;k<=n;k+=Math.max(1,Math.ceil(n/10)))ctx.fillText(k,X(k),m.t+H+15);ctx.fillText('Iteration',m.l+W/2,m.t+H+28);
+  ctx.strokeStyle=css('--accent');ctx.lineWidth=2;ctx.beginPath();it.forEach(function(e,k){k?ctx.lineTo(X(k),Y(e.ofv)):ctx.moveTo(X(k),Y(e.ofv));});ctx.stroke();
+  it.forEach(function(e,k){ctx.beginPath();ctx.arc(X(k),Y(e.ofv),3,0,7);ctx.fillStyle=css('--accent');ctx.fill();});
+}
+
+/* ================= Inner loop panels ================= */
+var subjSel=document.getElementById('subj');
+SUBJ.forEach(function(s,i){var o=document.createElement('option');o.value=i;o.textContent='Subject '+s.id+' ('+s.t.length+' samples'+(s.t.length<4?', sparse':'')+')';subjSel.appendChild(o);});
+subjSel.addEventListener('change',function(){state.selSubj=+subjSel.value;drawInner();});
+function currentInner(){
+  if(state.lastEval)return {theta:state.lastEval.theta,subs:state.lastEval.subs};
+  var th=state.start,r=popOFV(th,state.method,true);return {theta:th,subs:r.subs};
+}
+function drawInner(){
+  var ci=currentInner(),th=ci.theta,si=state.selSubj,s=SUBJ[si],sub=ci.subs[si];
+  // conc plot
+  var c=document.getElementById('conc'),S=setupCanvas(c,0.62),ctx=S.ctx,m={l:52,r:12,t:10,b:34},W=S.w-m.l-m.r,H=S.h-m.t-m.b;
+  ctx.clearRect(0,0,S.w,S.h);ctx.strokeStyle=css('--line');ctx.strokeRect(m.l,m.t,W,H);
+  var ylo=Math.log(0.02),yhi=Math.log(10);
+  var X=function(t){return m.l+t/24*W;},Y=function(v){return m.t+(1-(Math.log(Math.max(v,0.02))-ylo)/(yhi-ylo))*H;};
+  ctx.fillStyle=css('--muted');ctx.font='11.5px Segoe UI Variable Text, Segoe UI, sans-serif';ctx.textAlign='end';
+  [0.02,0.05,0.1,0.2,0.5,1,2,5,10].forEach(function(v){ctx.fillText(v,m.l-6,Y(v)+4);ctx.strokeStyle='rgba(128,128,128,0.15)';ctx.beginPath();ctx.moveTo(m.l,Y(v));ctx.lineTo(m.l+W,Y(v));ctx.stroke();});
+  ctx.textAlign='center';[0,4,8,12,16,20,24].forEach(function(t){ctx.fillText(t,X(t),m.t+H+15);});ctx.fillText('Time (h)',m.l+W/2,m.t+H+29);
+  ctx.save();ctx.translate(12,m.t+H/2);ctx.rotate(-Math.PI/2);ctx.fillText('Conc. (mg/L, log)',0,0);ctx.restore();
+  function curve(eta,col,w){var tt=[];for(var q=0;q<=96;q++)tt.push(q/4);var p=predict(th,eta,tt);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();tt.forEach(function(t,k){k?ctx.lineTo(X(t),Y(p.f[k])):ctx.moveTo(X(t),Y(p.f[k]));});ctx.stroke();}
+  curve([0,0],'#9ca3af',2);curve(sub.eta,'#00857c',2.5);
+  s.t.forEach(function(t,k){ctx.beginPath();ctx.arc(X(t),Y(s.y[k]),4.5,0,7);ctx.fillStyle=css('--ink');ctx.fill();});
+  // eta plane
+  var c2=document.getElementById('etaPlane'),S2=setupCanvas(c2,0.75),x2=S2.ctx,mm={l:46,r:12,t:10,b:36},W2=S2.w-mm.l-mm.r,H2=S2.h-mm.t-mm.b,E=1.0,N=44;
+  x2.clearRect(0,0,S2.w,S2.h);
+  var inter=state.method!=='FOCE', R0=predict(th,[0,0],s.t).f.map(Rv), z=new Float64Array(N*N), lo=Infinity, hi=-Infinity;
+  for(var j=0;j<N;j++)for(var i=0;i<N;i++){var e=[-E+2*E*i/(N-1),-E+2*E*j/(N-1)],o=innerObj(s,th,e,R0,inter);z[j*N+i]=o;lo=Math.min(lo,o);hi=Math.max(hi,o);}
+  var oc=document.createElement('canvas');oc.width=N;oc.height=N;var oct=oc.getContext('2d'),img=oct.createImageData(N,N);
+  for(var r=0;r<N;r++)for(var i2=0;i2<N;i2++){var jj=N-1-r,t2=Math.log10(1+z[jj*N+i2]-lo)/Math.log10(1+hi-lo),col=ramp(t2),k2=(r*N+i2)*4;img.data[k2]=col[0];img.data[k2+1]=col[1];img.data[k2+2]=col[2];img.data[k2+3]=255;}
+  oct.putImageData(img,0,0);x2.imageSmoothingEnabled=true;x2.drawImage(oc,mm.l,mm.t,W2,H2);
+  var EX=function(e){return mm.l+(e+E)/(2*E)*W2;},EY=function(e){return mm.t+(1-(e+E)/(2*E))*H2;};
+  x2.strokeStyle='rgba(255,255,255,0.35)';x2.lineWidth=1;
+  [0.5,1,2,4,8,16,32].forEach(function(L){x2.beginPath();marching(z,N,N,lo+L,function(p,q){x2.moveTo(mm.l+p[0]/(N-1)*W2,mm.t+(1-p[1]/(N-1))*H2);x2.lineTo(mm.l+q[0]/(N-1)*W2,mm.t+(1-q[1]/(N-1))*H2);});x2.stroke();});
+  x2.strokeStyle=css('--line');x2.strokeRect(mm.l,mm.t,W2,H2);
+  x2.save();x2.setLineDash([5,4]);x2.strokeStyle='#facc15';x2.lineWidth=1.8;x2.beginPath();for(var q=0;q<=60;q++){var a=q/60*2*Math.PI;var px=EX(Math.sqrt(OM[0])*Math.cos(a)),py=EY(Math.sqrt(OM[1])*Math.sin(a));q?x2.lineTo(px,py):x2.moveTo(px,py);}x2.stroke();x2.restore();
+  x2.strokeStyle='rgba(255,255,255,0.5)';x2.beginPath();x2.moveTo(EX(0),mm.t);x2.lineTo(EX(0),mm.t+H2);x2.moveTo(mm.l,EY(0));x2.lineTo(mm.l+W2,EY(0));x2.stroke();
+  var path=sub.path;
+  x2.lineWidth=3.5;x2.strokeStyle='rgba(0,0,0,0.6)';x2.beginPath();path.forEach(function(p,k){k?x2.lineTo(EX(p[0]),EY(p[1])):x2.moveTo(EX(p[0]),EY(p[1]));});x2.stroke();x2.lineWidth=1.8;x2.strokeStyle='#fff';x2.stroke();
+  path.forEach(function(p){x2.beginPath();x2.arc(EX(p[0]),EY(p[1]),3.5,0,7);x2.fillStyle='#fff';x2.strokeStyle='#000';x2.lineWidth=1;x2.fill();x2.stroke();});
+  star(x2,EX(sub.eta[0]),EY(sub.eta[1]),8,'#00d1b2');
+  x2.fillStyle=css('--muted');x2.font='11.5px Segoe UI Variable Text, Segoe UI, sans-serif';x2.textAlign='center';
+  [-1,-0.5,0,0.5,1].forEach(function(e){x2.fillText(e,EX(e),mm.t+H2+15);});x2.fillText('η CL',mm.l+W2/2,mm.t+H2+30);
+  x2.textAlign='end';[-1,-0.5,0,0.5,1].forEach(function(e){x2.fillText(e,mm.l-5,EY(e)+4);});
+  x2.save();x2.translate(11,mm.t+H2/2);x2.rotate(-Math.PI/2);x2.textAlign='center';x2.fillText('η V',0,0);x2.restore();
+  var note=document.getElementById('innerNote');
+  note.innerHTML=(state.method==='FO'?'<b>FO:</b> no inner loop runs during estimation. The likelihood is evaluated at η = 0, and the path shown is the POSTHOC step NONMEM runs after estimation. ':'')+
+    'Subject '+s.id+': η̂<sub>CL</sub> = '+sub.eta[0].toFixed(3)+', η̂<sub>V</sub> = '+sub.eta[1].toFixed(3)+' after '+sub.iters+' inner iteration'+(sub.iters===1?'':'s')+
+    ' (simulated true η: '+s.trueEta[0].toFixed(3)+', '+s.trueEta[1].toFixed(3)+'). Evaluated at θ = ('+th[0].toFixed(2)+', '+th[1].toFixed(1)+').';
+  // table
+  var tb=document.querySelector('#etaTable tbody');tb.innerHTML='';
+  var e1=[],e2=[];
+  ci.subs.forEach(function(r,i){e1.push(r.eta[0]);e2.push(r.eta[1]);var tr=document.createElement('tr');tr.className='click'+(i===si?' sel':'');
+    tr.innerHTML='<td>'+SUBJ[i].id+(SUBJ[i].t.length<4?' <span class="pill">sparse</span>':'')+'</td><td>'+SUBJ[i].t.length+'</td><td>'+r.eta[0].toFixed(3)+'</td><td>'+r.eta[1].toFixed(3)+'</td><td>'+(th[0]*Math.exp(r.eta[0])).toFixed(2)+'</td><td>'+(th[1]*Math.exp(r.eta[1])).toFixed(1)+'</td><td>'+r.iters+'</td>';
+    tr.addEventListener('click',function(){state.selSubj=i;subjSel.value=i;drawInner();});tb.appendChild(tr);});
+  function sd(a){var mu=a.reduce(function(x,y){return x+y;},0)/a.length;return Math.sqrt(a.reduce(function(x,y){return x+(y-mu)*(y-mu);},0)/(a.length-1));}
+  var tr2=document.createElement('tr');tr2.innerHTML='<td><b>η-shrinkage</b></td><td></td><td><b>'+(100*(1-sd(e1)/Math.sqrt(OM[0]))).toFixed(0)+'%</b></td><td><b>'+(100*(1-sd(e2)/Math.sqrt(OM[1]))).toFixed(0)+'%</b></td><td></td><td></td><td></td>';tb.appendChild(tr2);
+}
+
+/* ================= Console & status ================= */
+var cons=document.getElementById('console');
+function out(html){cons.insertAdjacentHTML('beforeend',html+'\n');cons.scrollTop=cons.scrollHeight;}
+function esc(s){return s.replace(/&/g,'&').replace(/</g,'<');}
+function setStatus(html,cls){var el=document.getElementById('status');el.className='status'+(cls?' '+cls:'');el.innerHTML=html;}
+function updCtl(){
+  var m=state.method,est=m==='FO'?'METHOD=0':m==='FOCE'?'METHOD=1':'METHOD=1 INTER';
+  document.getElementById('ctl').textContent=
+'$PROBLEM  1-cmt IV bolus teaching example\n$INPUT    ID TIME AMT DV MDV\n$DATA     sim.csv IGNORE=@\n$SUBROUTINES ADVAN1 TRANS2\n$PK\n  CL = THETA(1)*EXP(ETA(1))\n  V  = THETA(2)*EXP(ETA(2))\n  S1 = V\n$ERROR\n  IPRED = F\n  Y = IPRED*(1+EPS(1)) + EPS(2)\n$THETA  (0, '+state.start[0]+')   ; CL (L/h)\n$THETA  (0, '+state.start[1]+')   ; V (L)\n$OMEGA  0.09 FIX  0.04 FIX\n$SIGMA  0.0225 FIX  0.0025 FIX\n$ESTIMATION '+est+' MAXEVAL='+state.maxeval+' NSIG='+state.nsig+'\n            PRINT=1 POSTHOC\n$COVARIANCE';
+  document.getElementById('surfMethod').textContent=m==='FOCEI'?'FOCE-I':m;
+}
+function kpi(it,ofv,ev,sd){document.getElementById('kIter').textContent=it;document.getElementById('kOfv').textContent=ofv;document.getElementById('kEval').textContent=ev;document.getElementById('kSig').textContent=sd;}
+
+/* ================= Event handling ================= */
+var STAGE_OF={initial:[0,1,2],gradient:[1,2,3],linesearch:[1,2,4]};
+function handle(e){
+  if(e.type==='eval'){
+    state.lastEval=e;
+    if(e.purpose==='linesearch')state.trials.push(e.theta);
+    var st=STAGE_OF[e.purpose].slice();if(state.method==='FO')st=st.filter(function(x){return x!==1;});
+    setActive(st);
+    if(document.getElementById('verbose').checked){
+      var lab={initial:'initial estimates',gradient:'gradient perturbation',linesearch:'line-search trial'}[e.purpose];
+      out('<span class="dim">   · eval '+pad(e.evals,3)+'  ['+lab+']  CL='+e.theta[0].toFixed(4)+'  V='+e.theta[1].toFixed(3)+'  OFV='+fx(e.ofv,4)+'</span>');
+    }
+    kpi(state.iters.length?state.iters[state.iters.length-1].iter:0,fx(e.ofv,3),e.evals,state.lastIter&&state.lastIter.sd!=null?state.lastIter.sd.toFixed(1):'–');
+    setStatus('Iteration '+(e.iter+(e.purpose==='initial'?0:1))+': '+(e.purpose==='initial'?'evaluating OFV at the initial estimates':e.purpose==='gradient'?'computing the gradient (one nudge per parameter)':'line search: trying a point along the quasi-Newton direction')+'…');
+    drawInner();
+  } else if(e.type==='iter'){
+    state.iters.push(e);state.lastIter=e;
+    setActive([5]);
+    out('<span class="hl"> 0ITERATION NO.: '+pad(e.iter,4)+'    OBJECTIVE VALUE: '+pad(e.ofv.toFixed(4),12)+'     NO. OF FUNC. EVALS.: '+pad(e.iterEvals,3)+'</span>\n CUMULATIVE NO. OF FUNC. EVALS.: '+pad(e.evals,8)+'\n NPARAMETR: '+fmtE(e.theta[0])+' '+fmtE(e.theta[1])+'\n PARAMETER: '+fmtE(e.u[0])+' '+fmtE(e.u[1])+'\n GRADIENT:  '+fmtE(e.g[0])+' '+fmtE(e.g[1]));
+    var tb=document.querySelector('#iterTable tbody'),tr=document.createElement('tr');
+    tr.innerHTML='<td>'+e.iter+'</td><td>'+e.theta[0].toFixed(4)+'</td><td>'+e.theta[1].toFixed(3)+'</td><td>'+e.ofv.toFixed(4)+'</td><td>'+Math.hypot(e.g[0],e.g[1]).toExponential(2)+'</td><td>'+e.evals+'</td>';tb.appendChild(tr);
+    kpi(e.iter,e.ofv.toFixed(3),e.evals,e.sd!=null?e.sd.toFixed(1):'–');
+    setStatus('Iteration '+e.iter+' accepted. '+(e.sd!=null?'Estimated significant digits: <b>'+e.sd.toFixed(1)+'</b> (need '+state.nsig+').':'Starting point evaluated; the gradient sets the first direction.'));
+    drawHist();
+  } else if(e.type==='done'){
+    state.done=e;state.finished=true;setActive([5]);
+    var msg={success:['MINIMIZATION SUCCESSFUL','okc'],maxeval:['MINIMIZATION TERMINATED\n DUE TO MAX. NO. OF FUNCTION EVALUATIONS EXCEEDED','badc'],rounding:['MINIMIZATION TERMINATED\n DUE TO ROUNDING ERRORS (ERROR=134)','badc'],maxiter:['MINIMIZATION TERMINATED\n DUE TO MAX. NO. OF ITERATIONS','badc']}[e.status];
+    out('\n #TERM:\n<span class="'+msg[1]+'">0'+msg[0]+'</span>\n NO. OF FUNCTION EVALUATIONS USED: '+pad(e.evals,8)+'\n NO. OF SIG. DIGITS IN FINAL EST.: '+pad(e.sd.toFixed(1),5)+'\n\n #OBJV: '+e.ofv.toFixed(3)+'\n THETA:  CL = '+e.theta[0].toFixed(4)+'   V = '+e.theta[1].toFixed(3));
+    if(e.status==='success')setStatus('<b>Minimization successful</b> after '+e.iter+' iterations and '+e.evals+' function evaluations. OFV = '+e.ofv.toFixed(3)+'.','ok');
+    else {setStatus('<b>'+msg[0].replace('\n','')+'.</b> '+(e.status==='maxeval'?'Raise MAXEVAL or improve initial estimates.':e.status==='rounding'?'The requested NSIG is beyond the numerical precision of the OFV. Try a lower NSIG.':'')+' The covariance step is skipped by default.','bad');
+      document.getElementById('covOut').innerHTML='<p class="empty">The covariance step did not run because minimization terminated. By default NONMEM skips $COV after an unsuccessful minimization.</p>';}
+    kpi(e.iter,e.ofv.toFixed(3),e.evals,e.sd.toFixed(1));
+    stopRun();updButtons();
+  } else if(e.type==='cov'){
+    state.cov=e.cov;setActive([6]);renderCov();
+    out('\n <span class="hl">COVARIANCE STEP</span>'+(e.cov.ok?' COMPLETED  (MATRIX = R⁻¹SR⁻¹)':'\n <span class="badc">0R MATRIX ALGORITHMICALLY NON-POSITIVE-SEMIDEFINITE\n COVARIANCE STEP ABORTED</span>'));
+  }
+  drawSurface();
+}
+function renderCov(){
+  var cv=state.cov,d=state.done,el=document.getElementById('covOut');
+  if(!cv||!d)return;
+  if(!cv.ok){el.innerHTML='<p class="note">The R matrix is not positive definite at the final estimates, so the covariance step aborts.</p>';return;}
+  var m=matChoice(),C=cv.cov[m],se=[Math.sqrt(C[0][0]),Math.sqrt(C[1][1])],corr=C[0][1]/(se[0]*se[1]);
+  var seR=[Math.sqrt(cv.cov.R[0][0]),Math.sqrt(cv.cov.R[1][1])],seS=[Math.sqrt(cv.cov.S[0][0]),Math.sqrt(cv.cov.S[1][1])],seRS=[Math.sqrt(cv.cov.RS[0][0]),Math.sqrt(cv.cov.RS[1][1])];
+  var ev1=1+Math.abs(corr),ev2=1-Math.abs(corr);
+  var names=['CL (L/h)','V (L)'],rows='';
+  for(var k=0;k<2;k++)rows+='<tr><td>'+names[k]+'</td><td>'+d.theta[k].toFixed(k?2:3)+'</td><td><b>'+se[k].toFixed(k?2:3)+'</b></td><td><b>'+(100*se[k]/d.theta[k]).toFixed(1)+'%</b></td><td>'+seRS[k].toFixed(k?2:3)+'</td><td>'+seR[k].toFixed(k?2:3)+'</td><td>'+seS[k].toFixed(k?2:3)+'</td></tr>';
+  el.innerHTML='<table class="t"><thead><tr><th>Parameter</th><th>Estimate</th><th>SE</th><th>RSE</th><th>SE R⁻¹SR⁻¹</th><th>SE R⁻¹</th><th>SE S⁻¹</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<div class="kpis"><div class="kpi"><div class="k">Correlation CL–V</div><div class="v">'+corr.toFixed(3)+'</div></div><div class="kpi"><div class="k">Condition number</div><div class="v">'+(ev1/ev2).toFixed(1)+'</div></div><div class="kpi"><div class="k">Extra evals for $COV</div><div class="v">'+cv.evals+'</div></div><div class="kpi"><div class="k">95% CI CL</div><div class="v" style="font-size:14px">'+(d.theta[0]-1.96*se[0]).toFixed(2)+' – '+(d.theta[0]+1.96*se[0]).toFixed(2)+'</div></div></div>'+
+  '<p class="note">R = Hessian of −log L (curvature); S = Σ individual score cross-products. When the model is right, R⁻¹ and S⁻¹ agree and the sandwich sits close to both; large disagreement hints at misspecification. Condition number = ratio of the largest to smallest eigenvalue of the correlation matrix; values above about 1000 suggest ill-conditioning. The pink ellipse on the surface uses the selected matrix.</p>';
+}
+document.querySelectorAll('input[name=mat]').forEach(function(r){r.addEventListener('change',function(){renderCov();drawSurface();});});
+
+/* ================= Run control ================= */
+function nextEvent(){if(!state.gen)return null;var r=state.gen.next();if(r.done){state.gen=null;stopRun();updButtons();return null;}handle(r.value);return r.value;}
+function stepIter(){var e;do{e=nextEvent();}while(e&&e.type==='eval');}
+function tick(){if(!state.running)return;var e=nextEvent();if(!e){stopRun();return;}var d=SPEEDS[speedIdx].d;
+  if(d===0){var guard=0;while(state.running&&guard++<400){e=nextEvent();if(!e){stopRun();break;}if(e.type==='iter')break;}}
+  state.timer=setTimeout(tick,e&&e.type==='iter'?d*1.6:d);}
+function startRun(){if(!state.gen)return;state.running=true;updButtons();tick();}
+function stopRun(){state.running=false;clearTimeout(state.timer);updButtons();}
+function updButtons(){var b=document.getElementById('bRun');b.textContent=state.running?'❚❚ Pause':'▶ Run';var fin=!state.gen;['bEval','bIter','bRun','bFinish'].forEach(function(id){document.getElementById(id).disabled=fin;});}
+function reset(){
+  stopRun();
+  state.gen=optimize(state.method,state.start.slice(),state.nsig,state.maxeval);
+  state.trials=[];state.iters=[];state.lastEval=null;state.lastIter=null;state.done=null;state.cov=null;state.finished=false;
+  cons.innerHTML='';document.querySelector('#iterTable tbody').innerHTML='';
+  out('<span class="dim"> ;; Method: '+(state.method==='FOCEI'?'FOCE-I (METHOD=1 INTER)':state.method==='FOCE'?'FOCE (METHOD=1)':'FO (METHOD=0)')+'   NSIG='+state.nsig+'   MAXEVAL='+state.maxeval+'\n ;; Initial estimates: CL='+state.start[0]+'  V='+state.start[1]+'</span>\n MONITORING OF SEARCH:\n');
+  document.getElementById('covOut').innerHTML='<div class="empty">Run the estimation to completion to see standard errors, correlation and the confidence ellipse.</div>';
+  kpi('–','–','–','–');setStatus('Ready. Use <b>Next evaluation</b> to go one function evaluation at a time, or <b>Run</b> to animate.');
+  setActive([0]);updCtl();updButtons();
+  ensureGrid(state.method,function(){drawSurface();drawHist();drawInner();});
+}
+document.getElementById('bEval').addEventListener('click',function(){stopRun();nextEvent();});
+document.getElementById('bIter').addEventListener('click',function(){stopRun();stepIter();});
+document.getElementById('bRun').addEventListener('click',function(){state.running?stopRun():startRun();});
+document.getElementById('bFinish').addEventListener('click',function(){stopRun();var g=0;while(state.gen&&g++<5000){if(!nextEvent())break;}});
+document.getElementById('bReset').addEventListener('click',reset);
+document.querySelectorAll('input[name=method]').forEach(function(r){r.addEventListener('change',function(e){if(e.target.checked){state.method=e.target.value;reset();}});});
+document.getElementById('bPrevStage').addEventListener('click',function(){showExplain((viewing+STAGES.length-1)%STAGES.length);});
+document.getElementById('bNextStage').addEventListener('click',function(){showExplain((viewing+1)%STAGES.length);});
+document.getElementById('nsig').addEventListener('input',function(e){state.nsig=+e.target.value;document.getElementById('nsigv').textContent=state.nsig;});
+document.getElementById('nsig').addEventListener('change',reset);
+document.getElementById('maxeval').addEventListener('input',function(e){state.maxeval=+e.target.value;document.getElementById('maxevalv').textContent=state.maxeval;});
+document.getElementById('maxeval').addEventListener('change',reset);
+document.getElementById('speed').addEventListener('input',function(e){speedIdx=+e.target.value;document.getElementById('speedv').textContent=SPEEDS[speedIdx].n;});
+document.getElementById('bCompare').addEventListener('click',function(){
+  var el=document.getElementById('cmpOut');el.innerHTML='<div class="empty">Running all three methods…</div>';
+  setTimeout(function(){
+    var res={},rows='';
+    ['FO','FOCE','FOCEI'].forEach(function(m){res[m]=runSilent(m,state.start.slice(),state.nsig,Math.max(state.maxeval,300));});
+    state.compare=res;
+    ['FO','FOCE','FOCEI'].forEach(function(m){var r=res[m],c=r.cov&&r.cov.ok?r.cov.cov.RS:null;
+      rows+='<tr><td>'+(m==='FOCEI'?'FOCE-I':m)+'</td><td>'+r.theta[0].toFixed(3)+(c?' <span class="note">('+(100*Math.sqrt(c[0][0])/r.theta[0]).toFixed(1)+'%)</span>':'')+'</td><td>'+r.theta[1].toFixed(2)+(c?' <span class="note">('+(100*Math.sqrt(c[1][1])/r.theta[1]).toFixed(1)+'%)</span>':'')+'</td><td>'+r.ofv.toFixed(2)+'</td><td>'+r.iters+'</td><td>'+r.evals+'</td><td>'+(r.status==='success'?'✓ successful':'✗ '+r.status)+'</td></tr>';});
+    el.innerHTML='<table class="t"><thead><tr><th>Method</th><th>CL (RSE)</th><th>V (RSE)</th><th>OFV</th><th>Iterations</th><th>Func. evals</th><th>Status</th></tr></thead><tbody>'+rows+'<tr><td><i>True (simulation)</i></td><td>5.000</td><td>50.00</td><td></td><td></td><td></td><td></td></tr></tbody></table>'+
+      '<p class="note">OFVs from different approximations are <b>not directly comparable</b>; never use them to choose between methods. Compare estimates, standard errors and diagnostics instead. With only 12 subjects, sampling noise also moves estimates away from the true values, so differences are a mix of method approximation and chance.</p>';
+    drawSurface();
+  },30);
+});
+window.addEventListener('resize',function(){drawSurface();drawHist();drawInner();});
+reset();
+})();
+</script>
+</body>
+</html>
