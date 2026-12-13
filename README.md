@@ -1,5 +1,3 @@
-README.md
-
 # NONMEM Learning Series
 
 Interactive, browser-based tutorials on the ideas behind NONMEM, for population PK modellers.
@@ -23,4 +21,4 @@ More lessons are on the way.
 
 ---
 
-Ruichao Xu · v1.0 · Dec. 2026
+Ruichao Xu · v1.2 · Dec. 2026
