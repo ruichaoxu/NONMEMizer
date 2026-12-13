@@ -2,7 +2,7 @@
 
 Interactive, browser-based tutorials on the ideas behind NONMEM, for population PK modellers.
 
-**Live site:** https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/
+**Live site:** https://ruichaoxu.github.io/NONMEMizer/
 
 ## Lessons
 
