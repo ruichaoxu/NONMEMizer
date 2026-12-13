@@ -1,9 +1,7 @@
-Index
-
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>NONMEM Learning Series: interactive pharmacometrics tutorials</title>
@@ -167,6 +165,82 @@ html{scroll-behavior:auto}
 nav.toc{display:none}.js .reveal,.js .hero .ln,.js .hero-sub,.js .ctas,.js .hero-visual,.pop,.late{opacity:1!important;transform:none!important;animation:none!important}
 .draw{stroke-dashoffset:0;animation:none}.sec{padding-block:40px}.lesson{break-inside:avoid;box-shadow:inset 0 0 0 1px #ccc}
 }
+
+/* ================= THEME: Daylight Spectrum (v1.2, Dec. 2026) =================
+   Same block in every page of the NONMEM Learning Series.
+   To re-colour the whole series: edit the values in the first :root{} below
+   and paste this whole block into each page (replace the old block).        */
+:root{
+  /* core palette: change these */
+  --t-bg:#ffffff;        /* page background */
+  --t-bg-alt:#f5f5f7;    /* alternate sections, cards, former dark panels */
+  --t-card:#ffffff;      /* cards that sit on grey sections */
+  --t-card-2:#e8e8ed;    /* chips, inline code */
+  --t-line:#d2d2d7;      /* hairlines */
+  --t-line-2:#b0b0b8;
+  --t-text:#1d1d1f;      /* main text: near-black */
+  --t-text-2:#424245;
+  --t-muted:#6e6e73;
+  --t-ink-btn:#1d1d1f;   /* primary buttons */
+  --t-accent:#00857c;    /* links and highlights */
+  --t-accent-2:#006b64;
+  --t-accent-soft:#e1f3f0;
+  --t-on-accent:#ffffff;
+  --t-warm:#b8631a;      /* BLQ / warning colour */
+  --t-warm-soft:#fbefe3;
+  --t-blue:#3d5a80;
+  --t-violet:#7a5aa8;
+  --t-code:#1d1d1f;      /* code blocks stay dark */
+  --t-rainbow:linear-gradient(90deg,#e5484d 0%,#f76b15 20%,#d9a400 38%,#30a46c 56%,#0090ff 76%,#8e4ec6 100%);
+
+  /* mapping onto each page's own variables: normally leave alone */
+  --bg:var(--t-bg);--bg-alt:var(--t-bg-alt);--card:var(--t-card);--surface:var(--t-bg-alt);--surface-2:var(--t-card-2);
+  --text:var(--t-text);--text-2:var(--t-text-2);--muted:var(--t-muted);--faint:var(--t-line);
+  --line:var(--t-line);--line-strong:var(--t-line-2);--line-2:var(--t-line-2);
+  --accent:var(--t-accent);--accent-2:var(--t-accent-2);--accent-soft:var(--t-accent-soft);--on-accent:var(--t-on-accent);
+  --accent-ink:var(--t-on-accent);--accent-line:#9fd6cf;
+  --grad-a:#0090ff;--grad-b:var(--t-violet);
+  --slate:var(--t-blue);--warn:var(--t-warm);--warn-soft:var(--t-warm-soft);--violet:var(--t-violet);--bad:#c0392b;
+  --s1:var(--t-accent);--s2:var(--t-blue);--s3:var(--t-violet);--s4:var(--t-warm);
+  --code-bg:var(--t-code);--code-fg:#f5f5f7;--code-dim:#86868b;
+  --nav-bg:rgba(255,255,255,.8);--nav-line:rgba(0,0,0,.08);
+  /* Minimization Explorer names */
+  --ink:var(--t-text);--ink-2:var(--t-text-2);--navy:var(--t-code);--navy-2:#2c2c2e;
+  --teal:var(--t-accent);--teal-deep:var(--t-accent-2);--mint:#6ee2d2;
+  --good:#0f7b4a;--good-soft:#e5f4ec;--bad-soft:#fcebe9;
+  --code-ink:#d5dde8;--code-hl:#5fd4c4;
+}
+html{color-scheme:light}
+::selection{background:#dbe7ff}
+/* rainbow text replaces the two-colour gradient */
+.grad{background-image:var(--t-rainbow)}
+/* primary buttons: near-black pills */
+.pill:not(.ghost),.b.primary{background:var(--t-ink-btn);color:#fff}
+.pill:not(.ghost):hover,.b.primary:hover:not(:disabled){background:#000;border-color:#000;color:#fff}
+.b.primary{border-color:var(--t-ink-btn)}
+/* hint of rainbow: hairlines on the top bar, under the hero and above the footer */
+nav.toc{position:sticky;inset-block-start:0;z-index:50}
+nav.toc::after,.hero::after,footer.fat::before{content:"";display:block;height:2px;background:var(--t-rainbow);opacity:.85}
+nav.toc::after{position:absolute;inset-inline:0;inset-block-end:-1px;height:1px}
+footer.fat::before{margin-block:-44px 42px}
+/* former dark panels become soft grey with dark text */
+.g-item.dark,.lesson.dark,.tile.dark,.sec.alt .tile.dark,.dark-panel{background:var(--t-bg-alt);color:var(--t-text);
+  --bg:var(--t-bg-alt);--bg-alt:var(--t-bg);--surface:var(--t-bg);--surface-2:var(--t-card-2);--line:var(--t-line);
+  --text:var(--t-text);--text-2:var(--t-text-2);--muted:var(--t-muted);--accent:var(--t-accent);--warn:var(--t-warm);
+  --grad-a:#0090ff;--grad-b:var(--t-violet);--on-accent:#fff}
+.sec.alt .tile.dark,.sec.alt .tile{background:var(--t-card)}
+.tile.dark h3{color:var(--t-text)}
+.g-item.dark .pb{fill:var(--t-bg-alt)}
+.lesson.dark .kind{color:var(--t-accent)}
+nav.toc.on-dark{--nav-bg:rgba(255,255,255,.8);--nav-line:rgba(0,0,0,.08);--text:var(--t-text);--accent:var(--t-accent)}
+/* lesson cards on the home page */
+.lesson{background:var(--t-bg-alt)}
+.lesson .lesson-art,.lesson.dark .lesson-art{background:var(--t-bg)}
+.lesson:hover{box-shadow:0 20px 50px -24px rgba(0,0,0,.22)}
+/* carousel controls */
+.dots,.g-play{background:rgba(210,210,215,.64)}
+.dot{background:rgba(0,0,0,.42)}
+/* ================= END THEME ================= */
 </style>
 </head>
 <body>
@@ -346,7 +420,7 @@ nav.toc{display:none}.js .reveal,.js .hero .ln,.js .hero-sub,.js .ctas,.js .hero
     <div><h3>About the series</h3><p style="margin:0">A growing set of interactive guides to the ideas behind NONMEM, written for new and practising modellers.</p></div>
   </div>
   <!-- AUTHOR & VERSION: edit the line below -->
-  <div class="fbot"><p>NONMEM is a registered trademark of ICON plc. This series is independent and not affiliated with ICON.</p><p class="sig">Ruichao Xu &#183; v1.0 &#183; Dec. 2026</p></div>
+  <div class="fbot"><p>NONMEM is a registered trademark of ICON plc. This series is independent and not affiliated with ICON.</p><p class="sig">Ruichao Xu &#183; v1.2 &#183; Dec. 2026</p></div>
 </div></footer>
 
 <script>
