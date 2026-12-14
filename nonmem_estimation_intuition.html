@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Estimation Intuition: how FO, FOCE, Laplace and SAEM approximate the likelihood | NONMEM Learning Series</title>
+<meta name="description" content="Lesson 03 of the NONMEM Learning Series: what first order, conditional, Laplace and stochastic mean, seen in one, two and many dimensions, with interactive figures.">
+<style>
+:root{
+  --bg:#fbfaf7; --panel:#ffffff; --ink:#1d2433; --muted:#5d6676; --line:#d9dce3; --soft:#eef1f6;
+  --accent:#0b6e75; --accent-soft:#d8eeef; --c1:#2b6cb0; --c2:#d9822b; --c3:#2f9e6f; --c4:#8a4fbf; --c5:#c2410c;
+  --code-bg:#f3f4f7; --chg:#fff1c2; --warn:#fff6e5; --warn-line:#e8b04b;
+  --serif: "Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;
+  --sans: "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono: "Cascadia Code",Consolas,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171d; --panel:#1b1f27; --ink:#e6e9ef; --muted:#9aa3b2; --line:#2e3440; --soft:#232833;
+    --accent:#4fc1c8; --accent-soft:#163a3d; --c1:#6aa7ec; --c2:#f0a35a; --c3:#5cc995; --c4:#b88ae6; --c5:#f08a5d;
+    --code-bg:#20252e; --chg:#4a3f12; --warn:#2b2414; --warn-line:#b8862f; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.62}
+header.top{position:sticky;inset-block-start:0;z-index:10;background:var(--panel);border-block-end:1px solid var(--line)}
+.topin{max-width:1060px;margin:0 auto;padding:10px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.2px}
+.brand span{color:var(--accent)}
+nav.tabs{display:flex;gap:6px;margin-inline-start:auto}
+nav.tabs a{padding:6px 14px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:600;font-size:14px;border:1px solid var(--line)}
+nav.tabs a.on{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+main{max-width:1060px;margin:0 auto;padding:8px 24px 80px}
+.hero{padding:40px 0 18px}
+.kicker{text-transform:uppercase;letter-spacing:.12em;font-size:12.5px;color:var(--accent);font-weight:700}
+h1{font-family:var(--serif);font-size:42px;line-height:1.12;margin:8px 0 12px;font-weight:600}
+h2{font-family:var(--serif);font-size:29px;margin:56px 0 8px;font-weight:600;line-height:1.2}
+h2 .num{color:var(--accent);margin-inline-end:10px}
+h3{font-size:18px;margin:28px 0 6px}
+p.lede{font-size:19px;color:var(--muted);max-width:62ch}
+p,li{max-width:76ch}
+a{color:var(--accent)}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:22px 0}
+.toc a{display:block;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);font-size:14.5px}
+.toc a b{color:var(--accent);margin-inline-end:6px}
+.eq{font-family:var(--serif);font-size:19px;background:var(--panel);border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:8px;padding:12px 18px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.eq .lbl{font-family:var(--sans);font-size:12.5px;color:var(--muted);display:block;white-space:normal;margin-block-end:2px}
+.eq.multi{white-space:normal}
+.eq.multi div{white-space:nowrap}
+i.v{font-family:var(--serif)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 10px;margin:18px 0}
+.fig figcaption{font-size:13.5px;color:var(--muted);margin-block-start:6px}
+.fig svg{width:100%;height:auto;display:block}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media (max-width:820px){.row,.row3{grid-template-columns:1fr}}
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;font-size:14px;margin:6px 0 4px}
+.controls label{display:flex;gap:8px;align-items:center}
+.controls input[type=range]{width:200px;accent-color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--panel);color:var(--ink);padding:5px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.seg button+button{border-inline-start:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:var(--panel)}
+button.btn{border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:8px;padding:5px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.read{font-family:var(--mono);font-size:13.5px;background:var(--soft);padding:2px 8px;border-radius:6px}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.badge.yes{background:var(--accent);color:var(--panel)}
+.badge.no{background:var(--soft);color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
+th,td{padding:7px 10px;border-block-end:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:13.5px}
+tr.hl td{background:var(--accent-soft)}
+.key{background:var(--accent-soft);border-radius:12px;padding:14px 18px;margin:18px 0;border:1px solid var(--accent)}
+.key b:first-child{color:var(--accent)}
+.note{background:var(--warn);border-inline-start:4px solid var(--warn-line);border-radius:8px;padding:10px 14px;margin:14px 0;font-size:15px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.5;margin:8px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0}
+.chg{background:var(--chg);display:inline-block;width:100%}
+.codecols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:980px){.codecols{grid-template-columns:1fr}}
+.codecols h4{margin:4px 0;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:2px 0 6px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-inline-end:6px;border-radius:2px}
+.legend i.dot{width:9px;height:9px;border-radius:50%}
+.ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0}
+@media (max-width:820px){.ladder{grid-template-columns:1fr}}
+.rung{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:var(--ink);position:relative}
+.rung .st{font-size:11.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+.rung h4{margin:4px 0 6px;font-size:15.5px}
+.rung .add{font-size:13px;color:var(--muted)}
+.rung .nm{font-family:var(--mono);font-size:11.5px;margin-block-start:8px;color:var(--c4)}
+.rung.final{border-color:var(--accent);border-width:2px}
+.axis text{font-size:11.5px;fill:var(--muted);font-family:var(--sans)}
+.axis line,.axis path{stroke:var(--line)}
+.grid line{stroke:var(--soft)}
+.alab{font-size:12.5px;fill:var(--muted);font-family:var(--sans)}
+.view{display:block}
+.js .view{display:none}
+.js .view.on{display:block}
+.pagehead{border-block-end:2px solid var(--accent);padding-block-end:10px;margin-block-end:12px}
+footer{color:var(--muted);font-size:13px;border-block-start:1px solid var(--line);margin-block-start:60px;padding-block-start:16px}
+.step{counter-increment:st}
+ol.steps{padding-inline-start:22px}
+.small{font-size:13.5px;color:var(--muted)}
+@media print{
+  header.top{position:static}
+  .js .view{display:block}
+  .view+.view{break-before:page}
+  .controls,.seg,button{display:none}
+  .fig,.card,.eq,pre,table{break-inside:avoid}
+  body{background:#fff}
+}
+.rail{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0 8px}
+.rail .half{display:grid;grid-template-columns:repeat(3,1fr);position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:30px 6px 12px}
+.rail .half-t{position:absolute;inset-block-start:8px;inset-inline-start:14px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+.rail .half::before{content:"";position:absolute;inset-inline:17%;inset-block-start:47px;border-block-start:2px solid var(--line)}
+.rail a{position:relative;text-align:center;text-decoration:none;color:var(--ink);font-size:13px;line-height:1.3;padding:0 4px}
+.rail a span{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 6px;border-radius:50%;background:var(--panel);border:2px solid var(--accent);color:var(--accent);font-weight:700}
+.rail a.last span{background:var(--accent);color:var(--panel)}
+@media (max-width:760px){.rail{grid-template-columns:1fr}}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:22px 0}
+@media (max-width:860px){.step{grid-template-columns:1fr}}
+.step h2{margin:0 0 6px;font-size:25px}
+.step .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--panel);font-family:var(--sans);font-size:16px;font-weight:700;margin-inline-end:10px;vertical-align:3px}
+.adds{display:inline-block;background:var(--accent-soft);color:var(--ink);border:1px solid var(--accent);border-radius:999px;padding:2px 12px;font-size:13.5px;font-weight:600;margin:2px 0 10px}
+.step dl{margin:0}
+.step dt{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-block-start:10px}
+.step dd{margin:2px 0 0}
+.step figure{margin:0}
+.step figcaption{font-size:13.5px;color:var(--muted);margin-block-start:6px}
+.step svg{width:100%;height:auto;display:block}
+.step.hero-step{border:2px solid var(--accent)}
+sup a{text-decoration:none;font-weight:700}
+.switches{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+@media (max-width:760px){.switches{grid-template-columns:1fr}}
+.switch{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.switch b{display:block;color:var(--accent);margin-block-end:4px}
+.switch .gone{font-size:13px;color:var(--muted);margin-block-start:6px}
+.endpoint{text-align:center;font-family:var(--serif);font-size:22px;margin:8px 0 0}
+.fn{font-size:14.5px;border-block-start:1px solid var(--line);padding-block-start:10px;margin-block-start:40px}
+
+.step.wide{grid-template-columns:1fr}
+.step.wide>div:first-child{max-width:80ch}
+.split2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+@media (max-width:860px){.split2{grid-template-columns:1fr}}
+.explain{background:var(--accent-soft);border-inline-start:4px solid var(--accent);border-radius:8px;padding:9px 13px;margin:8px 0 10px;font-size:15px;min-height:3.2em}
+.mini-t{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:2px 0}
+.scorebox{display:grid;gap:6px;margin:8px 0 12px}
+.scorebox>div{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--soft);border-radius:8px;padding:6px 10px}
+.read.big{font-size:15px;font-weight:700;background:var(--panel);white-space:nowrap}
+.flash{animation:fl .9s ease-out}
+@keyframes fl{from{background:var(--chg)}to{background:var(--panel)}}
+@media (prefers-reduced-motion: reduce){.flash{animation:none}}
+
+.sub{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;background:var(--soft);border-radius:12px;padding:16px 18px;margin-block-start:4px}
+@media (max-width:860px){.sub{grid-template-columns:1fr}}
+.sub h3{margin:2px 0 6px}
+.sub ul{padding-inline-start:20px;margin:6px 0}
+.sub-k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.sub.faq{display:block}
+.faq .sub-k{margin-block-end:8px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0 14px}
+details[open]{border-color:var(--accent)}
+summary{cursor:pointer;padding:10px 0;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);font-weight:700;line-height:1}
+details[open] summary::before{content:"−";background:var(--accent);color:var(--panel)}
+details>p{margin:0 0 12px}
+.pdfig{margin:0 0 12px}
+.segment{margin:56px 0 18px;padding:26px 26px 20px;border-radius:16px;background:var(--accent-soft);border:2px solid var(--accent)}
+.segment .seg-h{margin:6px 0 8px;font-size:30px}
+.segment .lede{margin:0;color:var(--ink);font-size:17.5px}
+@media print{details{display:block}details>*{display:block}}
+
+.tip{position:relative;border-block-end:2px dotted var(--accent);color:var(--accent);font-weight:700;cursor:help;outline:none}
+.tipbox{display:none;position:fixed;z-index:50;inset-block-start:50%;inset-inline-start:50%;transform:translate(-50%,-50%);width:min(760px,94vw);max-height:90vh;overflow-y:auto;background:var(--panel);color:var(--ink);border:1.5px solid var(--accent);border-radius:12px;padding:12px 14px;box-shadow:0 10px 28px rgba(0,0,0,.18);font-weight:400;font-size:14px;line-height:1.45;cursor:default}
+
+.tipbox>span{display:block}
+.tip-h{font-weight:700;color:var(--accent);margin-block-end:6px}
+.tl{margin-block-start:7px}
+.tm{font-family:var(--serif);font-size:17px;background:var(--soft);border-radius:6px;padding:4px 10px;margin-block-start:3px;white-space:nowrap;overflow-x:auto}
+.cp{color:var(--c2);font-weight:700}.cl{color:var(--c4);font-weight:700}.co{color:var(--accent);font-weight:700}
+.cd{color:var(--c3);font-weight:700}.cm{color:var(--c5);font-weight:700}.cs{color:var(--c1);font-weight:700}
+.tex{margin-block-start:8px;background:var(--accent-soft);border-radius:6px;padding:6px 10px;font-size:13.5px}
+.tkey{margin-block-start:8px;font-size:12px;color:var(--muted)}
+@media print{.tipbox{display:none!important}}
+
+.tip-i{font-size:.8em;margin-inline-start:3px;vertical-align:super}
+.tip:hover{background:var(--accent-soft);border-radius:4px}
+.tipbox.open{display:block;font-size:16.5px;padding:22px 26px;box-shadow:0 0 0 100vmax rgba(10,14,22,.55),0 20px 50px rgba(0,0,0,.35);animation:pop .22s ease-out}
+.tipbox.open .tm{font-size:22px;padding:8px 14px}
+.tipbox.open .tip-h{font-size:20px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.tipbox.open .tex{font-size:15px}
+.tipbox.open .tkey{font-size:13.5px}
+.tip-x{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@media (prefers-reduced-motion: reduce){.tipbox.open{animation:none}}
+
+.tbell{background:var(--soft);border-radius:8px;padding:6px;margin-block-start:4px}
+.tbell svg{width:100%;height:auto;display:block}
+.mathline{font-family:var(--serif);font-size:17px;display:inline-block;margin:4px 0}
+
+.stagebar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 6px}
+.stagebar button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:6px 4px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.stagebar button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+#clnote{min-height:4.4em;transition:background .3s}
+
+
+/* ================= THEME: Daylight Spectrum (v1.2, Dec. 2026) =================
+   Same block in every page of the NONMEM Learning Series.
+   To re-colour the whole series: edit the values in the first :root{} below
+   and paste this whole block into each page (replace the old block).        */
+:root{
+  /* core palette: change these */
+  --t-bg:#ffffff;        /* page background */
+  --t-bg-alt:#f5f5f7;    /* alternate sections, cards, former dark panels */
+  --t-card:#ffffff;      /* cards that sit on grey sections */
+  --t-card-2:#e8e8ed;    /* chips, inline code */
+  --t-line:#d2d2d7;      /* hairlines */
+  --t-line-2:#b0b0b8;
+  --t-text:#1d1d1f;      /* main text: near-black */
+  --t-text-2:#424245;
+  --t-muted:#6e6e73;
+  --t-ink-btn:#1d1d1f;   /* primary buttons */
+  --t-accent:#00857c;    /* links and highlights */
+  --t-accent-2:#006b64;
+  --t-accent-soft:#e1f3f0;
+  --t-on-accent:#ffffff;
+  --t-warm:#b8631a;      /* BLQ / warning colour */
+  --t-warm-soft:#fbefe3;
+  --t-blue:#3d5a80;
+  --t-violet:#7a5aa8;
+  --t-code:#1d1d1f;      /* code blocks stay dark */
+  --t-rainbow:linear-gradient(90deg,#e5484d 0%,#f76b15 20%,#d9a400 38%,#30a46c 56%,#0090ff 76%,#8e4ec6 100%);
+
+  /* mapping onto each page's own variables: normally leave alone */
+  --bg:var(--t-bg);--bg-alt:var(--t-bg-alt);--card:var(--t-card);--surface:var(--t-bg-alt);--surface-2:var(--t-card-2);
+  --text:var(--t-text);--text-2:var(--t-text-2);--muted:var(--t-muted);--faint:var(--t-line);
+  --line:var(--t-line);--line-strong:var(--t-line-2);--line-2:var(--t-line-2);
+  --accent:var(--t-accent);--accent-2:var(--t-accent-2);--accent-soft:var(--t-accent-soft);--on-accent:var(--t-on-accent);
+  --accent-ink:var(--t-on-accent);--accent-line:#9fd6cf;
+  --grad-a:#0090ff;--grad-b:var(--t-violet);
+  --slate:var(--t-blue);--warn:var(--t-warm);--warn-soft:var(--t-warm-soft);--violet:var(--t-violet);--bad:#c0392b;
+  --s1:var(--t-accent);--s2:var(--t-blue);--s3:var(--t-violet);--s4:var(--t-warm);
+  --code-bg:var(--t-code);--code-fg:#f5f5f7;--code-dim:#86868b;
+  --nav-bg:rgba(255,255,255,.8);--nav-line:rgba(0,0,0,.08);
+  /* Minimization Explorer names */
+  --ink:var(--t-text);--ink-2:var(--t-text-2);--navy:var(--t-code);--navy-2:#2c2c2e;
+  --teal:var(--t-accent);--teal-deep:var(--t-accent-2);--mint:#6ee2d2;
+  --good:#0f7b4a;--good-soft:#e5f4ec;--bad-soft:#fcebe9;
+  --code-ink:#d5dde8;--code-hl:#5fd4c4;
+}
+html{color-scheme:light}
+::selection{background:#dbe7ff}
+/* rainbow text replaces the two-colour gradient */
+.grad{background-image:var(--t-rainbow)}
+/* primary buttons: near-black pills */
+.pill:not(.ghost),.b.primary{background:var(--t-ink-btn);color:#fff}
+.pill:not(.ghost):hover,.b.primary:hover:not(:disabled){background:#000;border-color:#000;color:#fff}
+.b.primary{border-color:var(--t-ink-btn)}
+/* hint of rainbow: hairlines on the top bar, under the hero and above the footer */
+nav.toc{position:sticky;inset-block-start:0;z-index:50}
+nav.toc::after,.hero::after,footer.fat::before{content:"";display:block;height:2px;background:var(--t-rainbow);opacity:.85}
+nav.toc::after{position:absolute;inset-inline:0;inset-block-end:-1px;height:1px}
+footer.fat::before{margin-block:-44px 42px}
+/* former dark panels become soft grey with dark text */
+.g-item.dark,.lesson.dark,.tile.dark,.sec.alt .tile.dark,.dark-panel{background:var(--t-bg-alt);color:var(--t-text);
+  --bg:var(--t-bg-alt);--bg-alt:var(--t-bg);--surface:var(--t-bg);--surface-2:var(--t-card-2);--line:var(--t-line);
+  --text:var(--t-text);--text-2:var(--t-text-2);--muted:var(--t-muted);--accent:var(--t-accent);--warn:var(--t-warm);
+  --grad-a:#0090ff;--grad-b:var(--t-violet);--on-accent:#fff}
+.sec.alt .tile.dark,.sec.alt .tile{background:var(--t-card)}
+.tile.dark h3{color:var(--t-text)}
+.g-item.dark .pb{fill:var(--t-bg-alt)}
+.lesson.dark .kind{color:var(--t-accent)}
+nav.toc.on-dark{--nav-bg:rgba(255,255,255,.8);--nav-line:rgba(0,0,0,.08);--text:var(--t-text);--accent:var(--t-accent)}
+/* lesson cards on the home page */
+.lesson{background:var(--t-bg-alt)}
+.lesson .lesson-art,.lesson.dark .lesson-art{background:var(--t-bg)}
+.lesson:hover{box-shadow:0 20px 50px -24px rgba(0,0,0,.22)}
+/* carousel controls */
+.dots,.g-play{background:rgba(210,210,215,.64)}
+.dot{background:rgba(0,0,0,.42)}
+/* ================= END THEME ================= */
+/* ================= STRAIGHT LINE LAYOUT v1.4 (minimal; colours come from THEME above) =================
+   Quiet white/grey bands like the BLQ lesson. No text backgrounds: highlights are a
+   solid spectrum hue in the font colour (--h1..--h6, all >= 4.5:1 on white and grey). */
+:root{
+  --panel:var(--t-bg);--ink:var(--t-text);--soft:var(--t-bg-alt);
+  --code-bg:transparent;--chg:transparent;--warn:var(--t-warm-soft);--warn-line:var(--t-warm);
+  --c1:#2f6fd0;--c2:var(--t-warm);--c3:#1f8a5b;--c4:var(--t-violet);--c5:#d14b2a;
+  /* spectrum hues for text highlights (step 1 → 6 runs red → violet) */
+  --h1:#c8262c;--h2:#b84a0c;--h3:#8f6300;--h4:#18794e;--h5:#0a6bc4;--h6:#7b3fb3;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI Variable Text","Segoe UI",system-ui,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font:var(--sans);
+  --serif:"STIX Two Text","Cambria Math","Cambria",Georgia,serif;
+  --mono:"SF Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+  --font-mono:var(--mono);
+  /* motion tokens */
+  --ease:ease;--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  --band-pad:clamp(64px,8vw,112px);
+}
+html{overflow-x:clip}
+body{background:var(--t-bg);color:var(--t-text);font:400 17px/1.55 var(--sans);letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
+a{color:var(--t-accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--t-accent);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;inset-inline-start:-999px}.skip:focus{inset-inline-start:12px;inset-block-start:8px;z-index:99;background:var(--t-bg);padding:8px 14px;border-radius:999px}
+b,strong{font-weight:600}
+/* text highlights: colour only, never a background */
+.hue-1{color:var(--h1)}.hue-2{color:var(--h2)}.hue-3{color:var(--h3)}.hue-4{color:var(--h4)}.hue-5{color:var(--h5)}.hue-6{color:var(--h6)}
+/* rainbow text (hero line and closing line): the gradient sits in the letters, not behind them */
+.grad{color:var(--h5);background-image:var(--t-rainbow);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@media (forced-colors:active){.grad{-webkit-text-fill-color:currentColor;background:none}}
+/* top bar (same as the series home) */
+nav.toc{z-index:40;height:52px;background:var(--nav-bg);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-block-end:1px solid var(--nav-line)}
+.toc-inner{display:flex;align-items:center;height:52px;gap:22px;max-width:1060px;margin-inline:auto;padding-inline:22px}
+.home-link{font-size:12px;color:var(--t-text);opacity:.8;white-space:nowrap;padding-inline-end:16px;border-inline-end:1px solid var(--nav-line);margin-inline-end:-6px}
+.brand{font-size:21px;font-weight:600;color:var(--t-text);white-space:nowrap}.brand:hover{text-decoration:none}
+.brand span{color:inherit}
+nav.toc ol{display:flex;gap:22px;list-style:none;margin:0;margin-inline-start:auto;padding:0;overflow-x:auto;scrollbar-width:none}
+nav.toc a.lnk{font-size:12px;color:var(--t-text);opacity:.8;white-space:nowrap;transition:opacity 200ms var(--ease),color 200ms var(--ease)}
+nav.toc a.lnk[aria-current="true"]{opacity:1;color:var(--t-accent-2)}
+.home-link:hover,nav.toc a.lnk:hover{text-decoration:none}
+@media (hover:hover) and (pointer:fine){.home-link:hover,nav.toc a.lnk:hover{opacity:1;color:var(--t-accent-2)}}
+@media (max-width:760px){nav.toc ol{display:none}.toc-inner .pill{margin-inline-start:auto}.brand{font-size:17px}}
+/* the rainbow hairline under the bar doubles as a reading-progress line */
+nav.toc::after{transform-origin:0 50%}
+@supports (animation-timeline: scroll()){
+  @media (prefers-reduced-motion:no-preference){
+    nav.toc::after{opacity:1;animation:readbar linear both;animation-timeline:scroll(root)}
+    @keyframes readbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
+}
+/* buttons */
+.pill{display:inline-flex;align-items:center;border:0;border-radius:980px;padding:12px 23px;font:400 17px/1.18 var(--sans);cursor:pointer;transition:background-color 200ms var(--ease),transform 160ms var(--ease-out)}
+.pill:hover{text-decoration:none}.pill:active{transform:scale(.97)}
+.pill.sm{padding:5px 13px;font-size:12px}
+.more{font-size:17px;color:var(--t-accent-2);white-space:nowrap}
+.more::after{content:"\203A";display:inline-block;margin-inline-start:6px;transition:transform 200ms var(--ease-out)}
+.more:hover{text-decoration:none}
+@media (hover:hover) and (pointer:fine){.more:hover::after{transform:translateX(3px)}}
+/* hero */
+.hero{padding:clamp(64px,10vw,128px) 0 clamp(40px,5vw,64px);text-align:center}
+.hero-eyebrow{font-size:clamp(1.05rem,.9rem + .6vw,1.4rem);font-weight:600;color:var(--t-muted);margin:0 0 10px}
+.hero-title{font:700 clamp(3rem,1.2rem + 6vw,6rem)/1.04 var(--sans);letter-spacing:-.025em;margin:0 auto 24px;max-width:15ch;color:var(--t-text)}
+.hero-title .ln{display:block}
+.hero-title .ln-top{font-size:.62em;letter-spacing:-.015em;color:var(--t-text-2);margin-block-end:.12em}
+.hero p.lede{font-size:clamp(1.1rem,.95rem + .55vw,1.4rem);line-height:1.38;color:var(--t-text-2);max-width:34em;margin:0 auto 32px}
+.ctas{display:flex;justify-content:center;align-items:center;gap:30px;flex-wrap:wrap}
+.hero .ln,.hero p.lede,.ctas{opacity:0;transform:translateY(16px);animation:rise 800ms var(--ease-out) forwards}
+.hero .ln:nth-child(2){animation-delay:60ms}.hero .ln:nth-child(3){animation-delay:120ms}
+.hero p.lede{animation-delay:180ms}.ctas{animation-delay:240ms}
+@keyframes rise{to{opacity:1;transform:none}}
+/* page body */
+main{max-width:1060px;padding:0 22px}
+h1,h2,h3{text-wrap:balance}
+h2{font:600 clamp(2.25rem,1.4rem + 2.6vw,3.5rem)/1.06 var(--sans);letter-spacing:-.022em;margin:0 0 18px}
+h3{font-weight:600;letter-spacing:-.01em}
+p,li{text-wrap:pretty}
+p.lede{color:var(--t-text-2)}
+.small{color:var(--t-muted)}
+code{font-family:var(--mono);font-size:.88em;background:none;padding:0;color:var(--h6);font-weight:500}
+pre{background:none;border:0;border-radius:0;padding:0}
+/* full-bleed bands: the background runs edge to edge, the content stays in the column */
+.step,.segment,.band{position:relative;padding-block:var(--band-pad);margin:0;
+  border:0;border-radius:0;background:var(--band,var(--t-bg));border-image:conic-gradient(var(--band,var(--t-bg)) 0 0) fill 0//0 100vmax}
+#st1,#st3,#st5,#st7,.band.alt{--band:var(--t-bg-alt)}
+/* step rail: two quiet groups, numbers carry the spectrum */
+.rail{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,56px);margin:0 0 8px}
+.rail .half{display:grid;grid-template-columns:repeat(3,1fr);position:relative;background:none;border:0;border-radius:0;padding:36px 0 0}
+.rail .half::before{content:"";position:absolute;inset-inline:16.6%;inset-block-start:54px;border-block-start:1px solid var(--t-line)}
+.rail .half-t{position:absolute;inset-block-start:0;inset-inline-start:0;inset-inline-end:0;text-align:center;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0}
+.rail .half:first-child .half-t{color:var(--h2)}.rail .half:last-child .half-t{color:var(--h5)}
+.rail a{position:relative;text-align:center;text-decoration:none;color:var(--t-text-2);font-size:13.5px;font-weight:500;line-height:1.3;padding:0 4px}
+.rail a span{display:grid;place-items:center;width:36px;height:36px;margin:0 auto 8px;border-radius:50%;background:var(--t-bg);border:1px solid var(--t-line);color:var(--hue);font:600 15px var(--sans);transition:background-color 200ms var(--ease),color 200ms var(--ease),border-color 200ms var(--ease)}
+.rail a[href="#st1"]{--hue:var(--h1)}.rail a[href="#st2"]{--hue:var(--h2)}.rail a[href="#st3"]{--hue:var(--h3)}
+.rail a[href="#st5"]{--hue:var(--h4)}.rail a[href="#st6"]{--hue:var(--h5)}.rail a[href="#st7"]{--hue:var(--h6)}
+.rail a.last span{background:var(--t-bg);border-color:var(--hue)}
+.rail a:hover{text-decoration:none}
+@media (hover:hover) and (pointer:fine){.rail a:hover{color:var(--t-text)}.rail a:hover span{background:var(--hue);border-color:var(--hue);color:#fff}}
+@media (max-width:760px){.rail{grid-template-columns:1fr;gap:28px}}
+.rail + p.small{text-align:center;margin:28px auto clamp(40px,5vw,64px)}
+/* steps */
+#st1{--hue:var(--h1)}#st2{--hue:var(--h2)}#st3{--hue:var(--h3)}#st5{--hue:var(--h4)}#st6{--hue:var(--h5)}#st7{--hue:var(--h6)}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(28px,4vw,56px);align-items:start}
+@media (max-width:860px){.step{grid-template-columns:1fr}}
+.step h2{font:600 clamp(1.75rem,1.25rem + 1.5vw,2.5rem)/1.1 var(--sans);letter-spacing:-.02em;margin:0 0 10px}
+.step .n{display:block;background:none;width:auto;height:auto;border-radius:0;margin:0 0 10px;color:var(--hue);font:600 15px/1.2 var(--sans);letter-spacing:0;vertical-align:baseline}
+.step .n::before{content:"Step "}
+.adds{display:block;background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:0 0 18px;color:var(--hue);font-size:15px;font-weight:600}
+.step dl{margin:0 0 14px}
+.step dt{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--t-muted);margin-block-start:14px}
+.step dd{margin:2px 0 0;color:var(--t-text-2)}
+.step.wide{grid-template-columns:1fr}
+.step.wide>div:first-child{max-width:72ch}
+.step.hero-step{border:0;border-image:conic-gradient(var(--band) 0 0) fill 0//0 100vmax;box-shadow:none;overflow:visible}
+.step.hero-step::before{content:none}
+/* figures: plain on white bands, a white sheet on grey bands */
+figure{margin:0}
+.fig,.card{background:none;border:0;border-radius:0;padding:0;margin:28px 0}
+.step figure,.step .fig{background:none;border-radius:0;padding:0}
+:is(#st1,#st3,#st5,#st7,.band.alt) :is(figure,.fig){background:var(--t-bg);border-radius:16px;padding:clamp(14px,2vw,22px)}
+:is(#st1,#st3,#st5,#st7) .sub figure{background:var(--t-bg)}
+.fig figcaption,.step figcaption,figcaption{font-size:13.5px;line-height:1.45;color:var(--t-muted);margin-block-start:10px}
+.fig svg,.step svg{width:100%;height:auto;display:block}
+.grid line{stroke:var(--t-line);stroke-opacity:.55}
+.axis line,.axis path{stroke:var(--t-line-2)}
+.eq{background:none;border:0;border-radius:0;padding:4px 0;font-family:var(--serif)}
+.step .eq{background:none}
+/* sub-panels in step 3: a hairline, not a box */
+.sub{grid-column:1/-1;background:none;border-radius:0;padding:32px 0 0;margin-block-start:8px;border-block-start:1px solid var(--t-line);gap:clamp(24px,4vw,48px)}
+.sub h3{font-size:clamp(1.25rem,1.1rem + .5vw,1.5rem);margin:4px 0 10px}
+.sub-k,.mini-t{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--hue,var(--t-muted))}
+.mini-t{color:var(--t-muted);font-size:13px}
+/* live explanations and read-outs: plain text */
+.explain{background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:10px 0 14px;font-size:15px;color:var(--t-text-2);min-height:3.2em}
+#clnote{min-height:4.4em;transition:none}
+.scorebox{gap:0;margin:10px 0 16px}
+.scorebox>div{background:none;border-radius:0;padding:10px 0;border-block-end:1px solid var(--t-line)}
+.scorebox>div:first-child{border-block-start:1px solid var(--t-line)}
+.read{background:none;padding:0;border-radius:0;font-family:var(--mono);font-size:14px;font-weight:600;color:var(--t-text);font-variant-numeric:tabular-nums}
+.read.big{background:none;box-shadow:none;font-size:17px}
+#O2{color:var(--h6)}
+.badge{background:none!important;padding:0;border-radius:0;font-size:14px;font-weight:600}
+.badge.yes{color:var(--h4)}.badge.no{color:var(--t-muted)}
+.note{background:none;border:0;padding:0;color:var(--t-warm)}
+.key{background:none;border:0;padding:0}
+tr.hl td{background:none;color:var(--h5)}
+/* controls */
+.controls{gap:12px 22px;margin:4px 0 10px}
+.controls input[type=range]{accent-color:var(--t-ink-btn)}
+.seg{border:0;background:var(--t-card-2);border-radius:999px;padding:3px;gap:3px}
+.seg button{background:transparent;border:0;border-radius:999px;color:var(--t-text-2);font-weight:500;padding:6px 14px;transition:background-color 200ms var(--ease),color 200ms var(--ease),box-shadow 200ms var(--ease)}
+.seg button+button{border:0}
+.seg button.on{background:var(--t-bg);color:var(--t-text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+button.btn{border:0;background:var(--t-ink-btn);color:#fff;border-radius:999px;padding:7px 16px;font-weight:500;transition:background-color 200ms var(--ease),transform 160ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){button.btn:hover{background:#000}.seg button:not(.on):hover{color:var(--t-text)}.stagebar button:not(.on):hover{color:var(--t-text)}}
+button.btn:active,.seg button:active,.stagebar button:active{transform:scale(.97)}
+.stagebar{gap:6px;margin:4px 0 10px}
+.stagebar button{border:0;background:var(--t-card-2);color:var(--t-text-2);border-radius:999px;font-weight:500;transition:background-color 200ms var(--ease),color 200ms var(--ease),transform 160ms var(--ease-out)}
+.stagebar button.on{background:var(--t-ink-btn);color:#fff}
+/* FAQ: hairline list, the plus turns into a cross */
+.sub.faq{display:block}
+.faq .sub-k{margin-block-end:8px}
+details{background:none;border:0;border-radius:0;box-shadow:none;margin:0;padding:0;border-block-end:1px solid var(--t-line)}
+details[open]{box-shadow:none}
+summary{padding:16px 0;font-weight:600;gap:14px}
+summary::before,details[open] summary::before{content:"+";width:20px;height:20px;border:0;border-radius:0;background:none;color:var(--hue,var(--t-text));font:300 24px/20px var(--sans);transition:transform 200ms var(--ease-out)}
+details[open] summary::before{transform:rotate(45deg)}
+details[open]>:not(summary){animation:open 240ms var(--ease-out)}
+@keyframes open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+details>p{margin:0 0 16px;color:var(--t-text-2)}
+@media (hover:hover) and (pointer:fine){summary:hover{color:var(--hue,var(--t-text))}}
+/* halfway point: big centred statement on white */
+.segment{text-align:center}
+.segment::before{content:none}
+.segment .kicker{text-transform:none;letter-spacing:0;font-size:clamp(1.05rem,.9rem + .6vw,1.4rem);font-weight:600;color:var(--t-muted)}
+.segment .seg-h{font:700 clamp(2.25rem,1.3rem + 3vw,3.75rem)/1.06 var(--sans);letter-spacing:-.025em;margin:10px auto 20px;max-width:18ch}
+.segment .lede{font-size:clamp(1.0625rem,.95rem + .4vw,1.25rem);line-height:1.45;font-weight:500;color:var(--t-text-2);max-width:38em;margin:0 auto}
+/* sections after the steps */
+.band > h2,main > h2{text-align:center}
+main > h2{padding-block-start:var(--band-pad)}
+main > h2 + p{text-align:center;max-width:40em;margin:0 auto 32px;font-size:clamp(1.0625rem,.95rem + .4vw,1.25rem);line-height:1.45;color:var(--t-text-2)}
+.band .row{align-items:center;gap:clamp(28px,4vw,56px);margin-block-start:28px}
+.band .row p{color:var(--t-text-2)}
+.switches{gap:clamp(20px,3vw,40px);margin:clamp(36px,5vw,56px) 0}
+.switch{background:none;border:0;border-radius:0;padding:18px 0 0;border-block-start:1px solid var(--t-line);color:var(--t-text-2);font-size:15.5px}
+.switch b{display:block;font-size:17px;margin-block-end:6px}
+.switch:nth-child(1) b{color:var(--h5)}.switch:nth-child(2) b{color:var(--h3)}.switch:nth-child(3) b{color:var(--h1)}
+.switch .gone{font-size:13.5px;color:var(--t-muted);margin-block-start:10px}
+.endpoint{font:600 clamp(1.5rem,1.1rem + 1.2vw,2.25rem)/1.2 var(--sans);letter-spacing:-.02em;margin:clamp(48px,6vw,72px) auto 0;max-width:24ch;padding-block-end:var(--band-pad)}
+/* tables */
+table{margin:8px 0 0}
+th{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--t-muted)}
+th,td{border-color:var(--t-line);padding:12px 10px}
+/* term pop-ups */
+.tip{border-block-end:1px dotted var(--t-accent);color:var(--t-accent-2);font-weight:600}
+.tip:hover{background:none;border-block-end-style:solid}
+.tipbox{z-index:60;border:0;border-radius:16px}
+.tipbox.open{box-shadow:0 0 0 100vmax rgba(0,0,0,.4),0 24px 60px rgba(0,0,0,.25);animation:pop 220ms var(--ease-out)}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.tip-h{color:var(--t-text)}
+.tm,.tipbox.open .tm{font-family:var(--serif);background:none;padding:2px 0;border-radius:0}
+.tex{background:none;padding:10px 0 0;border-radius:0;border-block-start:1px solid var(--t-line);color:var(--t-text-2)}
+.tbell{background:none;padding:0}
+/* footnote + footer, as on the series home */
+.fn{border-color:var(--t-line);color:var(--t-text-2);font-size:14px;margin:0;padding-block:24px clamp(48px,6vw,80px)}
+footer.fat{background:var(--t-bg-alt);color:var(--t-muted);font-size:12px;line-height:1.5;padding-block:44px 30px;border:0;margin:0}
+footer.fat .wrap{max-width:1200px;margin-inline:auto;padding-inline:22px}
+.fnotes{list-style:none;margin:0 0 26px;padding:0 0 22px;border-block-end:1px solid var(--t-line)}
+.fnotes li{margin:0 0 8px;max-width:none}
+.fcols{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;padding-block-end:24px;border-block-end:1px solid var(--t-line)}
+.fcols h3{font-size:12px;font-weight:600;color:var(--t-text);margin:0 0 10px}
+.fcols ul{list-style:none;margin:0;padding:0}.fcols li{margin:0 0 8px}
+.fcols a{color:var(--t-muted)}.fcols a:hover{color:var(--t-text)}
+.fbot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-block-start:18px}.fbot p{margin:0}
+.sig{white-space:nowrap;color:var(--t-text-2)}
+@media (max-width:720px){.fcols{grid-template-columns:repeat(2,1fr)}}
+/* reveal on scroll: only content below the fold is ever hidden, and only with JS */
+.rv{opacity:0;transform:translateY(16px);transition:opacity 700ms var(--ease-out) var(--d,0ms),transform 700ms var(--ease-out) var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .hero .ln,.hero p.lede,.ctas{animation:none;opacity:1;transform:none}
+  .rv{transform:none;transition:opacity 300ms var(--ease)}
+  .tipbox.open{animation:none}
+  details[open]>:not(summary){animation:fade 200ms var(--ease)}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .pill:active,button.btn:active,.seg button:active,.stagebar button:active{transform:none}
+}
+@media print{nav.toc{display:none}.step,.segment,.band{border-image:none}.hero .ln,.hero p.lede,.ctas,.rv{opacity:1!important;transform:none!important;animation:none!important}}
+/* ================= END STRAIGHT LINE LAYOUT ================= */
+/* ================= REFERENCES (same look as the BLQ lesson) ================= */
+sup.cite{font-size:.68em;line-height:0;vertical-align:.5em;margin-inline-start:1px;font-weight:500;letter-spacing:0}
+sup.cite a{color:var(--t-accent-2);text-decoration:none}
+sup.cite a:hover{text-decoration:underline}
+.refs-sec{padding-block:48px 24px;border-block-start:1px solid var(--t-line);background:var(--t-bg)}
+.refs-sec h2{font-size:12px;line-height:1.4;font-weight:600;color:var(--t-muted);margin:0 0 14px;padding:0;letter-spacing:0;text-align:start}
+ol.refs{margin:0;padding-inline-start:18px;font-size:12px;line-height:1.5;color:var(--t-muted);letter-spacing:-.01em;max-width:none}
+ol.refs li{margin-block-end:10px;padding-inline-start:4px;max-width:none}
+ol.refs li:target{color:var(--t-text)}
+ol.refs em{font-style:italic}
+/* ================= END REFERENCES ================= */
+.fn{padding-block-end:8px}
+.refs-sec{margin-block-start:24px}
+/* ================= INTUITION LAYOUT v1.0 (lesson 03; colours come from THEME above) =================
+   One spectrum hue per idea, in the font colour only (never a background):
+   first order red, conditional orange, interaction amber, Laplace green, darts blue, SAEM violet. */
+:root{--fo:var(--h1);--foce:var(--h2);--focei:var(--h3);--lap:var(--h4);--mc:var(--h5);--saem:var(--h6);--blind:#5f6f86}
+.hue-fo{color:var(--fo)}.hue-foce{color:var(--foce)}.hue-focei{color:var(--focei)}.hue-lap{color:var(--lap)}.hue-mc{color:var(--mc)}.hue-saem{color:var(--saem)}.hue-blind{color:var(--blind)}
+.step.alt,.segment.alt{--band:var(--t-bg-alt)}
+.step.alt :is(figure,.fig){background:var(--t-bg);border-radius:16px;padding:clamp(14px,2vw,22px)}
+#act1,#act3{--hue:var(--h2)}#act2{--hue:var(--h4)}
+/* hero visual: the hump with the four shortcuts drawn in */
+.hero-art{max-width:860px;margin:clamp(36px,5vw,60px) auto 0;text-align:start}
+.hero-art svg{width:100%;height:auto;display:block}
+.hero-art .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1300ms var(--ease-out) forwards}
+.hero-art .fadein{opacity:0;animation:fadein 700ms var(--ease-out) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadein{to{opacity:1}}
+.hero-art figcaption{text-align:center}
+/* the four words */
+.intro-band{text-align:center}
+.intro-band > p{max-width:40em;margin:0 auto;font-size:clamp(1.0625rem,.95rem + .4vw,1.25rem);line-height:1.45;color:var(--t-text-2)}
+.words4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3vw,36px);margin:clamp(32px,4vw,52px) 0 0;text-align:start}
+@media (max-width:900px){.words4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.words4{grid-template-columns:1fr}}
+.word{border-block-start:1px solid var(--t-line);padding-block-start:16px;color:var(--t-text-2);font-size:15.5px;line-height:1.5}
+.word .w{display:block;font:600 22px/1.15 var(--sans);letter-spacing:-.015em;color:var(--hue);margin:0 0 6px}
+.word svg{width:100%;height:auto;display:block;margin:12px 0 8px}
+.word .nm{display:block;font-size:13.5px;color:var(--t-muted);margin-block-start:8px}
+.word:nth-child(1){--hue:var(--fo)}.word:nth-child(2){--hue:var(--foce)}.word:nth-child(3){--hue:var(--lap)}.word:nth-child(4){--hue:var(--mc)}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px);margin:clamp(44px,5vw,68px) 0 0;padding:0;list-style:none;text-align:start}
+@media (max-width:700px){.acts{grid-template-columns:1fr}}
+.acts li{max-width:none}
+.acts a{display:block;color:var(--t-text-2);border-block-start:2px solid var(--t-text);padding-block-start:12px;font-size:15px;line-height:1.45}
+.acts a:hover{text-decoration:none;color:var(--t-text)}
+.acts b{display:block;color:var(--t-text);font-size:19px;letter-spacing:-.012em;margin-block-end:4px}
+.acts .k{display:block;font-size:13px;font-weight:600;color:var(--t-muted);margin-block-end:4px}
+/* equation callouts: centred, no box */
+.eqc{font-family:var(--serif);font-size:clamp(1.15rem,1rem + .55vw,1.55rem);text-align:center;margin:30px auto 0;overflow-x:auto;white-space:nowrap;color:var(--t-text)}
+.eqc .lbl{display:block;font-family:var(--sans);font-size:13.5px;color:var(--t-muted);white-space:normal;margin-block-end:8px}
+.eqc i{font-style:italic}
+.eqc .sm{font-size:.7em}
+/* figure layouts */
+.fig-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start;margin-block-start:6px}
+@media (max-width:860px){.fig-grid{grid-template-columns:1fr}}
+.stagebar.s6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.stagebar.s5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:760px){.stagebar.s6,.stagebar.s5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ctl[hidden]{display:none!important}
+.controls .val{font-family:var(--mono);font-size:13.5px;font-weight:600;min-width:3.2em;font-variant-numeric:tabular-nums}
+.readline{font-size:14.5px;color:var(--t-text-2);margin:8px 0 0;min-height:2.9em}
+.readline b{color:var(--t-text)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--t-muted);margin:6px 0 0}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-inline-end:6px;border-radius:2px}
+.legend i.dash{background:none!important;border-block-start:2px dashed currentColor;height:0}
+.legend i.dot{width:9px;height:9px;border-radius:50%}
+/* score board: hairline rows; the active method is shown by its hue and weight, never a fill */
+.board{display:grid;gap:0;margin:10px 0 6px}
+.board>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:9px 0;border-block-end:1px solid var(--t-line);font-size:14.5px;color:var(--t-text-2);transition:color 200ms var(--ease)}
+.board>div:first-child{border-block-start:1px solid var(--t-line)}
+.board>div b{font-weight:600;color:var(--hue,var(--t-text))}
+.board>div .read{color:var(--t-text-2);font-weight:500}
+.board>div.on{color:var(--t-text)}
+.board>div.on .read{color:var(--hue);font-weight:700}
+.board>div.on b::before{content:"\25B8\00a0";}
+.board .sub-l{display:block;font-size:12.5px;color:var(--t-muted);font-weight:400}
+.board-note{font-size:12.5px;color:var(--t-muted);line-height:1.45;margin:6px 0 0}
+.mats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 4px}
+.mat-t{font-size:13px;font-weight:600;color:var(--hue,var(--t-muted));margin:0 0 6px}
+.mat{display:inline-grid;grid-template-columns:auto auto;gap:2px 16px;font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums;border-inline:1.5px solid var(--t-text-2);border-radius:6px;padding:4px 12px;text-align:end}
+/* "what we learned" rows */
+.learned{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3vw,36px);margin:clamp(36px,5vw,56px) 0 0}
+@media (max-width:900px){.learned{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.learned{grid-template-columns:1fr}}
+.learned>div{border-block-start:1px solid var(--t-line);padding-block-start:14px;font-size:15px;color:var(--t-text-2);line-height:1.5}
+.learned b{display:block;font-size:16.5px;margin-block-end:4px;color:var(--hue)}
+.learned>div:nth-child(1){--hue:var(--fo)}.learned>div:nth-child(2){--hue:var(--foce)}.learned>div:nth-child(3){--hue:var(--lap)}.learned>div:nth-child(4){--hue:var(--mc)}
+.learned-h{font-size:14px;font-weight:600;color:var(--t-muted);margin:clamp(40px,5vw,60px) 0 -18px;text-align:start}
+.learned.l3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:860px){.learned.l3{grid-template-columns:1fr}}
+/* act III */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+.band h3.bh{font:600 clamp(1.6rem,1.2rem + 1.3vw,2.25rem)/1.1 var(--sans);letter-spacing:-.02em;margin:0 0 12px;text-align:start}
+.band .bk{font-size:15px;font-weight:600;color:var(--hue,var(--t-muted));margin:0 0 8px}
+.band p{color:var(--t-text-2)}
+.bigstat{font:700 clamp(2rem,1.4rem + 2vw,3.25rem)/1.05 var(--sans);letter-spacing:-.025em;color:var(--t-text);font-variant-numeric:tabular-nums;margin:6px 0 2px;word-break:break-word}
+.bigstat-l{font-size:14px;color:var(--t-muted);margin:0 0 14px}
+.runbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.runbar .read{margin-inline-start:auto}
+.phase{font-size:14px;font-weight:600}
+/* decoder */
+.dec td:first-child b{color:var(--hue)}
+.dec tr:nth-child(1){--hue:var(--fo)}.dec tr:nth-child(2){--hue:var(--foce)}.dec tr:nth-child(3){--hue:var(--focei)}.dec tr:nth-child(4){--hue:var(--lap)}.dec tr:nth-child(5){--hue:var(--mc)}.dec tr:nth-child(6){--hue:var(--saem)}
+.dec code,.breaks code{white-space:nowrap;color:var(--t-text);font-weight:500}
+.dec td.c{font-family:var(--mono);font-size:13px;line-height:1.5;color:var(--t-text)}
+.tbl-wrap{overflow-x:auto;margin-block-start:24px}
+.tbl-wrap table{min-width:720px}
+#practise{--hue:var(--h6)}
+#practise h3{font-size:clamp(1.25rem,1.1rem + .5vw,1.5rem);margin:40px 0 10px;text-align:start}
+#practise ol,#practise ul{color:var(--t-text-2);padding-inline-start:22px}
+#practise li{margin:0 0 8px}
+.band > .lede-c{text-align:center;max-width:40em;margin:0 auto 8px;font-size:clamp(1.0625rem,.95rem + .4vw,1.25rem);line-height:1.45;color:var(--t-text-2)}
+@media print{.hero-art .draw{stroke-dashoffset:0!important;animation:none!important}.hero-art .fadein{opacity:1!important;animation:none!important}.ctl,.stagebar,.runbar button{display:none!important}}
+@media (prefers-reduced-motion:reduce){.hero-art .draw{animation:none;stroke-dashoffset:0}.hero-art .fadein{animation:none;opacity:1}}
+/* ================= END INTUITION LAYOUT ================= */
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="toc" aria-label="Page"><div class="toc-inner">
+  <a class="home-link" href="index.html" aria-label="Back to NONMEM Learning Series home">&#8249; Series</a>
+  <a class="brand" href="#top">Estimation Intuition</a>
+  <ol><li><a class="lnk" href="#words">Four words</a></li><li><a class="lnk" href="#act1">1D</a></li><li><a class="lnk" href="#act2">2D</a></li><li><a class="lnk" href="#act3">Many D</a></li><li><a class="lnk" href="#decode">Decoder</a></li><li><a class="lnk" href="#practise">Practise</a></li></ol>
+  <a class="pill sm" href="#act1">Start</a>
+</div></nav>
+<main id="main">
+<header class="hero" id="top">
+  <p class="hero-eyebrow">Lesson <span data-lesson-num>03</span> &#183; Estimation methods, by intuition</p>
+  <h1 class="hero-title"><span class="ln ln-top">FO &#183; FOCE &#183; Laplace &#183; SAEM</span><span class="ln">One area nobody can compute.</span><span class="ln grad">Four ways around it.</span></h1>
+  <p class="lede">For every subject, NONMEM needs the area under a hump, and there's no formula for it. Each estimation method takes a different shortcut: <b class="hue-fo">draw a straight line</b>, <b class="hue-foce">draw it in the right place</b>, <b class="hue-lap">fit a bell</b>, or <b class="hue-mc">throw darts</b>. We'll watch each one work in one dimension, then two, then many.</p>
+  <div class="ctas"><a class="pill" href="#act1">Start in one dimension</a><a class="more" href="#decode">Jump to the decoder</a></div>
+  <figure class="hero-art" aria-label="One subject's likelihood hump, with four approximations drawn over it">
+    <svg id="heroSvg" viewBox="0 0 860 300" role="img" aria-label="A grey hump with a red, an orange, a green and a blue approximation"></svg>
+    <figcaption>One subject's hump (grey) and four shortcuts to its area. Same subject as in Act I below.</figcaption>
+  </figure>
+</header>
+
+<section class="band alt intro-band" id="words" aria-labelledby="words-h">
+  <h2 id="words-h">Four words do all the work.</h2>
+  <p>FO, FOCE, Laplace, IMP and SAEM sound like five different machines. They are really four ideas, combined in different ways. Learn the four words and the method names explain themselves.</p>
+  <div class="words4">
+    <div class="word"><span class="w">First order</span>Replace the curved model with a straight line: its tangent. A straight-line model gives a perfect bell, and a bell's area has a formula.
+      <svg viewBox="0 0 200 90" aria-hidden="true"><path d="M10 80 C 60 78, 110 60, 190 10" fill="none" stroke="var(--t-text)" stroke-width="2"/><line x1="10" y1="92" x2="190" y2="26" stroke="var(--fo)" stroke-width="2.4"/><circle cx="92" cy="62" r="4.5" fill="var(--fo)"/></svg>
+      <span class="nm">The "FO" in FO and FOCE.</span></div>
+    <div class="word"><span class="w">Conditional</span>Draw that line where this subject actually is (their own best &#951;&#770;), not at the typical subject (&#951; = 0). A tangent is only good near where it touches.
+      <svg viewBox="0 0 200 90" aria-hidden="true"><path d="M10 80 C 60 78, 110 60, 190 10" fill="none" stroke="var(--t-text)" stroke-width="2"/><line x1="96" y1="72" x2="196" y2="16" stroke="var(--foce)" stroke-width="2.4"/><circle cx="150" cy="41" r="4.5" fill="var(--foce)"/><line x1="70" y1="86" x2="140" y2="86" stroke="var(--t-line-2)" stroke-width="1.5"/><path d="M136 82 L142 86 L136 90" fill="none" stroke="var(--t-line-2)" stroke-width="1.5"/></svg>
+      <span class="nm">The "C" in FOCE.</span></div>
+    <div class="word"><span class="w">Laplace</span>Fit a bell to the top of the hump, using how sharply the hump curves there (its curvature). Second order instead of first.
+      <svg viewBox="0 0 200 90" aria-hidden="true"><path d="M10 84 C 60 84, 70 14, 100 12 S 150 60, 190 84" fill="none" stroke="var(--t-text)" stroke-width="2"/><path d="M30 84 C 70 84, 76 12, 100 12 S 130 84, 170 84" fill="none" stroke="var(--lap)" stroke-width="2.4" stroke-dasharray="6 4"/></svg>
+      <span class="nm">LAPLACIAN in $ESTIMATION.</span></div>
+    <div class="word"><span class="w">Stochastic</span>Stop guessing the shape. Throw random darts at &#951;, score each one and average. More darts, less noise.
+      <svg viewBox="0 0 200 90" aria-hidden="true"><path d="M10 84 C 60 84, 70 14, 100 12 S 150 60, 190 84" fill="none" stroke="var(--t-line-2)" stroke-width="2"/><g fill="var(--mc)"><circle cx="78" cy="40" r="4"/><circle cx="92" cy="18" r="4"/><circle cx="104" cy="14" r="4"/><circle cx="118" cy="24" r="4"/><circle cx="130" cy="38" r="4"/><circle cx="62" cy="70" r="3"/><circle cx="150" cy="62" r="3"/></g></svg>
+      <span class="nm">IMP and SAEM.</span></div>
+  </div>
+  <ol class="acts">
+    <li><a href="#act1"><span class="k">Act I</span><b>One dimension</b>See the hump, and each shortcut's mistake, directly.</a></li>
+    <li><a href="#act2"><span class="k">Act II</span><b>Two dimensions</b>The hump becomes a hill. Curvature becomes a matrix.</a></li>
+    <li><a href="#act3"><span class="k">Act III</span><b>Many dimensions</b>Too many to draw, so we count what each idea costs.</a></li>
+  </ol>
+</section>
+
+<section class="segment" id="act1">
+  <p class="kicker">Act I &#183; One dimension</p>
+  <h2 class="seg-h">One subject. One &#951;. One hump.</h2>
+  <p class="lede">Take one subject from the Lesson 02 study. Hold the typical values (&#952;), &#937; and &#963; fixed, and let only this subject's &#951; for clearance vary. For each possible &#951;, ask two questions: how well does the curve with that &#951; fit the subject's data, and how likely is that &#951; in the population? Multiply the answers. Plot that against &#951; and you get a hump.</p>
+  <p class="eqc"><span class="lbl">The subject's likelihood is the area under the hump.<sup class="cite"><a href="#ref-1" aria-label="Reference 1">1</a></sup></span><i>L</i><sub>i</sub> = &#8747; <i>p</i>(data<sub>i</sub> | &#951;) &#215; <i>p</i>(&#951;) d&#951;</p>
+</section>
+
+<section class="step wide" id="fig1" aria-label="Interactive: the four shortcuts in one dimension">
+ <div>
+  <h2>Six steps, one hump.</h2>
+  <p>Step through the shortcuts. The grey area is the truth, computed by brute force (easy in one dimension). Each coloured curve is what a method <i>thinks</i> the hump looks like. Its area is that method's likelihood. The score board shows how far off each one is, in OFV points.</p>
+ </div>
+ <figure>
+  <div class="stagebar s6" id="sb1" role="group" aria-label="Choose a step">
+   <button type="button" data-s="0" class="on">&#9312; The area</button><button type="button" data-s="1">&#9313; First order</button><button type="button" data-s="2">&#9314; Conditional</button><button type="button" data-s="3">&#9315; Interaction</button><button type="button" data-s="4">&#9316; Laplace</button><button type="button" data-s="5">&#9317; Darts</button>
+  </div>
+  <div class="controls">
+   <label>Between-subject spread &#969;<sub>CL</sub> <input type="range" id="om1" min="0.1" max="1" step="0.01" value="0.3"><span class="val" id="om1v">0.30</span></label>
+   <div class="seg" id="set1" role="group" aria-label="Samples for this subject"><button type="button" data-v="sparse" class="on">2 samples</button><button type="button" data-v="mid">4 samples</button><button type="button" data-v="rich">8 samples</button></div>
+  </div>
+  <div class="controls ctl" id="ctl2" hidden>
+   <label>Draw the tangent at &#951; = <input type="range" id="tp1" min="-0.8" max="1.4" step="0.01" value="0"><span class="val" id="tp1v">0.00</span></label>
+   <button class="btn" id="snap1" type="button">Move it to &#951;&#770;</button>
+  </div>
+  <div class="controls ctl" id="ctl3" hidden>
+   <div class="seg" id="int1" role="group" aria-label="Where the noise width is taken"><button type="button" data-v="0">Noise width at &#951; = 0 (FOCE)</button><button type="button" data-v="1" class="on">Noise width at &#951;&#770; (FOCE-I)</button></div>
+  </div>
+  <div class="controls ctl" id="ctl5" hidden>
+   <div class="seg" id="aim1" role="group" aria-label="How to throw"><button type="button" data-v="blind" class="on">Throw blindly (from the population)</button><button type="button" data-v="aim">Aim near &#951;&#770; (like IMP)</button></div>
+   <button class="btn" id="d1a" type="button">Throw 1</button><button class="btn" id="d1b" type="button">Throw 200</button><button class="btn" id="d1c" type="button">Clear</button>
+  </div>
+  <div class="explain" id="ex1" aria-live="polite"></div>
+  <div class="fig-grid">
+   <div>
+    <div class="mini-t" id="pbT">The hump for this subject</div>
+    <svg id="p1b" viewBox="0 0 600 360" role="img" aria-label="The subject's likelihood hump with the selected approximation"></svg>
+    <div class="legend" id="lg1"></div>
+    <p class="readline" id="r1" aria-live="polite"></p>
+   </div>
+   <div>
+    <div class="mini-t" id="paT">The subject's data</div>
+    <svg id="p1a" viewBox="0 0 460 300" role="img" aria-label="Supporting view for the selected step"></svg>
+    <div class="legend" id="lga"></div>
+    <div class="mini-t" style="margin-block-start:14px">OFV off by (0 = perfect)</div>
+    <div class="board" id="bd1"></div>
+    <p class="board-note">OFV off by = &#8722;2 &#215; log(method's area &#247; true area), for this one subject. Negative: the method's area is too big. Every subject adds its own error to the total OFV.</p>
+   </div>
+  </div>
+  <figcaption>Simulated subject: 1-compartment IV bolus, 100 mg, typical CL 5 L/h and V 50 L (as in Lesson 02), &#951;<sub>CL</sub> = 0.45 and 15% proportional + 0.05 mg/L additive error. Only &#951;<sub>CL</sub> varies here; V stays typical.</figcaption>
+ </figure>
+ <div>
+  <p class="learned-h">What one dimension teaches</p>
+  <div class="learned">
+   <div><b>First order</b>Exact if the model is a straight line in &#951;. The more the model bends across the hump, the more wrong the area. Bigger &#969; means a wider hump, so more bending.</div>
+   <div><b>Conditional</b>A tangent is only good near where it touches. Touch at &#951;&#770; and most of FO's error disappears. The price is an inner loop: find &#951;&#770; for every subject.</div>
+   <div><b>Laplace</b>Uses the true curvature at the peak, not the one implied by slopes. Fails only when the hump itself is lopsided, which happens with very sparse data.</div>
+   <div><b>Stochastic</b>Assumes no shape at all, so no built-in bias. You pay in darts, and the answer is always a little noisy. Aiming the darts matters a lot.</div>
+  </div>
+ </div>
+</section>
+
+<section class="segment alt" id="act2">
+  <p class="kicker">Act II &#183; Two dimensions</p>
+  <h2 class="seg-h">Two &#951;. The hump becomes a hill.</h2>
+  <p class="lede">Now let the same subject's volume vary too. The hump turns into a hill, seen from above as contour lines, like a map. All four ideas still work, but each one has to grow a little.</p>
+  <p class="eqc"><span class="lbl">Same area, now a volume. Laplace's shortcut in d dimensions:<sup class="cite"><a href="#ref-5" aria-label="Reference 5">5</a>,<a href="#ref-8" aria-label="Reference 8">8</a></sup></span><i>L</i><sub>i</sub> &#8776; <i>g</i>(&#951;&#770;) &#215; (2&#960;)<sup>d/2</sup> &#247; &#8730;det <b>H</b></p>
+</section>
+
+<section class="step wide" id="fig2" aria-label="Interactive: the four shortcuts in two dimensions">
+ <div>
+  <h2>A hill, from above.</h2>
+  <p>&#951;<sub>CL</sub> runs across and &#951;<sub>V</sub> runs up. The shaded rings are the true hill; the coloured rings are each method's version of it, drawn at the same heights. If the rings sit on top of each other, the method has the hill right.</p>
+ </div>
+ <figure>
+  <div class="stagebar s5" id="sb2" role="group" aria-label="Choose a method">
+   <button type="button" data-s="0" class="on">The hill</button><button type="button" data-s="1">First order (FO)</button><button type="button" data-s="2">Conditional (FOCE-I)</button><button type="button" data-s="3">Laplace</button><button type="button" data-s="4">Darts</button>
+  </div>
+  <div class="controls">
+   <div class="seg" id="set2" role="group" aria-label="Samples for this subject"><button type="button" data-v="sparse">2 samples</button><button type="button" data-v="mid" class="on">4 samples</button><button type="button" data-v="rich">8 samples</button></div>
+   <div class="seg" id="rho2" role="group" aria-label="Correlation between eta CL and eta V in Omega"><button type="button" data-v="0" class="on">&#937; correlation 0</button><button type="button" data-v="0.6">&#937; correlation 0.6</button></div>
+  </div>
+  <div class="controls ctl" id="ctl2d" hidden>
+   <div class="seg" id="aim2" role="group" aria-label="How to throw"><button type="button" data-v="blind" class="on">Throw blindly</button><button type="button" data-v="aim">Aim near &#951;&#770;</button></div>
+   <button class="btn" id="d2a" type="button">Throw 300</button><button class="btn" id="d2c" type="button">Clear</button>
+  </div>
+  <div class="explain" id="ex2" aria-live="polite"></div>
+  <div class="fig-grid">
+   <div>
+    <svg id="p2" viewBox="0 0 600 430" role="img" aria-label="Contour map of the subject's likelihood hill over eta CL and eta V"></svg>
+    <div class="legend" id="lg2"></div>
+   </div>
+   <div>
+    <div class="mini-t">OFV off by (0 = perfect)</div>
+    <div class="board" id="bd2"></div>
+    <div class="mats">
+     <div style="--hue:var(--lap)"><p class="mat-t">Curvature at the peak, <b>H</b> (Laplace)</p><div class="mat" id="mH"></div></div>
+     <div style="--hue:var(--focei)"><p class="mat-t">From slopes only (FOCE-I)</p><div class="mat" id="mG"></div></div>
+    </div>
+    <p class="readline" id="r2" aria-live="polite"></p>
+   </div>
+  </div>
+  <figcaption>Same simulated subject; &#969;<sup>2</sup><sub>CL</sub> = 0.09 and &#969;<sup>2</sup><sub>V</sub> = 0.04 as in Lesson 02, true &#951;<sub>V</sub> = &#8722;0.2. The dashed ellipse is the population (&#937;, 2 SD). Ring heights: 10, 30, 50, 70 and 90% of the true peak.</figcaption>
+ </figure>
+ <div>
+  <p class="learned-h">What changes from one dimension to two</p>
+  <div class="learned">
+   <div><b>Line &#8594; plane</b>First order now needs a slope in every direction: d slopes per subject instead of one.</div>
+   <div><b>A peak search on a surface</b>Finding &#951;&#770; is now a small optimisation of its own, the inner loop of Lesson 02, in d dimensions.</div>
+   <div><b>Curvature &#8594; a matrix</b>d &#215; d numbers. The off-diagonal entries tilt the bell, and a correlated &#937; changes the tilt. Laplace needs all of them.</div>
+   <div><b>Darts &#8594; a cloud</b>Blind darts spread over the whole population ellipse, and a smaller share of them land on the hill.</div>
+  </div>
+ </div>
+</section>
+
+<section class="segment" id="act3">
+  <p class="kicker">Act III &#183; Many dimensions</p>
+  <h2 class="seg-h">Too many &#951; to draw. The ideas still work.</h2>
+  <p class="lede">Real models have 2 to 10 &#951; per subject and anywhere from a dozen to thousands of subjects. Nobody can picture a 7-dimensional hill. But we can count what each idea costs as the dimensions grow, and that explains why NONMEM's methods exist at all.</p>
+  <p class="eqc"><span class="lbl">The total OFV adds up one hill per subject.</span>OFV = &#8721;<sub>i</sub> &#8722;2 log <i>L</i><sub>i</sub></p>
+</section>
+
+<section class="band" id="grid" aria-labelledby="grid-h" style="--hue:var(--t-text-2)">
+ <div class="two">
+  <div>
+   <p class="bk">Why not compute the area exactly?</p>
+   <h3 class="bh" id="grid-h">Because exact means a grid, and grids explode.</h3>
+   <p>In one dimension we computed the true area by laying a row of points along &#951; and adding up the hump's height at each one. In two dimensions that row becomes a square of points. In d dimensions it becomes a d-dimensional block, and the number of points is <b>(points per direction)<sup>d</sup></b>.</p>
+   <p>Move the slider. By about 6 or 7 dimensions the grid is hopeless, and that's for one subject, for one OFV evaluation.</p>
+   <div class="controls">
+    <label>Dimensions (&#951; per subject) <input type="range" id="gd" min="1" max="12" step="1" value="2"><span class="val" id="gdv">2</span></label>
+    <div class="seg" id="gk" role="group" aria-label="Points per direction"><button type="button" data-v="5">5 points</button><button type="button" data-v="10" class="on">10 points</button><button type="button" data-v="20">20 points</button></div>
+   </div>
+   <p class="bigstat" id="gpts"></p><p class="bigstat-l">grid points per subject, per OFV evaluation</p>
+   <p class="readline" id="gtime"></p>
+  </div>
+  <figure><svg id="pg" viewBox="0 0 460 360" role="img" aria-label="Grid of points in the chosen number of dimensions"></svg>
+   <figcaption>Assumes a million model evaluations per second. The fit total assumes 100 subjects and 1,000 OFV evaluations, a modest run.</figcaption></figure>
+ </div>
+</section>
+
+<section class="band alt" id="cost" aria-labelledby="cost-h">
+  <h2 id="cost-h">What each idea costs as d grows.</h2>
+  <p class="lede-c">The shortcuts trade accuracy for a cost that grows slowly, or not at all, with the number of &#951;.</p>
+  <div class="two" style="margin-block-start:28px">
+   <figure><div class="mini-t">Things to compute per subject (roughly, log scale)</div>
+    <svg id="pc1" viewBox="0 0 520 340" role="img" aria-label="Cost per subject against number of dimensions for grid, darts, Laplace and first order"></svg>
+    <div class="legend"><span><i style="background:var(--t-text)"></i>Exact grid: 10<sup>d</sup></span><span><i style="background:var(--mc)"></i>Darts: about 300, whatever d is</span><span><i style="background:var(--lap)"></i>Laplace: value + d slopes + d(d+1)/2 curvatures</span><span><i style="background:var(--fo)"></i>First order: value + d slopes</span></div>
+    <figcaption>Counts are for one evaluation at a given &#951;&#770;; conditional methods repeat it a few times inside the inner loop. 300 darts is NONMEM's default ISAMPLE for IMP.<sup class="cite"><a href="#ref-2" aria-label="Reference 2">2</a></sup></figcaption></figure>
+   <figure><div class="mini-t">Useful darts out of 100</div>
+    <svg id="pc2" viewBox="0 0 520 340" role="img" aria-label="Share of useful darts against number of dimensions for blind and aimed darts"></svg>
+    <div class="legend"><span><i style="background:var(--blind)"></i>Blind (from the population)</span><span><i style="background:var(--mc)"></i>Aimed near &#951;&#770;</span></div>
+    <figcaption>Effective sample size for an idealised hill: in each direction the data halve the population spread's width and pull the peak off-centre. Blind darts waste almost everything by 6&#8211;7 dimensions. That's why IMP aims (and why SAEM samples from each subject's own hill).</figcaption></figure>
+  </div>
+  <p class="readline" id="costr" style="text-align:center;margin-block-start:18px"></p>
+</section>
+
+<section class="band" id="split" aria-labelledby="split-h">
+ <div class="two">
+  <div>
+   <p class="bk" style="--hue:var(--t-muted)">The good news</p>
+   <h3 class="bh" id="split-h">Many subjects don't make it worse: the integral splits.</h3>
+   <p>100 subjects with 2 &#951; each is, on paper, a 200-dimensional integral. But given &#952;, &#937; and &#963;, subjects are independent. So the big integral falls apart into 100 small 2-dimensional hills, one per subject, and the OFV is just their sum.</p>
+   <p>This is why NONMEM has an <b>inner loop per subject</b>: every subject gets its own &#951;&#770;, its own slopes and its own curvature. The dimension that matters for the shortcuts is &#951; per subject, not the number of subjects.</p>
+  </div>
+  <figure><svg id="psplit" viewBox="0 0 520 300" role="img" aria-label="Twelve small humps, one per subject, adding up to the OFV"></svg>
+   <figcaption>The 12 simulated subjects used in the SAEM demo below, each with their own hump (&#951;<sub>CL</sub> only). Every hump sits somewhere different, so every subject needs its own &#951;&#770;.</figcaption></figure>
+ </div>
+</section>
+
+<section class="band alt" id="saem" aria-labelledby="saem-h" style="--hue:var(--saem)">
+  <p class="bk" style="text-align:center">Stochastic, all the way</p>
+  <h2 id="saem-h">SAEM: darts that also move &#952;.</h2>
+  <p class="lede-c">FO, FOCE and Laplace each turn the hills into an OFV, and the optimizer from Lesson 02 walks &#952; downhill on it. SAEM skips the area altogether while it runs. Each iteration it throws a few darts per subject, at that subject's own hill for the current &#952;, then moves &#952; toward what the darts suggest.<sup class="cite"><a href="#ref-6" aria-label="Reference 6">6</a>,<a href="#ref-7" aria-label="Reference 7">7</a></sup></p>
+  <div class="runbar" style="margin-block-start:28px">
+   <button class="btn" id="sRun" type="button">&#9654; Run</button><button class="btn" id="sStep" type="button">Step</button><button class="btn" id="sReset" type="button">Reset</button>
+   <span class="phase" id="sPhase"></span><span class="read" id="sRead"></span>
+  </div>
+  <div class="two">
+   <figure><div class="mini-t">Each subject's darts (clearance, L/h, log scale)</div>
+    <svg id="ps1" viewBox="0 0 520 380" role="img" aria-label="Twelve rows of sampled clearance values, one row per subject"></svg>
+    <div class="legend"><span><i class="dot" style="background:var(--saem)"></i>this iteration's dart</span><span><i class="dot" style="background:var(--saem);opacity:.3"></i>earlier darts</span><span><i style="background:var(--t-text)"></i>subject's true CL</span></div></figure>
+   <figure><div class="mini-t">Typical CL (&#952;) and &#969;, iteration by iteration</div>
+    <svg id="ps2a" viewBox="0 0 520 186" role="img" aria-label="Trace plot of typical clearance over SAEM iterations"></svg>
+    <svg id="ps2b" viewBox="0 0 520 200" role="img" aria-label="Trace plot of omega over SAEM iterations"></svg>
+    <div class="legend"><span><i style="background:var(--saem)"></i>SAEM estimate</span><span><i class="dash" style="color:var(--t-muted)"></i>simulation truth</span><span>Grey: phase 1 (NBURN)</span></div></figure>
+  </div>
+  <div class="learned l3">
+   <div style="--hue:var(--saem)"><b>Phase 1: explore (NBURN)</b>&#952; jumps straight to what each new batch of darts says. Noisy, but it moves fast and isn't easily trapped by poor starting values.</div>
+   <div style="--hue:var(--saem)"><b>Phase 2: accumulate (NITER)</b>Each new batch gets a smaller say (1/k), so &#952; becomes the average over many batches and the noise dies down.</div>
+   <div style="--hue:var(--saem)"><b>No OFV yet</b>SAEM found &#952; without computing the areas. To get an OFV to compare models, follow it with an importance-sampling step at fixed &#952;: <code>METHOD=IMP EONLY=1</code>.</div>
+  </div>
+  <figcaption style="text-align:center;margin-block-start:24px">12 simulated subjects, 4 samples each, &#951; on CL only (V, &#963; fixed). Starts at CL = 12 L/h and &#969; = 0.8 on purpose. 80 exploration + 70 accumulation iterations, 4 dart moves per subject per iteration; NONMEM runs thousands. &#969; shrinks at most 5% per iteration in phase 1, a simplified form of SAEM's annealing.</figcaption>
+</section>
+
+<section class="band" id="decode" aria-labelledby="decode-h">
+  <h2 id="decode-h">Decoding the names.</h2>
+  <p class="lede-c">Every $ESTIMATION method is one or two of the four words.<sup class="cite"><a href="#ref-1" aria-label="Reference 1">1</a>,<a href="#ref-2" aria-label="Reference 2">2</a>,<a href="#ref-9" aria-label="Reference 9">9</a></sup></p>
+  <div class="tbl-wrap"><table class="dec">
+   <thead><tr><th>Method</th><th>The words</th><th>Anchored at</th><th>Shape of the hill</th><th>Typical control stream</th></tr></thead>
+   <tbody>
+    <tr><td><b>FO</b></td><td>First order</td><td>&#951; = 0 for everyone; no inner loop</td><td>Bell implied by the tangent at 0</td><td class="c">$EST METHOD=0 MAXEVAL=9999</td></tr>
+    <tr><td><b>FOCE</b></td><td>First order, conditional</td><td>Each subject's &#951;&#770;; noise width still from &#951; = 0</td><td>Bell implied by the tangent at &#951;&#770;</td><td class="c">$EST METHOD=1 MAXEVAL=9999</td></tr>
+    <tr><td><b>FOCE-I</b></td><td>&#8230; plus interaction</td><td>Each subject's &#951;&#770;, noise width too</td><td>As FOCE, with the right noise width</td><td class="c">$EST METHOD=1 INTER MAXEVAL=9999</td></tr>
+    <tr><td><b>Laplace</b></td><td>Second order, conditional</td><td>Each subject's &#951;&#770;</td><td>Bell with the true curvature at &#951;&#770;</td><td class="c">$EST METHOD=1 LAPLACIAN INTER</td></tr>
+    <tr><td><b>IMP</b></td><td>Stochastic, aimed</td><td>Darts around each &#951;&#770;</td><td>None assumed; area from weighted darts</td><td class="c">$EST METHOD=IMP INTER ISAMPLE=300 NITER=100</td></tr>
+    <tr><td><b>SAEM</b></td><td>Stochastic, expectation&#8211;maximisation</td><td>Darts from each subject's own hill, given current &#952;</td><td>None assumed; no area while running</td><td class="c">$EST METHOD=SAEM INTER NBURN=2000 NITER=1000<br>$EST METHOD=IMP INTER EONLY=1 ISAMPLE=1000 NITER=5</td></tr>
+   </tbody>
+  </table></div>
+  <p class="small" style="margin-block-start:12px">IMP and SAEM work best with MU referencing (writing each parameter as <code>MU_1 + ETA(1)</code>). Settings shown are common starting points, not recommendations for any particular model.</p>
+
+  <h2 style="margin-block-start:var(--band-pad)">When each shortcut breaks.</h2>
+  <div class="tbl-wrap"><table class="breaks">
+   <thead><tr><th>Situation</th><th>What goes wrong</th><th>Usually better</th></tr></thead>
+   <tbody>
+    <tr><td>Large &#969;, strongly nonlinear model</td><td>The tangent at &#951; = 0 is far from most subjects: FO's bell lands in the wrong place, and &#952; and &#937; come out biased.<sup class="cite"><a href="#ref-3" aria-label="Reference 3">3</a>,<a href="#ref-4" aria-label="Reference 4">4</a></sup></td><td>FOCE-I</td></tr>
+    <tr><td>Proportional or combined residual error</td><td>Without INTER the noise width comes from the typical prediction, not this subject's.</td><td>FOCE-I</td></tr>
+    <tr><td>Data that aren't bell-shaped: BLQ by M3, categorical, count, time-to-event</td><td>The "slopes only" curvature assumes Gaussian residuals, so FOCE has no valid curvature to use.</td><td>Laplace (or IMP/SAEM)</td></tr>
+    <tr><td>Very sparse data per subject</td><td>The hill is lopsided; a bell at the peak misses the long side.</td><td>IMP, SAEM</td></tr>
+    <tr><td>Many &#951;, complex ODE models, hills with two peaks</td><td>Inner-loop searches stall or find the wrong peak; curvature matrices get unstable.</td><td>SAEM, then IMP for the OFV</td></tr>
+   </tbody>
+  </table></div>
+</section>
+
+<section class="band alt" id="practise" aria-labelledby="practise-h">
+  <h2 id="practise-h">Practise.</h2>
+  <p class="lede-c">Test your understanding, then try the exercises on the figures above.</p>
+  <h3>Check your understanding</h3>
+  <details><summary>Why is FO so much faster than FOCE?</summary><p>FO anchors every subject at the same place, &#951; = 0, so it never searches for anyone's &#951;&#770;. FOCE runs an inner-loop search for every subject at every OFV evaluation. That search is most of FOCE's cost.</p></details>
+  <details><summary>FOCE-I and Laplace both anchor at &#951;&#770;. What's the difference?</summary><p>The curvature. FOCE-I gets the bell's width from slopes only (the squared first derivatives), which assumes the model is nearly straight near &#951;&#770;. Laplace measures the true curvature, which also includes how the slope itself changes. With rich, Gaussian data the two nearly agree (compare the two matrices in Act II). They part ways with sparse data, strong nonlinearity, or non-Gaussian likelihoods.</p></details>
+  <details><summary>Why does OFV from IMP change slightly between runs?</summary><p>It's estimated from random darts, so it carries Monte Carlo noise, which shrinks like 1/&#8730;(darts). Use more darts (ISAMPLE) in the final evaluation, fix the random seed, and don't read meaning into differences of a point or so.</p></details>
+  <details><summary>Why do blind darts fail in many dimensions?</summary><p>The hill occupies a smaller and smaller share of the population's space as dimensions grow: each direction multiplies the waste. Aiming the darts near &#951;&#770; with roughly the hill's own shape (what IMP does) keeps most of them useful.</p></details>
+  <details><summary>SAEM finished. Can I compare its OFV with my FOCE-I run?</summary><p>Not directly. SAEM doesn't compute the areas while it runs, so its printed objective isn't a likelihood you can compare. Run <code>$EST METHOD=IMP EONLY=1</code> afterwards to estimate the OFV at the SAEM estimates. Even then, compare OFVs only between models fitted with the same method.</p></details>
+  <details><summary>Laplace gave a lower OFV than FOCE-I. Is the Laplace model better?</summary><p>No. They are two approximations of the same likelihood for the same model. A different OFV says the approximations differ, not that the model improved. Compare models within one method.</p></details>
+  <h3>Suggested exercises</h3>
+  <ol>
+   <li><b>Spread versus FO.</b> In Act I, step &#9313;, drag &#969;<sub>CL</sub> from 0.1 to 1. Watch where FO's bell lands relative to the grey hump.</li>
+   <li><b>Find the sweet spot.</b> In step &#9314;, drag the tangent point slowly from 0 toward &#951;&#770;. Does the error fall steadily?</li>
+   <li><b>Interaction.</b> In step &#9315;, switch the noise width between &#951; = 0 and &#951;&#770;. Look at the band on the left: which one fits the late samples?</li>
+   <li><b>Sparse versus rich.</b> In step &#9316;, compare 2 and 8 samples. How do the hump's shape and Laplace's error change?</li>
+   <li><b>Darts.</b> In step &#9317;, throw 200 blind darts, clear, then throw 200 aimed ones. Compare how quickly each estimate settles.</li>
+   <li><b>Tilt.</b> In Act II, choose Laplace and switch the &#937; correlation to 0.6. Which numbers in the curvature matrix change, and how does the ellipse respond?</li>
+   <li><b>Wasted darts.</b> In Act II, throw 300 blind darts and note the useful count. Compare it with Act I's 1D case.</li>
+   <li><b>SAEM.</b> Run SAEM and note when the trace calms down. Reset and step through phase 1 one iteration at a time.</li>
+  </ol>
+  <h3>Teaching simplifications</h3>
+  <ul>
+   <li>Acts I and II use one subject with &#952;, &#937; and &#963; fixed at their true values. In a real fit these change every outer-loop step, and every subject's hill is rebuilt each time.</li>
+   <li>"True area" is computed on a fine grid, which is exact enough in 1 or 2 dimensions. FOCE without INTER here takes the noise width at &#951; = 0 and finds &#951;&#770; with that width, which simplifies what NONMEM does.</li>
+   <li>Laplace's curvature is computed by finite differences, as NONMEM's LAPLACIAN option does numerically. Aimed darts use a plain normal proposal 1.4&#215; wider than Laplace's bell; NONMEM's IMP adapts its proposal over iterations.</li>
+   <li>The SAEM demo estimates only typical CL and &#969;<sub>CL</sub>, with a few iterations and a simple annealing rule. The cost chart counts are orders of magnitude, not NONMEM's exact numbers of function evaluations.</li>
+   <li>OFVs omit constant terms, as NONMEM does. All data are simulated.</li>
+  </ul>
+</section>
+
+<section class="refs-sec" id="refs" aria-labelledby="refs-h"><div class="refs-in"><h2 id="refs-h">References</h2><ol class="refs">
+<li id="ref-1">Wang Y. Derivation of various NONMEM estimation methods. <em>J Pharmacokinet Pharmacodyn.</em> 2007;34(5):575&#8211;593.</li>
+<li id="ref-2">Bauer RJ. NONMEM tutorial part II: estimation methods and advanced examples. <em>CPT Pharmacometrics Syst Pharmacol.</em> 2019;8(8):538&#8211;556.</li>
+<li id="ref-3">Beal SL, Sheiner LB. Estimating population kinetics. <em>Crit Rev Biomed Eng.</em> 1982;8(3):195&#8211;222.</li>
+<li id="ref-4">Lindstrom MJ, Bates DM. Nonlinear mixed effects models for repeated measures data. <em>Biometrics.</em> 1990;46(3):673&#8211;687.</li>
+<li id="ref-5">Pinheiro JC, Bates DM. Approximations to the log-likelihood function in the nonlinear mixed-effects model. <em>J Comput Graph Stat.</em> 1995;4(1):12&#8211;35.</li>
+<li id="ref-6">Kuhn E, Lavielle M. Maximum likelihood estimation in nonlinear mixed effects models. <em>Comput Stat Data Anal.</em> 2005;49(4):1020&#8211;1038.</li>
+<li id="ref-7">Delyon B, Lavielle M, Moulines E. Convergence of a stochastic approximation version of the EM algorithm. <em>Ann Stat.</em> 1999;27(1):94&#8211;128.</li>
+<li id="ref-8">Tierney L, Kadane JB. Accurate approximations for posterior moments and marginal densities. <em>J Am Stat Assoc.</em> 1986;81(393):82&#8211;86.</li>
+<li id="ref-9">Beal SL, Sheiner LB, Boeckmann AJ, Bauer RJ (eds). <em>NONMEM 7.5 Users Guides</em> (1989&#8211;2020). ICON plc, Gaithersburg, MD.</li>
+</ol></div></section>
+</main>
+<footer class="fat"><div class="wrap">
+  <ol class="fnotes">
+    <li>All data are simulated for illustration. Every area, curvature and estimate on this page is computed live in your browser from those data. Prepared December 14, 2026.</li>
+    <li>Educational material for population PK modellers. Not regulatory advice.</li>
+  </ol>
+  <div class="fcols">
+    <div><h3>This lesson</h3><ul><li><a href="#words">Four words</a></li><li><a href="#act1">Act I: one dimension</a></li><li><a href="#act2">Act II: two dimensions</a></li><li><a href="#act3">Act III: many dimensions</a></li><li><a href="#saem">SAEM</a></li><li><a href="#decode">Decoding the names</a></li></ul></div>
+    <div><h3>Series</h3><ul><li><a href="index.html">&#8249; Series home</a></li><li data-series-prev><a href="nonmem_minimization_explorer.html">Previous: Minimization Explorer</a></li><li data-series-next><a href="nonmem_blq_tutorial.html">Next: BLQ handling, M1&#8211;M7</a></li></ul></div>
+    <div><h3>Resources</h3><ul><li><a href="#practise">Practise</a></li><li><a href="#refs">References</a></li><li><a href="#top">Back to top</a></li></ul></div>
+    <div><h3>About this page</h3><p style="margin:0">How FO, FOCE, FOCE-I, Laplace, IMP and SAEM approximate the same likelihood, seen in one, two and many dimensions.</p></div>
+  </div>
+  <!-- AUTHOR & VERSION: edit the line below -->
+  <div class="fbot"><p>NONMEM is a registered trademark of ICON plc. This series is independent and not affiliated with ICON.</p><p class="sig">Ruichao Xu &#183; v1.4 &#183; Dec. 2026</p></div>
+</div></footer>
+<!-- SERIES: lesson numbers, order and Previous/Next links come from series.js -->
+<script src="series.js"></script>
+
+<script>
+(function(){
+"use strict";
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function niceTicks(a,b,n){const span=b-a;let step=Math.pow(10,Math.floor(Math.log10(span/n)));const err=span/n/step;if(err>=7.5)step*=10;else if(err>=3.5)step*=5;else if(err>=1.5)step*=2;const t=[];for(let v=Math.ceil(a/step-1e-9)*step;v<=b+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+function fmt(v){const a=Math.abs(v);if(a===0)return"0";if(a>=10)return v.toFixed(0);if(a>=1)return (+v.toFixed(1)).toString();if(a>=0.1)return (+v.toFixed(2)).toString();return (+v.toPrecision(1)).toString();}
+const MINUS="\u2212";
+function sgn(v,d){d=d===undefined?2:d;const s=Math.abs(v).toFixed(d);return (v<0&&+s!==0?MINUS:v>0&&+s!==0?"+":"")+s;}
+function num(v,d){return (v<0?MINUS:"")+Math.abs(v).toFixed(d);}
+function linspace(a,b,n){return Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));}
+function Plot(svg,o){
+  svg.innerHTML="";
+  const vb=svg.viewBox.baseVal,W=vb.width,H=vb.height;
+  const m=Object.assign({l:58,r:16,t:14,b:44},o.margin||{});
+  const pw=W-m.l-m.r,ph=H-m.t-m.b;
+  const ty=o.logy?(v=>Math.log10(v)):(v=>v);
+  const y0=ty(o.ylim[0]),y1=ty(o.ylim[1]);
+  const sx=v=>m.l+(v-o.xlim[0])/(o.xlim[1]-o.xlim[0])*pw;
+  const sy=v=>m.t+ph-(ty(v)-y0)/(y1-y0)*ph;
+  const g=el('g',{class:'grid'},svg),ax=el('g',{class:'axis'},svg);
+  const xt=o.xticks||niceTicks(o.xlim[0],o.xlim[1],o.nx||6);
+  let yt;if(o.logy){yt=[];for(let e=Math.floor(y0);e<=Math.ceil(y1);e++)for(const mm of (o.logStep||[1,2,5])){const v=mm*Math.pow(10,e);if(ty(v)>=y0-1e-9&&ty(v)<=y1+1e-9)yt.push(v);}}else yt=o.yticks||niceTicks(o.ylim[0],o.ylim[1],o.ny||5);
+  const xf=o.xfmt||fmt,yf=o.yfmt||fmt;
+  xt.forEach(v=>{el('line',{x1:sx(v),x2:sx(v),y1:m.t,y2:m.t+ph},g);const t=el('text',{x:sx(v),y:m.t+ph+16,'text-anchor':'middle'},ax);t.textContent=xf(v);});
+  yt.forEach(v=>{el('line',{x1:m.l,x2:m.l+pw,y1:sy(v),y2:sy(v)},g);const t=el('text',{x:m.l-7,y:sy(v)+4,'text-anchor':'end'},ax);t.textContent=yf(v);});
+  el('path',{d:`M${m.l},${m.t}V${m.t+ph}H${m.l+pw}`,fill:'none'},ax);
+  if(o.xlab){const t=el('text',{x:m.l+pw/2,y:H-6,'text-anchor':'middle',class:'alab'},svg);t.textContent=o.xlab;}
+  if(o.ylab){const t=el('text',{x:14,y:m.t+ph/2,'text-anchor':'middle',class:'alab',transform:`rotate(-90 14 ${m.t+ph/2})`},svg);t.textContent=o.ylab;}
+  const clipId='c'+Math.random().toString(36).slice(2);
+  const cp=el('clipPath',{id:clipId},el('defs',{},svg));el('rect',{x:m.l,y:m.t,width:pw,height:ph},cp);
+  const layer=el('g',{'clip-path':`url(#${clipId})`},svg);
+  const top=el('g',{},svg);
+  const st=s=>`stroke:${s.c};stroke-width:${s.w||2};stroke-opacity:${s.o===undefined?1:s.o};${s.dash?'stroke-dasharray:'+s.dash+';':''}`;
+  const P={sx,sy,svg,layer,top,m,pw,ph,
+    line(xs,ys,s,parent){let d="";xs.forEach((x,i)=>{const y=ys[i];if(!isFinite(y)||(o.logy&&y<=0))return;d+=(d?"L":"M")+sx(x).toFixed(1)+","+sy(y).toFixed(1);});return el('path',{d,fill:'none',style:st(s)+'stroke-linejoin:round;stroke-linecap:round'},parent||layer);},
+    area(xs,ya,yb,s,parent){let d="";xs.forEach((x,i)=>{d+=(i?"L":"M")+sx(x).toFixed(1)+","+sy(ya[i]).toFixed(1);});for(let i=xs.length-1;i>=0;i--)d+="L"+sx(xs[i]).toFixed(1)+","+sy(yb[i]).toFixed(1);d+="Z";return el('path',{d,style:`fill:${s.c};fill-opacity:${s.o===undefined?0.2:s.o};stroke:none`},parent||layer);},
+    dot(x,y,r,s,parent){return el('circle',{cx:sx(x).toFixed(1),cy:sy(y).toFixed(1),r,style:`fill:${s.c};fill-opacity:${s.o===undefined?1:s.o};${s.stroke?'stroke:'+s.stroke+';stroke-width:1.2':''}`},parent||layer);},
+    vline(x,s,parent){return el('line',{x1:sx(x),x2:sx(x),y1:m.t,y2:m.t+ph,style:st(s)},parent||layer);},
+    hline(y,s,parent){return el('line',{x1:m.l,x2:m.l+pw,y1:sy(y),y2:sy(y),style:st(s)},parent||layer);},
+    text(x,y,s,o2,parent){o2=o2||{};const t=el('text',{x:(sx(x)+(o2.dx||0)).toFixed(1),y:(sy(y)+(o2.dy||0)).toFixed(1),style:`fill:${o2.c||'var(--t-muted)'};font-size:${o2.size||12}px;font-family:var(--sans);font-weight:${o2.wt||500}`,'text-anchor':o2.anchor||'start'},parent||top);t.textContent=s;return t;},
+    /* marching squares: z[j][i] on grid xg (i) by yg (j) */
+    contour(xg,yg,z,lev,s,parent){let d="";const nx=xg.length,ny=yg.length;
+      const ip=(a,b,va,vb)=>a+(b-a)*(lev-va)/(vb-va);
+      for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+        const v0=z[j][i],v1=z[j][i+1],v2=z[j+1][i+1],v3=z[j+1][i];
+        const c=(v0>lev?1:0)|(v1>lev?2:0)|(v2>lev?4:0)|(v3>lev?8:0);if(c===0||c===15)continue;
+        const x0=xg[i],x1=xg[i+1],ya=yg[j],yb=yg[j+1];
+        const e={b:[ip(x0,x1,v0,v1),ya],r:[x1,ip(ya,yb,v1,v2)],t:[ip(x0,x1,v3,v2),yb],l:[x0,ip(ya,yb,v0,v3)]};
+        const segs={1:[['l','b']],2:[['b','r']],3:[['l','r']],4:[['r','t']],5:[['l','t'],['b','r']],6:[['b','t']],7:[['l','t']],8:[['t','l']],9:[['t','b']],10:[['t','r'],['l','b']],11:[['t','r']],12:[['r','l']],13:[['r','b']],14:[['b','l']]}[c];
+        segs.forEach(p=>{const a=e[p[0]],b=e[p[1]];d+=`M${sx(a[0]).toFixed(1)},${sy(a[1]).toFixed(1)}L${sx(b[0]).toFixed(1)},${sy(b[1]).toFixed(1)}`;});}
+      return el('path',{d,fill:'none',style:st(s)+'stroke-linecap:round'},parent||layer);}
+  };
+  return P;
+}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function normGen(seed){const u=mulberry32(seed);return function(){let a=0;while(a===0)a=u();const b=u();return Math.sqrt(-2*Math.log(a))*Math.cos(2*Math.PI*b);};}
+function segPick(id,cb){const g=$(id);g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v);}));}
+
+/* ================= model (same as Lesson 02) ================= */
+const DOSE=100,TH=[5,50],SP=0.15,SA=0.05;
+const RICH=[0.5,1,2,4,6,8,12,24],MID=[1,4,8,12],SPARSE=[2,12];
+function fpred(t,eC,eV){const CL=TH[0]*Math.exp(eC),V=TH[1]*Math.exp(eV);return DOSE/V*Math.exp(-CL/V*t);}
+function Rv(f){return SP*SP*f*f+SA*SA;}
+function lnN(y,m,v){return -0.5*Math.log(2*Math.PI*v)-0.5*(y-m)*(y-m)/v;}
+/* the featured subject: true eta_CL 0.45, eta_V -0.2; one residual per time, fixed by seed */
+const SUB=(function(){const r=normGen(4417),eC=0.45,eV=-0.2,y={};RICH.forEach(t=>{const f=fpred(t,eC,eV);y[t]=Math.max(0.02,f*(1+SP*r())+SA*r());});return{eC,eV,y};})();
+function dataFor(set){const T=set==='sparse'?SPARSE:set==='mid'?MID:RICH;return{t:T,y:T.map(t=>SUB.y[t])};}
+function argmax1(fn,a,b){let best=a,bv=-Infinity;for(let i=0;i<=400;i++){const x=a+(b-a)*i/400,v=fn(x);if(v>bv){bv=v;best=x;}}const h=(b-a)/400;
+  for(let k=0;k<60;k++){const g=(fn(best+1e-4)-fn(best-1e-4))/2e-4,c=(fn(best+1e-4)-2*fn(best)+fn(best-1e-4))/1e-8;if(c>=0)break;let s=-g/c;if(Math.abs(s)>h)s=Math.sign(s)*h;best+=s;if(Math.abs(s)<1e-10)break;}return best;}
+
+/* ---------- 1D world: eta on CL only ---------- */
+function make1D(D,om){
+  const w=om*om;
+  const lp=e=>lnN(e,0,w);
+  const lg=e=>{let s=lp(e);for(let j=0;j<D.t.length;j++){const f=fpred(D.t[j],e,0);s+=lnN(D.y[j],f,Rv(f));}return s;};
+  const fj=e=>D.t.map(t=>fpred(t,e,0));
+  const Jj=e=>{const h=1e-5,a=fj(e+h),b=fj(e-h);return a.map((v,i)=>(v-b[i])/(2*h));};
+  /* integrand of the model linearised at e0, with the residual variance taken at eR */
+  const lgLin=(e0,eR)=>{const f0=fj(e0),J=Jj(e0),R=fj(eR).map(Rv);return e=>{let s=lp(e);for(let j=0;j<f0.length;j++)s+=lnN(D.y[j],f0[j]+J[j]*(e-e0),R[j]);return s;};};
+  const eh=argmax1(lg,-4,4);
+  const lgV0=e=>{let s=lp(e);for(let j=0;j<D.t.length;j++){const f=fpred(D.t[j],e,0);s+=lnN(D.y[j],f,Rv(fpred(D.t[j],0,0)));}return s;};
+  const ehF=argmax1(lgV0,-4,4);
+  const h=1e-4,H=-(lg(eh+h)-2*lg(eh)+lg(eh-h))/(h*h),M=lg(eh);
+  const A=-5,B=5,N=6001,dx=(B-A)/(N-1);
+  const area=fn=>{let s=0;for(let i=0;i<N;i++)s+=Math.exp(fn(A+i*dx)-M);return Math.log(s*dx);};
+  const lT=area(lg);
+  const lap=e=>M-0.5*H*(e-eh)*(e-eh);
+  const f1=fj(eh),J1=Jj(eh);let HG=1/w;for(let j=0;j<f1.length;j++)HG+=J1[j]*J1[j]/Rv(f1[j]);
+  return{D,om,w,lp,lg,lgLin,eh,ehF,H,HG,M,lT,lap,fj,Jj,area,dOFV:fn=>-2*(area(fn)-lT)};
+}
+
+/* ---------- 2D world: eta = [eta_CL, eta_V] ---------- */
+function make2D(D,oC,oV,rho){
+  const a=oC*oC,d=oV*oV,b=rho*oC*oV,det=a*d-b*b,ia=d/det,ib=-b/det,id=a/det;
+  const L=[[oC,0],[rho*oV,oV*Math.sqrt(1-rho*rho)]];
+  const lp=e=>-Math.log(2*Math.PI)-0.5*Math.log(det)-0.5*(ia*e[0]*e[0]+2*ib*e[0]*e[1]+id*e[1]*e[1]);
+  const lg=e=>{let s=lp(e);for(let j=0;j<D.t.length;j++){const f=fpred(D.t[j],e[0],e[1]);s+=lnN(D.y[j],f,Rv(f));}return s;};
+  const fJ=e=>{const f=[],J=[],h=1e-5;for(let j=0;j<D.t.length;j++){const t=D.t[j];f.push(fpred(t,e[0],e[1]));J.push([(fpred(t,e[0]+h,e[1])-fpred(t,e[0]-h,e[1]))/(2*h),(fpred(t,e[0],e[1]+h)-fpred(t,e[0],e[1]-h))/(2*h)]);}return{f,J};};
+  const hess=(fn,e)=>{const h=1e-3,f0=fn(e);const hxx=(fn([e[0]+h,e[1]])-2*f0+fn([e[0]-h,e[1]]))/(h*h),hyy=(fn([e[0],e[1]+h])-2*f0+fn([e[0],e[1]-h]))/(h*h),
+    hxy=(fn([e[0]+h,e[1]+h])-fn([e[0]+h,e[1]-h])-fn([e[0]-h,e[1]+h])+fn([e[0]-h,e[1]-h]))/(4*h*h);return[[-hxx,-hxy],[-hxy,-hyy]];};
+  const grad=(fn,e)=>{const h=1e-5;return[(fn([e[0]+h,e[1]])-fn([e[0]-h,e[1]]))/(2*h),(fn([e[0],e[1]+h])-fn([e[0],e[1]-h]))/(2*h)];};
+  const mode=(fn,start)=>{let e=start||[0,0];for(let k=0;k<100;k++){const g=grad(fn,e),Hm=hess(fn,e),dt=Hm[0][0]*Hm[1][1]-Hm[0][1]*Hm[0][1];let s;
+      if(Hm[0][0]>0&&dt>0)s=[(Hm[1][1]*g[0]-Hm[0][1]*g[1])/dt,(-Hm[0][1]*g[0]+Hm[0][0]*g[1])/dt];else s=[g[0]*0.05,g[1]*0.05];
+      const n=Math.hypot(s[0],s[1]);if(n>0.3)s=[s[0]*0.3/n,s[1]*0.3/n];
+      let t=1;const f0=fn(e);while(t>1e-4&&fn([e[0]+t*s[0],e[1]+t*s[1]])<f0-1e-12)t/=2;e=[e[0]+t*s[0],e[1]+t*s[1]];if(n*t<1e-10)break;}return e;};
+  const eh=mode(lg),H=hess(lg,eh),M=lg(eh);
+  const lgLin=(e0,eR)=>{const p=fJ(e0),R=fJ(eR).f.map(Rv);return e=>{let s=lp(e);for(let j=0;j<p.f.length;j++)s+=lnN(D.y[j],p.f[j]+p.J[j][0]*(e[0]-e0[0])+p.J[j][1]*(e[1]-e0[1]),R[j]);return s;};};
+  const p=fJ(eh),R=p.f.map(Rv),HG=[[ia,ib],[ib,id]];
+  for(let j=0;j<p.f.length;j++){HG[0][0]+=p.J[j][0]*p.J[j][0]/R[j];HG[0][1]+=p.J[j][0]*p.J[j][1]/R[j];HG[1][1]+=p.J[j][1]*p.J[j][1]/R[j];}HG[1][0]=HG[0][1];
+  const lap=e=>{const x=e[0]-eh[0],y=e[1]-eh[1];return M-0.5*(H[0][0]*x*x+2*H[0][1]*x*y+H[1][1]*y*y);};
+  const X0=-2.2,X1=2.6,Y0=-2.0,Y1=2.0,NG=241;
+  const area=fn=>{let s=0;const dx=(X1-X0)/(NG-1),dy=(Y1-Y0)/(NG-1);for(let i=0;i<NG;i++)for(let k=0;k<NG;k++)s+=Math.exp(fn([X0+i*dx,Y0+k*dy])-M);return Math.log(s*dx*dy);};
+  const lT=area(lg);
+  return{D,L,Om:[[a,b],[b,d]],lp,lg,lgLin,eh,H,HG,M,lT,lap,mode,area,NG,dOFV:fn=>-2*(area(fn)-lT)};
+}
+function ratioText(err,noun){noun=noun||'area';const r=Math.exp(-err/2);if(Math.abs(err)<0.02)return`practically the true ${noun}`;return r>=1?`${r.toFixed(2)}\u00d7 the true ${noun} (too big)`:`${r.toFixed(2)}\u00d7 the true ${noun} (too small)`;}
+function ess(lws){if(!lws.length)return 0;const mx=Math.max.apply(null,lws);let s=0,s2=0;lws.forEach(l=>{const w=Math.exp(l-mx);s+=w;s2+=w*w;});return s*s/s2;}
+function legend(id,items){$(id).innerHTML=items.map(it=>`<span><i class="${it.k||''}" style="${it.k==='dash'?'color:':'background:'}${it.c}${it.o?';opacity:'+it.o:''}"></i>${it.t}</span>`).join('');}
+
+/* ================= HERO ================= */
+(function hero(){
+  const svg=$('heroSvg');if(!svg)return;
+  const W=make1D(dataFor('sparse'),0.3);
+  const lo=-0.55,hi=1.45,X0=30,X1=830,Y0=270,Y1=36;
+  const xs=linspace(lo,hi,300),sx=x=>X0+(x-lo)/(hi-lo)*(X1-X0),sy=v=>Y0-v*(Y0-Y1)/1.9;
+  const path=fn=>xs.map((x,i)=>(i?'L':'M')+sx(x).toFixed(1)+','+sy(Math.min(2.05,Math.exp(fn(x)-W.M))).toFixed(1)).join('');
+  el('line',{x1:X0,x2:X1,y1:Y0,y2:Y0,style:'stroke:var(--t-line-2);stroke-width:1'},svg);
+  el('path',{d:path(W.lg)+`L${sx(hi)},${Y0}L${sx(lo)},${Y0}Z`,style:'fill:var(--t-text);fill-opacity:.08;stroke:none'},svg);
+  el('path',{d:path(W.lg),style:'fill:none;stroke:var(--t-text);stroke-width:2.4'},svg);
+  const curves=[[W.lgLin(0,0),'var(--fo)','First order','0ms'],[W.lgLin(W.eh,W.eh),'var(--foce)','Conditional','350ms'],[W.lap,'var(--lap)','Laplace','700ms']];
+  curves.forEach((c,i)=>{const p=el('path',{d:path(c[0]),pathLength:1,class:'draw',style:`fill:none;stroke:${c[1]};stroke-width:2.4;animation-delay:${c[3]}`},svg);});
+  const r=normGen(77),s=1.4/Math.sqrt(W.H),gd=el('g',{class:'fadein',style:'animation-delay:1100ms'},svg);
+  for(let k=0;k<26;k++){const e=W.eh+s*r(),v=Math.exp(W.lg(e)-W.M);el('circle',{cx:sx(e).toFixed(1),cy:sy(v).toFixed(1),r:4,style:'fill:var(--mc);fill-opacity:.85'},gd);}
+  const lab=[['First order','var(--fo)'],['Conditional','var(--foce)'],['Laplace','var(--lap)'],['Darts','var(--mc)']];
+  let x=X0;lab.forEach((l,i)=>{const t=el('text',{x,y:20,class:'fadein',style:`fill:${l[1]};font:600 14px var(--sans);animation-delay:${200+i*300}ms`},svg);t.textContent=l[0];x+=l[0].length*8.4+26;});
+  const t0=el('text',{x:sx(0),y:Y0+20,'text-anchor':'middle',style:'fill:var(--t-muted);font:500 12px var(--sans)'},svg);t0.textContent='\u03b7 = 0';
+  const t1=el('text',{x:sx(W.eh),y:Y0+20,'text-anchor':'middle',style:'fill:var(--t-muted);font:500 12px var(--sans)'},svg);t1.textContent='\u03b7\u0302';
+})();
+
+/* ================= ACT I: 1D figure ================= */
+const F1={stage:0,om:0.3,set:'sparse',tp:0,inter:1,aim:'blind',W:null,darts:{blind:[],aim:[]},rng:normGen(9001),anim:null};
+function build1(){
+  const W=make1D(dataFor(F1.set),F1.om);
+  W.s=1/Math.sqrt(W.H);
+  W.fo=W.lgLin(0,0);W.foce=W.lgLin(W.ehF,0);W.focei=W.lgLin(W.eh,W.eh);
+  W.err={fo:W.dOFV(W.fo),foce:W.dOFV(W.foce),focei:W.dOFV(W.focei),lap:W.dOFV(W.lap)};
+  const pk=argmax1(W.fo,-4,4),c=-(W.fo(pk+1e-4)-2*W.fo(pk)+W.fo(pk-1e-4))/1e-8,sF=1/Math.sqrt(Math.max(c,1e-6));
+  W.lo=Math.min(-0.3,W.eh-4.5*W.s,pk-3.5*sF);W.hi=Math.max(0.3,W.eh+4.5*W.s,pk+3.5*sF);
+  W.lo=Math.max(W.lo,-2.5);W.hi=Math.min(W.hi,2.5);
+  F1.W=W;F1.darts={blind:[],aim:[]};
+  const tp=$('tp1');tp.min=W.lo.toFixed(2);tp.max=W.hi.toFixed(2);
+  F1.tp=Math.max(W.lo,Math.min(W.hi,F1.tp));tp.value=F1.tp;
+}
+function throw1(n){
+  const W=F1.W,arr=F1.darts[F1.aim],sd=1.4*W.s;
+  for(let k=0;k<n;k++){const z=F1.rng();let e,lq;
+    if(F1.aim==='blind'){e=F1.om*z;lq=W.lp(e);}else{e=W.eh+sd*z;lq=lnN(e,W.eh,sd*sd);}
+    const lw=W.lg(e)-W.M-lq;const prev=arr.length?arr[arr.length-1]:null;
+    const S=(prev?prev.S:0)+Math.exp(lw),cnt=arr.length+1,err=-2*(Math.log(S/cnt)-W.lT);
+    arr.push({e,lw,S,err,n:cnt});}
+}
+function dartErr(k){const a=F1.darts[k];return a.length?a[a.length-1].err:null;}
+const ROWS1=[{k:'fo',n:'FO',d:'first order at \u03b7 = 0',h:'var(--fo)'},{k:'foce',n:'FOCE',d:'conditional; noise width at \u03b7 = 0',h:'var(--foce)'},{k:'focei',n:'FOCE-I',d:'conditional + interaction',h:'var(--focei)'},{k:'lap',n:'Laplace',d:'bell with the true curvature',h:'var(--lap)'},{k:'blind',n:'Darts, blind',d:'from the population',h:'var(--blind)'},{k:'aim',n:'Darts, aimed',d:'near \u03b7\u0302, like IMP',h:'var(--mc)'}];
+function board1(){
+  const W=F1.W,st=F1.stage;
+  const on={1:['fo'],2:['focei'],3:[F1.inter?'focei':'foce'],4:['lap'],5:[F1.aim]}[st]||[];
+  $('bd1').innerHTML=ROWS1.map(r=>{let v;if(r.k==='blind'||r.k==='aim'){const e=dartErr(r.k);v=e===null?'no darts yet':`${sgn(e)} <span class="small">(${F1.darts[r.k].length})</span>`;}else v=sgn(W.err[r.k]);
+    return `<div class="${on.includes(r.k)?'on':''}" style="--hue:${r.h}"><span><b>${r.n}</b><span class="sub-l">${r.d}</span></span><span class="read">${v}</span></div>`;}).join('');
+}
+const EX1=[
+ '<b>The hump.</b> For each &#951; along the bottom, multiply <i>how well the curve with that &#951; fits this subject\u2019s data</i> by <i>how likely that &#951; is in the population</i>. The grey area is this subject\u2019s likelihood. NONMEM needs it for every subject at every step of the search, and there\u2019s no formula. Left: the subject\u2019s data, the typical curve (&#951; = 0) and the subject\u2019s best curve (&#951;&#770;, the top of the hump).',
+ '<b class="hue-fo">First order: replace the curve with a straight line.</b> If the model were a straight line in &#951;, the hump would be a perfect bell with an exact area. So FO draws the tangent at &#951; = 0, the typical subject (left), and uses the bell that line implies (red). Where the model bends away from the line, the bell lands in the wrong place. Try a bigger &#969;.',
+ '<b class="hue-foce">Conditional: draw the line where this subject actually is.</b> Drag the tangent point. A tangent is only accurate near where it touches. FOCE first finds this subject\u2019s &#951;&#770;, the top of the hump (the inner loop of Lesson 02), then draws the line there. Here the noise width moves with the tangent point too, so at &#951;&#770; this is FOCE-I.',
+ '<b class="hue-focei">Interaction: the noise moves too.</b> With proportional error, how much the data scatter depends on the prediction. Plain FOCE linearises at &#951;&#770; but still takes the noise width from the typical prediction (&#951; = 0). INTER (FOCE-I) takes it at &#951;&#770;. Left: the &#177;2 SD band each one assumes around this subject\u2019s curve.',
+ '<b class="hue-lap">Laplace: fit a bell to the top of the hump.</b> On a log scale every bell is a parabola (left). Laplace measures how sharply the hump curves at its peak, its curvature, and uses the bell with exactly that curvature. FOCE-I\u2019s tangent also implies a curvature, but from slopes only (orange). Laplace\u2019s second-order term is why it copes with data that aren\u2019t bell-shaped: BLQ by M3, categorical, counts.',
+ '<b class="hue-mc">Stochastic: stop guessing the shape. Throw darts.</b> Pick random &#951; values, score each one, and average. Blind darts come from the population, so most land where the hump is flat and count for almost nothing (dot size = weight). Aimed darts cluster near &#951;&#770;, as IMP does. Left: the estimate settles as darts pile up, but never becomes exactly zero error.'];
+function draw1(){
+  const W=F1.W,st=F1.stage,xs=linspace(W.lo,W.hi,361);
+  const tr=xs.map(x=>Math.exp(W.lg(x)-W.M)),zeros=xs.map(()=>0);
+  let fn=null,col=null,lab='';
+  if(st===1){fn=W.fo;col='var(--fo)';lab='FO\u2019s bell';}
+  if(st===2){fn=W.lgLin(F1.tp,F1.tp);col='var(--foce)';lab='bell from the tangent at the chosen point';}
+  if(st===3){fn=F1.inter?W.focei:W.foce;col=F1.inter?'var(--focei)':'var(--foce)';lab=F1.inter?'FOCE-I\u2019s bell':'FOCE\u2019s bell (noise width at \u03b7 = 0)';}
+  if(st===4){fn=W.lap;col='var(--lap)';lab='Laplace\u2019s bell';}
+  const ay=fn?xs.map(x=>Math.exp(fn(x)-W.M)):null;
+  let ymax=1.15;if(ay)ymax=Math.min(3.5,Math.max(1.15,Math.max.apply(null,ay)*1.08));
+  const P=Plot($('p1b'),{xlim:[W.lo,W.hi],ylim:[0,ymax],xlab:'\u03b7 for clearance (this subject)',ylab:'height (true peak = 1)'});
+  P.area(xs,tr,zeros,{c:'var(--t-text)',o:.09});P.line(xs,tr,{c:'var(--t-text)',w:2.2});
+  P.vline(0,{c:'var(--t-line-2)',w:1,dash:'4 4'});P.text(0,ymax,'\u03b7 = 0',{dx:5,dy:14,size:11.5});
+  P.vline(W.eh,{c:'var(--t-text-2)',w:1,dash:'2 3'});P.text(W.eh,ymax,'\u03b7\u0302',{dx:5,dy:30,size:12.5,c:'var(--t-text)',wt:600});
+  if(ay){P.area(xs,ay,zeros,{c:col,o:.08});P.line(xs,ay,{c:col,w:2.6,dash:st===4?'7 5':null});}
+  if(st===1||st===2){const x=st===1?0:F1.tp;el('path',{d:`M${P.sx(x)-6},${P.m.t+P.ph+1}l6,-9l6,9z`,style:`fill:${col}`},P.top);}
+  if(st===5){const arr=F1.darts[F1.aim],show=arr.slice(-400),c=F1.aim==='blind'?'var(--blind)':'var(--mc)';
+    if(F1.aim==='aim'){const sd=1.4*W.s,qy=xs.map(x=>Math.exp(-0.5*(x-W.eh)*(x-W.eh)/(sd*sd)));P.line(xs,qy,{c:'var(--mc)',w:1.4,dash:'3 4',o:.8});}
+    if(show.length){const mx=Math.max.apply(null,show.map(d=>d.lw));
+      show.forEach(d=>{if(d.e<W.lo||d.e>W.hi)return;const r=1.4+5*Math.sqrt(Math.exp(d.lw-mx));P.dot(d.e,Math.exp(W.lg(d.e)-W.M),r.toFixed(2),{c,o:.55});
+        el('line',{x1:P.sx(d.e),x2:P.sx(d.e),y1:P.m.t+P.ph,y2:P.m.t+P.ph-7,style:`stroke:${c};stroke-opacity:.35;stroke-width:1`},P.layer);});}}
+  const L1=[{c:'var(--t-text)',t:'true hump (area = likelihood)'}];
+  if(ay)L1.push({c:col,t:lab,k:st===4?'dash':''});
+  if(st===5)L1.push({c:F1.aim==='blind'?'var(--blind)':'var(--mc)',t:'darts (dot size = weight)',k:'dot'});
+  if(st===5&&F1.aim==='aim')L1.push({c:'var(--mc)',t:'where aimed darts go',k:'dash'});
+  legend('lg1',L1);
+  /* read-out line */
+  let r='';
+  if(st===0)r=`Top of the hump: <b>&#951;&#770; = ${num(W.eh,2)}</b>. The true area was found by adding up 6,001 heights along &#951;. Easy in 1D, impossible in many dimensions (Act III).`;
+  if(st===1)r=`FO\u2019s area is <b>${ratioText(W.err.fo)}</b>: OFV off by <b>${sgn(W.err.fo)}</b> for this one subject.`;
+  if(st===2){const e=W.dOFV(fn);r=`Tangent at &#951; = <b>${num(F1.tp,2)}</b>: area ${ratioText(e)}, OFV off by <b>${sgn(e)}</b>. At &#951;&#770; = ${num(W.eh,2)} this is FOCE-I (${sgn(W.err.focei)}).`;}
+  if(st===3)r=`FOCE (noise width at 0): OFV off by <b>${sgn(W.err.foce)}</b>. FOCE-I (noise width at &#951;&#770;): <b>${sgn(W.err.focei)}</b>.`;
+  if(st===4)r=`Curvature at the peak: <b>${W.H.toFixed(1)}</b> (Laplace) vs <b>${W.HG.toFixed(1)}</b> from slopes only (FOCE-I). Laplace is off by <b>${sgn(W.err.lap)}</b>, FOCE-I by ${sgn(W.err.focei)}.`;
+  if(st===5){const a=F1.darts[F1.aim];if(!a.length)r='Throw some darts. Try 200 blind ones, then clear and throw 200 aimed ones.';
+    else{const e=a[a.length-1].err,u=ess(a.map(d=>d.lw));r=`${a.length} ${F1.aim==='blind'?'blind':'aimed'} darts: OFV off by <b>${sgn(e)}</b>. Useful darts (effective sample size): <b>${Math.round(u)} of ${a.length}</b>.`;}}
+  $('r1').innerHTML=r;
+  drawA1();board1();
+}
+function drawA1(){
+  const W=F1.W,st=F1.stage,D=W.D,svg=$('p1a');
+  const titles=['The subject\u2019s data (log scale)','The model at 12 h, and its tangent','The model at 12 h, and its tangent','The noise band each method assumes','The hump on a log scale: a bell is a parabola','The darts\u2019 estimate as they pile up'];
+  $('paT').textContent=titles[st];
+  const tt=linspace(0,24.5,120);
+  if(st===0||st===3){
+    const P=Plot(svg,{xlim:[0,25],ylim:[0.01,5],logy:true,logStep:[1],xticks:[0,4,8,12,16,20,24],xlab:'time (h)',ylab:'concentration (mg/L)',yfmt:v=>v>=1?String(v):String(v)});
+    const e=st===3&&!F1.inter?W.ehF:W.eh;
+    if(st===3){const fe=tt.map(t=>fpred(t,e,0)),Rt=tt.map((t,i)=>Rv(F1.inter?fe[i]:fpred(t,0,0)));
+      const up=fe.map((f,i)=>f+2*Math.sqrt(Rt[i])),dn=fe.map((f,i)=>Math.max(0.006,f-2*Math.sqrt(Rt[i])));const c=F1.inter?'var(--focei)':'var(--foce)';
+      P.area(tt,up,dn,{c,o:.12});P.line(tt,up,{c,w:1.2,o:.8});P.line(tt,dn,{c,w:1.2,o:.8});}
+    P.line(tt,tt.map(t=>fpred(t,0,0)),{c:'var(--t-muted)',w:1.6,dash:'6 5'});
+    P.line(tt,tt.map(t=>fpred(t,e,0)),{c:'var(--t-text)',w:2.2});
+    D.t.forEach((t,j)=>P.dot(t,D.y[j],5,{c:'var(--t-text)',stroke:'var(--t-bg)'}));
+    const L=[{c:'var(--t-muted)',t:'typical (\u03b7 = 0)',k:'dash'},{c:'var(--t-text)',t:'this subject (\u03b7\u0302)'},{c:'var(--t-text)',t:'data',k:'dot'}];
+    if(st===3)L.push({c:F1.inter?'var(--focei)':'var(--foce)',t:'\u00b12 SD band',o:.5});
+    legend('lga',L);return;}
+  if(st===1||st===2){
+    const x0=st===1?0:F1.tp,xs=linspace(W.lo,W.hi,200),f=xs.map(x=>fpred(12,x,0));
+    const j12=D.t.indexOf(12),y12=D.y[j12];
+    const fmx=Math.max(Math.max.apply(null,f),y12),fmn=Math.min(Math.min.apply(null,f),y12);
+    const P=Plot(svg,{xlim:[W.lo,W.hi],ylim:[Math.max(0,fmn-0.15*(fmx-fmn)),fmx+0.15*(fmx-fmn)],xlab:'\u03b7 for clearance',ylab:'prediction at 12 h (mg/L)'});
+    const f0=fpred(12,x0,0),J=(fpred(12,x0+1e-5,0)-fpred(12,x0-1e-5,0))/2e-5,c=st===1?'var(--fo)':'var(--foce)';
+    P.hline(y12,{c:'var(--t-line-2)',w:1.2,dash:'5 4'});P.text(W.hi,y12,'observed at 12 h',{anchor:'end',dx:-4,dy:-6,size:11.5});
+    P.line(xs,f,{c:'var(--t-text)',w:2.2});
+    P.line(xs,xs.map(x=>f0+J*(x-x0)),{c,w:2.4});
+    P.dot(x0,f0,5.5,{c,stroke:'var(--t-bg)'});
+    P.vline(W.eh,{c:'var(--t-text-2)',w:1,dash:'2 3'});
+    legend('lga',[{c:'var(--t-text)',t:'model (curved in \u03b7)'},{c,t:`tangent at \u03b7 = ${num(x0,2)}`},{c:'var(--t-line-2)',t:'observed value',k:'dash'}]);return;}
+  if(st===4){
+    const xs=linspace(W.lo,W.hi,300);
+    const P=Plot(svg,{xlim:[W.lo,W.hi],ylim:[-6,0.6],xlab:'\u03b7 for clearance',ylab:'log height (peak = 0)'});
+    P.line(xs,xs.map(x=>W.lg(x)-W.M),{c:'var(--t-text)',w:2.2});
+    P.line(xs,xs.map(x=>W.focei(x)-W.M),{c:'var(--focei)',w:1.8});
+    P.line(xs,xs.map(x=>W.lap(x)-W.M),{c:'var(--lap)',w:2.4,dash:'7 5'});
+    P.dot(W.eh,0,5,{c:'var(--lap)',stroke:'var(--t-bg)'});
+    legend('lga',[{c:'var(--t-text)',t:'log of the true hump'},{c:'var(--lap)',t:'Laplace parabola',k:'dash'},{c:'var(--focei)',t:'FOCE-I (slopes only)'}]);return;}
+  if(st===5){
+    const P=Plot(svg,{xlim:[0,Math.log10(2000)],ylim:[-4,4],xticks:[0,1,2,3],xfmt:v=>String(Math.round(Math.pow(10,v))),xlab:'number of darts (log scale)',ylab:'OFV off by'});
+    P.hline(0,{c:'var(--t-text-2)',w:1.2});
+    [['blind','var(--blind)'],['aim','var(--mc)']].forEach(k=>{const a=F1.darts[k[0]];if(!a.length)return;P.line(a.map(d=>Math.log10(d.n)),a.map(d=>Math.max(-9,Math.min(9,d.err))),{c:k[1],w:k[0]===F1.aim?2.2:1.4,o:k[0]===F1.aim?1:.5});});
+    legend('lga',[{c:'var(--blind)',t:'blind darts'},{c:'var(--mc)',t:'aimed darts'},{c:'var(--t-text-2)',t:'true area'}]);return;}
+}
+function setStage1(s){
+  F1.stage=s;$('sb1').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s));
+  $('ctl2').hidden=s!==2;$('ctl3').hidden=s!==3;$('ctl5').hidden=s!==5;
+  $('ex1').innerHTML=EX1[s];
+  if(s===2&&!F1.touched){F1.tp=0;$('tp1').value=0;$('tp1v').textContent='0.00';animTp(F1.W.eh,1400);}
+  draw1();
+}
+function animTp(target,dur){if(F1.anim)cancelAnimationFrame(F1.anim);const from=F1.tp,t0=performance.now();dur=reduce?0:dur;
+  const fr=now=>{const u=dur?Math.min(1,(now-t0)/dur):1,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;F1.tp=from+(target-from)*e;$('tp1').value=F1.tp;$('tp1v').textContent=num(F1.tp,2);if(F1.stage===2)draw1();if(u<1)F1.anim=requestAnimationFrame(fr);else F1.anim=null;};
+  F1.anim=requestAnimationFrame(fr);}
+$('sb1').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setStage1(+b.dataset.s)));
+$('om1').addEventListener('input',e=>{F1.om=+e.target.value;$('om1v').textContent=F1.om.toFixed(2);build1();if(F1.stage===2&&!F1.touched)F1.tp=F1.W.eh;draw1();});
+segPick('set1',v=>{F1.set=v;build1();if(F1.stage===2&&!F1.touched)F1.tp=F1.W.eh;draw1();});
+$('tp1').addEventListener('input',e=>{if(F1.anim){cancelAnimationFrame(F1.anim);F1.anim=null;}F1.touched=true;F1.tp=+e.target.value;$('tp1v').textContent=num(F1.tp,2);draw1();});
+$('snap1').addEventListener('click',()=>{F1.touched=false;animTp(F1.W.eh,700);});
+segPick('int1',v=>{F1.inter=+v;draw1();});
+segPick('aim1',v=>{F1.aim=v;draw1();});
+$('d1a').addEventListener('click',()=>{throw1(1);draw1();});
+let throwing=null;
+$('d1b').addEventListener('click',()=>{if(throwing)return;if(reduce){throw1(200);draw1();return;}let left=200;const fr=()=>{const n=Math.min(5,left);throw1(n);left-=n;draw1();if(left>0)throwing=requestAnimationFrame(fr);else throwing=null;};throwing=requestAnimationFrame(fr);});
+$('d1c').addEventListener('click',()=>{F1.darts[F1.aim]=[];draw1();});
+build1();setStage1(0);
+
+/* ================= ACT II: 2D figure ================= */
+const F2={stage:0,set:'mid',rho:0,aim:'blind',darts:[],W:null,rng:normGen(31337)};
+const X2=[-0.62,1.12],Y2=[-0.615,0.615];
+function build2(){
+  const W=make2D(dataFor(F2.set),0.3,0.2,F2.rho);
+  W.fo=W.lgLin([0,0],[0,0]);W.foce=W.lgLin(W.eh,[0,0]);W.focei=W.lgLin(W.eh,W.eh);
+  W.err={fo:W.dOFV(W.fo),foce:W.dOFV(W.foce),focei:W.dOFV(W.focei),lap:W.dOFV(W.lap)};
+  W.foPk=W.mode(W.fo,W.eh);
+  W.xg=linspace(X2[0],X2[1],105);W.yg=linspace(Y2[0],Y2[1],75);
+  W.grid=fn=>W.yg.map(y=>W.xg.map(x=>Math.exp(fn([x,y])-W.M)));
+  W.zT=W.grid(W.lg);W.z={};
+  const H=W.H,dH=H[0][0]*H[1][1]-H[0][1]*H[1][0],C=[[H[1][1]/dH,-H[0][1]/dH],[-H[0][1]/dH,H[0][0]/dH]];
+  W.Cl=C;W.corr=C[0][1]/Math.sqrt(C[0][0]*C[1][1]);
+  const k=1.4,a=Math.sqrt(k*k*C[0][0]);W.Lq=[[a,0],[k*k*C[0][1]/a,Math.sqrt(Math.max(1e-12,k*k*C[1][1]-Math.pow(k*k*C[0][1]/a,2)))]];
+  W.qdet=Math.pow(W.Lq[0][0]*W.Lq[1][1],2);
+  F2.W=W;F2.darts=[];
+}
+function throw2(n){
+  const W=F2.W;
+  for(let k=0;k<n;k++){const z1=F2.rng(),z2=F2.rng();let e,lq;
+    if(F2.aim==='blind'){e=[W.L[0][0]*z1,W.L[1][0]*z1+W.L[1][1]*z2];lq=W.lp(e);}
+    else{e=[W.eh[0]+W.Lq[0][0]*z1,W.eh[1]+W.Lq[1][0]*z1+W.Lq[1][1]*z2];lq=-Math.log(2*Math.PI)-0.5*Math.log(W.qdet)-0.5*(z1*z1+z2*z2);}
+    F2.darts.push({e,lw:W.lg(e)-W.M-lq});}
+}
+const LEV=[0.1,0.3,0.5,0.7,0.9];
+const EX2=['<b>The hill.</b> Shaded rings show the true integrand: data fit &#215; population likelihood, now over two &#951;. The dashed ellipse is the population (&#937;). The hill sits where this subject\u2019s data and the population agree. Its volume is the likelihood.',
+ '<b class="hue-fo">First order: the line becomes a plane.</b> The tangent is now a flat plane touching the model at (0, 0), so FO needs two slopes per subject. The plane implies a bell-shaped hill (red rings). Its centre and shape are only as good as the plane is close to the model across the hill.',
+ '<b class="hue-foce">Conditional: the plane touches at &#951;&#770;.</b> The inner loop now searches a surface for the top of the hill, two numbers at once. Touching there moves the implied hill onto the true one. The off-diagonal of its curvature (right) still comes from slopes only.',
+ '<b class="hue-lap">Laplace: curvature becomes a matrix.</b> In 1D curvature was one number. Here it is a 2 &#215; 2 table: how sharply the hill falls along &#951;<sub>CL</sub>, along &#951;<sub>V</sub>, and how the two interact (the off-diagonal). That off-diagonal tilts the ellipse. Switch the &#937; correlation to 0.6 and watch it change.',
+ '<b class="hue-mc">Darts: a cloud.</b> Blind darts scatter over the whole population ellipse; only those on the hill carry weight (dot size). Aimed darts cluster on the hill. Compare the useful-darts count with the 1D case: in 2D blind throwing wastes more.'];
+function draw2(){
+  const W=F2.W,st=F2.stage;
+  const P=Plot($('p2'),{xlim:X2,ylim:Y2,xlab:'\u03b7 for clearance',ylab:'\u03b7 for volume',nx:8,ny:6});
+  /* true hill: soft rings */
+  const g=el('g',{},P.layer);
+  LEV.forEach(l=>{P.contour(W.xg,W.yg,W.zT,l,{c:'var(--t-text)',w:st===0?1.6:1.1,o:st===0?.85:.45},g);});
+  /* population ellipse (2 SD) */
+  const th=linspace(0,2*Math.PI,90),ex=th.map(t=>2*(W.L[0][0]*Math.cos(t))),ey=th.map(t=>2*(W.L[1][0]*Math.cos(t)+W.L[1][1]*Math.sin(t)));
+  P.line(ex,ey,{c:'var(--t-line-2)',w:1.4,dash:'5 5'});
+  {const k=33;P.text(ex[k],ey[k],'population (\u03a9)',{dx:-36,dy:-10,anchor:'start',size:11.5});}
+  let fn=null,col=null;
+  if(st===1){fn='fo';col='var(--fo)';}if(st===2){fn='focei';col='var(--foce)';}if(st===3){fn='lap';col='var(--lap)';}
+  if(fn){if(!W.z[fn])W.z[fn]=W.grid(W[fn]);LEV.forEach(l=>P.contour(W.xg,W.yg,W.z[fn],l,{c:col,w:2.2,dash:st===3?'6 4':null}));}
+  if(st===4&&F2.darts.length){const mx=Math.max.apply(null,F2.darts.map(d=>d.lw)),c=F2.aim==='blind'?'var(--blind)':'var(--mc)';
+    F2.darts.forEach(d=>{const r=1.3+5*Math.sqrt(Math.exp(d.lw-mx));P.dot(d.e[0],d.e[1],r.toFixed(2),{c,o:.5});});}
+  /* anchors */
+  const cx=P.sx(0),cy=P.sy(0);el('path',{d:`M${cx-7},${cy}H${cx+7}M${cx},${cy-7}V${cy+7}`,style:`stroke:${st===1?'var(--fo)':'var(--t-text-2)'};stroke-width:2`},P.top);
+  P.text(0,0,'\u03b7 = 0',{dx:9,dy:16,size:11.5});
+  P.dot(W.eh[0],W.eh[1],5,{c:st===2?'var(--foce)':st===3?'var(--lap)':'var(--t-text)',stroke:'var(--t-bg)'},P.top);
+  P.text(W.eh[0],W.eh[1],'\u03b7\u0302',{dx:9,dy:-8,size:13,c:'var(--t-text)',wt:600});
+  if(st===1){P.dot(W.foPk[0],W.foPk[1],4,{c:'var(--fo)'},P.top);}
+  const L=[{c:'var(--t-text)',t:'true hill'},{c:'var(--t-line-2)',t:'population (\u03a9, 2 SD)',k:'dash'}];
+  if(fn)L.push({c:col,t:{fo:'FO\u2019s hill',focei:'FOCE-I\u2019s hill',lap:'Laplace\u2019s hill'}[fn],k:st===3?'dash':''});
+  if(st===4)L.push({c:F2.aim==='blind'?'var(--blind)':'var(--mc)',t:'darts (size = weight)',k:'dot'});
+  legend('lg2',L);
+  /* board */
+  const on={1:'fo',2:'focei',3:'lap',4:'darts'}[st];
+  const de=F2.darts.length?-2*(Math.log(F2.darts.reduce((s,d)=>s+Math.exp(d.lw),0)/F2.darts.length)-W.lT):null;
+  const rows=[['fo','FO','var(--fo)',sgn(W.err.fo)],['foce','FOCE','var(--foce)',sgn(W.err.foce)],['focei','FOCE-I','var(--focei)',sgn(W.err.focei)],['lap','Laplace','var(--lap)',sgn(W.err.lap)],['darts',F2.aim==='blind'?'Darts, blind':'Darts, aimed',F2.aim==='blind'?'var(--blind)':'var(--mc)',de===null?'no darts yet':`${sgn(de)} <span class="small">(${F2.darts.length})</span>`]];
+  $('bd2').innerHTML=rows.map(r=>`<div class="${on===r[0]?'on':''}" style="--hue:${r[2]}"><span><b>${r[1]}</b></span><span class="read">${r[3]}</span></div>`).join('');
+  const m=M2=>`<span>${M2[0][0].toFixed(0)}</span><span>${num(M2[0][1],0)}</span><span>${num(M2[1][0],0)}</span><span>${M2[1][1].toFixed(0)}</span>`;
+  $('mH').innerHTML=m(W.H);$('mG').innerHTML=m(W.HG);
+  let r='';
+  if(st===0)r=`Top of the hill: <b>&#951;&#770; = (${num(W.eh[0],2)}, ${num(W.eh[1],2)})</b>. The true volume took a ${W.NG} &#215; ${W.NG} grid: ${(W.NG*W.NG).toLocaleString('en-US')} evaluations, for one subject.`;
+  if(st===1)r=`FO\u2019s hill peaks at (${num(W.foPk[0],2)}, ${num(W.foPk[1],2)}), not at &#951;&#770;. Volume ${ratioText(W.err.fo,'volume')}: OFV off by <b>${sgn(W.err.fo)}</b>.`;
+  if(st===2)r=`FOCE-I: OFV off by <b>${sgn(W.err.focei)}</b>. Without INTER (FOCE): ${sgn(W.err.foce)}.`;
+  if(st===3)r=`Laplace\u2019s bell has a correlation of <b>${num(W.corr,2)}</b> between &#951;<sub>CL</sub> and &#951;<sub>V</sub> (the tilt). OFV off by <b>${sgn(W.err.lap)}</b>.`;
+  if(st===4){if(!F2.darts.length)r='Throw 300 darts. Try blind first, then aimed.';else r=`${F2.darts.length} ${F2.aim==='blind'?'blind':'aimed'} darts: useful darts (effective sample size) <b>${Math.round(ess(F2.darts.map(d=>d.lw)))} of ${F2.darts.length}</b>.`;}
+  $('r2').innerHTML=r;
+}
+function setStage2(s){F2.stage=s;$('sb2').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s));$('ctl2d').hidden=s!==4;$('ex2').innerHTML=EX2[s];draw2();}
+$('sb2').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setStage2(+b.dataset.s)));
+segPick('set2',v=>{F2.set=v;build2();draw2();});
+segPick('rho2',v=>{F2.rho=+v;build2();draw2();});
+segPick('aim2',v=>{F2.aim=v;F2.darts=[];draw2();});
+$('d2a').addEventListener('click',()=>{F2.darts=[];throw2(300);draw2();});
+$('d2c').addEventListener('click',()=>{F2.darts=[];draw2();});
+build2();setStage2(0);
+
+/* ================= ACT III ================= */
+function dur(s){const Y=3.156e7,U=13.8e9*Y;
+  if(s<1e-3)return'under a millisecond';if(s<1){const ms=Math.round(s*1000);return ms===1?'about 1 millisecond':`${ms} milliseconds`;}if(s<60)return`${s.toFixed(s<10?1:0)} seconds`;
+  if(s<3600)return`${(s/60).toFixed(0)} minutes`;if(s<86400)return`${(s/3600).toFixed(1)} hours`;if(s<Y)return`${(s/86400).toFixed(0)} days`;
+  if(s<1e6*Y)return`${Math.round(s/Y).toLocaleString('en-US')} years`;if(s<U)return`${(s/Y/1e6).toFixed(0)} million years`;
+  return`${Math.round(s/U).toLocaleString('en-US')}\u00d7 the age of the universe`;}
+function supd(n){return String(n).split('').map(c=>'\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079'[+c]).join('');}
+function big(n){return n<1e15?Math.round(n).toLocaleString('en-US'):'10'+supd(Math.round(Math.log10(n)));}
+const G={d:2,k:10};
+function drawGrid(){
+  const d=G.d,k=G.k,n=Math.pow(k,d),svg=$('pg');svg.innerHTML='';
+  $('gdv').textContent=d;
+  $('gpts').innerHTML=n<1e15?Math.round(n).toLocaleString('en-US'):`10<sup>${Math.round(Math.log10(n))}</sup>`;
+  const t1=n/1e6,tf=t1*100*1000;
+  $('gtime').innerHTML=`One subject, one OFV: <b>${dur(t1)}</b>. A whole fit: <b>${dur(tf)}</b>.`;
+  const W=460,H=360,c='var(--t-text)';
+  if(d===1){const s=Math.min(36,400/k);for(let i=0;i<k;i++)el('circle',{cx:W/2+(i-(k-1)/2)*s,cy:H/2,r:Math.max(2,s*0.22),style:`fill:${c};fill-opacity:.8`},svg);}
+  else if(d===2){const s=Math.min(30,300/k);for(let i=0;i<k;i++)for(let j=0;j<k;j++)el('circle',{cx:W/2+(i-(k-1)/2)*s,cy:H/2+(j-(k-1)/2)*s,r:Math.max(1.6,s*0.2),style:`fill:${c};fill-opacity:.75`},svg);}
+  else{const kk=Math.min(k,10),s=190/kk,a=Math.cos(Math.PI/6)*s*0.75,b=Math.sin(Math.PI/6)*s*0.75,cx=W/2,cy=H/2+40-(d>3?20:0);
+    const pts=[];for(let i=0;i<kk;i++)for(let j=0;j<kk;j++)for(let l=0;l<kk;l++)pts.push([i,j,l]);
+    pts.sort((p,q)=>(p[0]+p[1]-p[2]*0.01)-(q[0]+q[1]-q[2]*0.01));
+    const off=(kk-1)/2;pts.forEach(p=>{const x=cx+(p[0]-p[1])*a,y=cy+(p[0]+p[1]-2*off)*b-(p[2]-off)*s*0.75;el('circle',{cx:x.toFixed(1),cy:y.toFixed(1),r:Math.max(1.2,s*0.12).toFixed(2),style:`fill:${c};fill-opacity:${d>3?.25:.55}`},svg);});
+    if(k>10){const t=el('text',{x:W/2,y:22,'text-anchor':'middle',style:'fill:var(--t-muted);font:500 12px var(--sans)'},svg);t.textContent=`drawn at 10 per side; really ${k}`;}
+    if(d>3){const t=el('text',{x:W/2,y:H-14,'text-anchor':'middle',style:'fill:var(--t-text);font:600 16px var(--sans)'},svg);const m=Math.pow(k,d-3);t.textContent=`\u2026 and ${m<1e15?Math.round(m).toLocaleString('en-US'):'10'+supd(Math.round(Math.log10(m)))} blocks like this one`;}}
+  drawCost();
+}
+$('gd').addEventListener('input',e=>{G.d=+e.target.value;drawGrid();});
+segPick('gk',v=>{G.k=+v;drawGrid();});
+/* useful-dart share for an idealised hill: per direction, prior N(0,1), hill N(m,s^2), proposal q = N(mq,tau^2) */
+function essFrac(d,blind){const s=0.5,m=0.6,tau=blind?1:1.3*s,mq=blind?0:m,a=1/(s*s)-1/(2*tau*tau);
+  const r=(tau/(s*s*Math.sqrt(2*Math.PI)))*Math.sqrt(Math.PI/a)*Math.exp(Math.pow((m-mq)/(s*s),2)/a-Math.pow(m-mq,2)/(s*s));return 100/Math.pow(r,d);}
+function drawCost(){
+  const ds=linspace(1,10,10),dd=Math.min(G.d,10);
+  const P=Plot($('pc1'),{xlim:[1,10],ylim:[1,1e10],logy:true,logStep:[1],xticks:ds,xlab:'\u03b7 per subject (d)',yfmt:v=>v>=1000?'10'+supd(Math.round(Math.log10(v))):String(v)});
+  const lines=[[d=>Math.pow(10,d),'var(--t-text)','grid'],[()=>300,'var(--mc)','darts'],[d=>1+d+d*(d+1)/2,'var(--lap)','Laplace'],[d=>1+d,'var(--fo)','first order']];
+  P.vline(dd,{c:'var(--t-line-2)',w:1.2,dash:'4 4'});
+  lines.forEach(l=>{P.line(ds,ds.map(l[0]),{c:l[1],w:2.4});P.dot(dd,l[0](dd),4.5,{c:l[1],stroke:'var(--t-bg)'},P.top);});
+  const P2=Plot($('pc2'),{xlim:[1,10],ylim:[0,100],xticks:ds,xlab:'\u03b7 per subject (d)',ylab:'useful darts per 100'});
+  P2.vline(dd,{c:'var(--t-line-2)',w:1.2,dash:'4 4'});
+  [[true,'var(--blind)'],[false,'var(--mc)']].forEach(b=>{P2.line(ds,ds.map(d=>essFrac(d,b[0])),{c:b[1],w:2.4});P2.dot(dd,essFrac(dd,b[0]),4.5,{c:b[1],stroke:'var(--t-bg)'},P2.top);});
+  $('costr').innerHTML=`At d = <b>${dd}</b>: grid ${big(Math.pow(10,dd))}, Laplace ${1+dd+dd*(dd+1)/2}, first order ${1+dd}, darts about 300. Useful darts per 100: blind <b>${essFrac(dd,true).toFixed(essFrac(dd,true)<1?2:0)}</b>, aimed <b>${essFrac(dd,false).toFixed(0)}</b>.`;
+}
+
+/* ---------- SAEM data: 12 subjects, eta on CL only ---------- */
+const SA_DATA=(function(){const r=normGen(20261275),S=[];for(let i=0;i<12;i++){const e=0.3*r(),T=[1,4,8,12];S.push({e,t:T,y:T.map(t=>{const f=fpred(t,e,0);return Math.max(0.02,f*(1+SP*r())+SA*r());})});}return S;})();
+function llSub(s,phi){const cl=Math.exp(phi);let o=0;for(let j=0;j<s.t.length;j++){const f=DOSE/TH[1]*Math.exp(-cl/TH[1]*s.t[j]);o+=lnN(s.y[j],f,Rv(f));}return o;}
+(function split(){
+  const svg=$('psplit');if(!svg)return;const cw=78,chh=96,x0=22,y0=18;
+  SA_DATA.forEach((s,i)=>{const col=i%6,row=Math.floor(i/6),ox=x0+col*(cw+6),oy=y0+row*(chh+26);
+    const xs=linspace(-1,1,90),lg=xs.map(x=>llSub(s,Math.log(TH[0])+x)+lnN(x,0,0.09)),mx=Math.max.apply(null,lg);
+    const sx=x=>ox+(x+1)/2*cw,sy=v=>oy+chh-v*(chh-14);
+    let d='';xs.forEach((x,k)=>{d+=(k?'L':'M')+sx(x).toFixed(1)+','+sy(Math.exp(lg[k]-mx)).toFixed(1);});
+    el('path',{d:d+`L${sx(1)},${oy+chh}L${sx(-1)},${oy+chh}Z`,style:'fill:var(--t-text);fill-opacity:.08'},svg);
+    el('path',{d,style:'fill:none;stroke:var(--t-text);stroke-width:1.6'},svg);
+    el('line',{x1:ox,x2:ox+cw,y1:oy+chh,y2:oy+chh,style:'stroke:var(--t-line-2)'},svg);
+    el('line',{x1:sx(0),x2:sx(0),y1:oy+8,y2:oy+chh,style:'stroke:var(--t-line-2);stroke-dasharray:3 3'},svg);
+    const t=el('text',{x:ox+cw/2,y:oy+chh+15,'text-anchor':'middle',style:'fill:var(--t-muted);font:500 11px var(--sans)'},svg);t.textContent=`subject ${i+1}`;});
+  const t=el('text',{x:260,y:290,'text-anchor':'middle',style:'fill:var(--t-text);font:600 15px var(--sans)'},svg);t.textContent='\u2211 over subjects of \u22122 log(area) = OFV';
+})();
+
+/* ---------- SAEM ---------- */
+const S={};
+function resetSAEM(){Object.assign(S,{k:0,K1:80,K2:70,mu:Math.log(12),w:0.64,phi:SA_DATA.map(()=>Math.log(12)),S1:Math.log(12),S2:Math.log(12)*Math.log(12)+0.64,trace:[[0,12,0.8]],hist:SA_DATA.map(()=>[]),u:normGen(4242),un:mulberry32(99),running:false,last:0});drawSAEM();setRunLabel();}
+function stepSAEM(){
+  if(S.k>=S.K1+S.K2)return false;
+  const sd=Math.sqrt(S.w);
+  for(let i=0;i<12;i++){let p=S.phi[i],lp=llSub(SA_DATA[i],p)+lnN(p,S.mu,S.w);
+    for(let m=0;m<4;m++){let q,acc;
+      if(m===0){q=S.mu+sd*S.u();const lq=llSub(SA_DATA[i],q);acc=lq-llSub(SA_DATA[i],p);if(Math.log(S.un())<acc){p=q;lp=lq+lnN(q,S.mu,S.w);}}
+      else{q=p+0.6*sd*S.u();const lq=llSub(SA_DATA[i],q)+lnN(q,S.mu,S.w);if(Math.log(S.un())<lq-lp){p=q;lp=lq;}}}
+    S.phi[i]=p;S.hist[i].push(p);if(S.hist[i].length>40)S.hist[i].shift();}
+  S.k++;const g=S.k<=S.K1?1:1/(S.k-S.K1);
+  let m1=0,m2=0;S.phi.forEach(p=>{m1+=p/12;m2+=p*p/12;});
+  S.S1+=g*(m1-S.S1);S.S2+=g*(m2-S.S2);S.mu=S.S1;
+  let wN=Math.max(0.0025,S.S2-S.S1*S.S1);if(S.k<=S.K1)wN=Math.max(wN,S.w*0.95);S.w=wN;
+  S.trace.push([S.k,Math.exp(S.mu),Math.sqrt(S.w)]);return true;
+}
+function drawSAEM(){
+  const lx=v=>Math.log(v);
+  const P=Plot($('ps1'),{xlim:[lx(1.5),lx(16)],ylim:[-0.6,12.6],xticks:[2,4,8,16].map(lx),xfmt:v=>String(Math.round(Math.exp(v))),yticks:[],xlab:'clearance (L/h)',margin:{l:70,r:16,t:10,b:40}});
+  SA_DATA.forEach((s,i)=>{const y=12-i;P.text(lx(1.5),y,`subject ${i+1}`,{dx:-8,dy:4,anchor:'end',size:11});
+    el('line',{x1:P.sx(lx(TH[0]*Math.exp(s.e))),x2:P.sx(lx(TH[0]*Math.exp(s.e))),y1:P.sy(y)-9,y2:P.sy(y)+9,style:'stroke:var(--t-text);stroke-width:2'},P.layer);
+    const h=S.hist[i];h.forEach((p,k)=>{if(k===h.length-1)return;P.dot(p,y,3,{c:'var(--saem)',o:.12+.25*k/h.length});});
+    if(h.length)P.dot(h[h.length-1],y,5.5,{c:'var(--saem)',stroke:'var(--t-bg)'});});
+  P.vline(S.mu,{c:'var(--saem)',w:1.6,dash:'6 4',o:.8});
+  P.text(S.mu,-0.6,`typical CL ${Math.exp(S.mu).toFixed(1)}`,{dx:6,dy:-4,size:11.5,c:'var(--saem)',wt:600});
+  /* traces */
+  const tr=S.trace,ks=tr.map(t=>t[0]);
+  const mk=(id,ylim,idx,truth,lab)=>{
+    const P2=Plot($(id),{xlim:[0,150],ylim,xlab:idx===1?'':'iteration',ylab:lab,margin:{l:58,r:16,t:10,b:idx===1?24:40},ny:4});
+    el('rect',{x:P2.sx(0),y:P2.m.t,width:P2.sx(80)-P2.sx(0),height:P2.ph,style:'fill:var(--t-text);fill-opacity:.05'},P2.layer);
+    P2.hline(truth,{c:'var(--t-muted)',w:1.4,dash:'5 4'});
+    P2.line(ks,tr.map(t=>Math.min(ylim[1]*1.2,t[idx])),{c:'var(--saem)',w:2});
+    if(idx===1){P2.text(40,ylim[1],'phase 1: explore',{anchor:'middle',dy:14,size:11});P2.text(115,ylim[1],'phase 2: accumulate',{anchor:'middle',dy:14,size:11});}
+  };
+  mk('ps2a',[2,13],1,5,'typical CL (L/h)');mk('ps2b',[0,0.9],2,0.3,'\u03c9 (CL)');
+  const last=tr[tr.length-1];
+  $('sPhase').textContent=S.k===0?'Ready':S.k<=S.K1?'Phase 1 \u00b7 exploring':S.k<S.K1+S.K2?'Phase 2 \u00b7 accumulating':'Done';
+  $('sPhase').style.color=S.k>0&&S.k<=S.K1?'var(--t-text-2)':'var(--saem)';
+  $('sRead').textContent=`iteration ${S.k} \u00b7 CL ${last[1].toFixed(2)} L/h \u00b7 \u03c9 ${last[2].toFixed(2)}`;
+}
+function setRunLabel(){$('sRun').textContent=S.running?'\u275a\u275a Pause':S.k>=S.K1+S.K2?'\u21ba Run again':'\u25b6 Run';}
+function loop(now){if(!S.running)return;if(now-S.last>70){S.last=now;if(!stepSAEM()){S.running=false;setRunLabel();}drawSAEM();}if(S.running)requestAnimationFrame(loop);}
+$('sRun').addEventListener('click',()=>{if(S.running){S.running=false;setRunLabel();return;}
+  if(S.k>=S.K1+S.K2)resetSAEM();
+  if(reduce){while(stepSAEM());drawSAEM();setRunLabel();return;}
+  S.running=true;setRunLabel();requestAnimationFrame(loop);});
+$('sStep').addEventListener('click',()=>{S.running=false;stepSAEM();drawSAEM();setRunLabel();});
+$('sReset').addEventListener('click',()=>{S.running=false;resetSAEM();});
+resetSAEM();
+drawGrid();
+})();
+</script>
+<script>
+/* Series motion layer: staggered reveal for content below the fold + top-bar chapter state */
+(function(){
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if('IntersectionObserver' in window){
+    /* each group's children come in 60 ms apart; nothing already on screen is ever hidden */
+    var groups=[].slice.call(document.querySelectorAll('main .step, main .segment, main .band'));
+    var els=[];
+    groups.forEach(function(g){
+      var kids=g.matches('h2, figure')?[g]:[].slice.call(g.children);
+      kids.forEach(function(k,i){if(k.getBoundingClientRect().top>innerHeight){k.style.setProperty('--d',(Math.min(i,4)*60)+'ms');k.classList.add('rv');els.push(k);}});
+    });
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px',threshold:.01});
+    els.forEach(function(e){io.observe(e);});
+    var links=[].slice.call(document.querySelectorAll('nav.toc a.lnk'));
+    var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+    var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.removeAttribute('aria-current');});var a=map[e.target.id];if(a)a.setAttribute('aria-current','true');}});},{rootMargin:'-40% 0px -55% 0px'});
+    Object.keys(map).forEach(function(id){var s=document.getElementById(id);if(s)io2.observe(s);});
+  }
+  /* hash links: jump instantly when reduced motion is on */
+  if(reduce)document.documentElement.style.scrollBehavior='auto';
+})();
+</script>
+</body>
+</html>
