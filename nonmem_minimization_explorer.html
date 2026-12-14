@@ -401,7 +401,7 @@ footer.fat{background:var(--t-bg-alt);color:var(--t-muted);font-size:12px;line-h
 @media print{nav.toc,.stepbar{display:none}.hero .ln,.hero-sub,.ctas,.kicker,.facts{opacity:1;transform:none;animation:none}}
 .hero .container{display:block;padding-block:0}
 .hero .hero-title{font-family:var(--font);font-weight:700;font-size:clamp(3rem,1.2rem + 6vw,6rem);line-height:1.04;letter-spacing:-.025em;margin:0 auto 22px;color:var(--t-text)}
-.hero .hero-title .grad{color:transparent}
+.hero .hero-title .grad{color:transparent;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .hero code{background:var(--t-card-2);color:var(--t-text)}
 /* ---- polish pass (v1.3): BLQ-page patterns ---- */
 :root{--r-lg:20px}
@@ -466,7 +466,66 @@ nav.toc a.lnk[aria-current="true"]{opacity:1;color:var(--t-accent)}
   .js .reveal,.js .reveal-head{opacity:1;transform:none}.js .wipe .w{color:var(--t-text)}
   .draw{animation:none;stroke-dashoffset:0}.pop,.late{animation:none;opacity:1}}
 
+/* ================= MINIMAL v1.5: no colour blocks, rainbow only in type ================= */
+:root{--h1:#c8262c;--h2:#b84a0c;--h3:#8f6300;--h4:#18794e;--h5:#0a6bc4;--h6:#7b3fb3}
+.grad{color:transparent;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+/* one white page: bands become hairline-separated sections */
+.sec-sum,.chapter.alt,footer.fat{background:var(--t-bg)}
+.chapter,.refs-sec,footer.fat{border-block-start:1px solid var(--t-line)}
+.hero-visual .frame{background:transparent;padding-block-end:0}
+.spark rect{stroke:var(--t-line)}
+/* panels: outline, no fill */
+.card,.chapter.alt .card{background:transparent;box-shadow:inset 0 0 0 1px var(--t-line)}
+.side-r{background:var(--t-bg)}
+.gl{background:transparent;border-radius:0;padding:22px 4px 0;border-block-start:1px solid var(--t-text)}
+.facts,.sec-sum .facts{background:transparent;border-block:1px solid var(--t-line);border-radius:0;padding-inline:0}
+/* inner fills removed */
+.readout,.status,.status.ok,.status.bad,.empty,.explain .formula,.explain code,code,.hero code,
+.chapter.alt .card :is(.readout,.status,.empty,select){background:transparent}
+.readout,.status{box-shadow:inset 0 0 0 1px var(--t-line)}
+.explain .formula{border-block:1px solid var(--t-line);border-radius:0}
+code,.hero code,.explain code{padding:0;color:var(--t-text)}
+.badge{background:transparent;box-shadow:none;padding-inline:0;color:var(--t-muted)}
+.tag{background:transparent;padding:0;color:var(--t-muted)}
+.stage:hover,.stage.viewing{background:transparent}
+.stage.viewing{color:var(--t-text)}
+.stage.viewing .n{border-color:var(--t-text)}
+table.t thead th,.chapter.alt table.t thead th{background:var(--t-bg)}
+table.t tr.sel td{background:transparent;color:var(--h5);font-weight:600}
+table.t tbody tr.click:hover td{background:transparent;color:var(--t-text)}
+.seg,.radio{background:transparent;box-shadow:inset 0 0 0 1px var(--t-line)}
+.seg input:checked+label,.radio input:checked+label{background:transparent;box-shadow:inset 0 0 0 1.5px var(--t-text);color:var(--t-text)}
+.b,.chapter.alt .card .b:not(.primary):not(.ghost){background:transparent}
+.b.ghost:hover:not(:disabled){background:transparent;text-decoration:underline;text-underline-offset:3px}
+/* console: light, hairline frame, hue-coded lines */
+.term{background:transparent;box-shadow:inset 0 0 0 1px var(--t-line)}
+.term-h{background:transparent;color:var(--t-muted);border-block-end:1px solid var(--t-line)}
+.term-h b{color:var(--t-text);font-weight:600}
+.term pre.code,pre.code{background:transparent;color:var(--t-text)}
+pre.code{box-shadow:inset 0 0 0 1px var(--t-line)}.term pre.code{box-shadow:none}
+.dim{color:#6e6e73}.hl{color:var(--h5)}.okc{color:var(--h4)}.badc{color:var(--h1)}
+/* rainbow in type only */
+.status b{color:var(--h5)}.status.ok b{color:var(--h4)}.status.bad b{color:var(--h1)}
+.hue-1{color:var(--h1)}.hue-2{color:var(--h2)}.hue-3{color:var(--h3)}.hue-4{color:var(--h4)}.hue-5{color:var(--h5)}.hue-6{color:var(--h6)}
+.js .wipe .w.hl.hue-1.lit,.wipe .w.hl.hue-1{color:var(--h1)}.js .wipe .w.hl.hue-2.lit,.wipe .w.hl.hue-2{color:var(--h2)}
+.js .wipe .w.hl.hue-4.lit,.wipe .w.hl.hue-4{color:var(--h4)}.js .wipe .w.hl.hue-5.lit,.wipe .w.hl.hue-5{color:var(--h5)}
+.js .wipe .w.hl.hue-6.lit,.wipe .w.hl.hue-6{color:var(--h6)}
+.js .wipe .w.hl:not(.lit){color:var(--t-line)}
+.gl:nth-child(1) .k{color:var(--h1)}.gl:nth-child(2) .k{color:var(--h2)}.gl:nth-child(3) .k{color:var(--h4)}.gl:nth-child(4) .k{color:var(--h5)}
+.gl:nth-child(1){border-color:var(--h1)}.gl:nth-child(2){border-color:var(--h2)}.gl:nth-child(3){border-color:var(--h4)}.gl:nth-child(4){border-color:var(--h5)}
+@media (prefers-reduced-motion:reduce){.js .wipe .w.hl.hue-1{color:var(--h1)}.js .wipe .w.hl.hue-2{color:var(--h2)}.js .wipe .w.hl.hue-4{color:var(--h4)}.js .wipe .w.hl.hue-5{color:var(--h5)}.js .wipe .w.hl.hue-6{color:var(--h6)}}
 /* ================= END EXPLORER LAYOUT ================= */
+/* ================= REFERENCES (same look as the BLQ lesson) ================= */
+sup.cite{font-size:.68em;line-height:0;vertical-align:.5em;margin-inline-start:1px;font-weight:500;letter-spacing:0}
+sup.cite a{color:var(--t-accent-2);text-decoration:none}
+sup.cite a:hover{text-decoration:underline}
+.refs-sec{padding-block:48px 24px;border-block-start:1px solid var(--t-line);background:var(--t-bg)}
+.refs-sec h2{font-size:12px;line-height:1.4;font-weight:600;color:var(--t-muted);margin:0 0 14px;padding:0;letter-spacing:0;text-align:start}
+ol.refs{margin:0;padding-inline-start:18px;font-size:12px;line-height:1.5;color:var(--t-muted);letter-spacing:-.01em;max-width:none}
+ol.refs li{margin-block-end:10px;padding-inline-start:4px;max-width:none}
+ol.refs li:target{color:var(--t-text)}
+ol.refs em{font-style:italic}
+/* ================= END REFERENCES ================= */
 </style>
 </head>
 <body>
@@ -479,7 +538,7 @@ nav.toc a.lnk[aria-current="true"]{opacity:1;color:var(--t-accent)}
 </div></nav>
 <header class="hero" id="top">
   <div class="inner hero-copy">
-    <p class="hero-eyebrow">Lesson 01 &#183; Interactive lab</p>
+    <p class="hero-eyebrow">Lesson <span data-lesson-num>02</span> &#183; Interactive lab</p>
     <h1 class="hero-title"><span class="ln ln-top">Minimization Explorer</span><span class="ln">Watch the optimizer</span><span class="ln grad">think.</span></h1>
     <p class="hero-sub">See what happens between <code>$ESTIMATION</code> and <code>MINIMIZATION SUCCESSFUL</code>. A simulated PK study is fitted live in your browser, so you can watch the inner loop, the outer loop, the objective function surface and the covariance step.</p>
     <div class="ctas"><a class="pill" href="#run">Run the estimation</a><a class="more" href="#practice">Try the exercises</a></div>
@@ -509,14 +568,14 @@ nav.toc a.lnk[aria-current="true"]{opacity:1;color:var(--t-accent)}
 <section class="sec-sum" id="summary" aria-label="Plain-language summary">
   <div class="inner">
     <p class="eyebrow">In plain language</p>
-    <p class="wipe" data-wipe><span class="w">NONMEM</span> <span class="w">fits</span> <span class="w">a</span> <span class="w">model</span> <span class="w">by</span> <span class="w">searching</span> <span class="w">for</span> <span class="w">the</span> <span class="w">parameter</span> <span class="w">values</span> <span class="w">that</span> <span class="w">make</span> <span class="w">the</span> <span class="w">observed</span> <span class="w">data</span> <span class="w">most</span> <span class="w hl">likely.</span> <span class="w">An</span> <span class="w hl">outer</span> <span class="w">loop</span> <span class="w">moves</span> <span class="w">the</span> <span class="w">population</span> <span class="w">parameters</span> <span class="w hl">downhill</span> <span class="w">on</span> <span class="w">the</span> <span class="w">objective</span> <span class="w">function.</span> <span class="w">At</span> <span class="w">every</span> <span class="w">step,</span> <span class="w">an</span> <span class="w hl">inner</span> <span class="w">loop</span> <span class="w">first</span> <span class="w">estimates</span> <span class="w">each</span> <span class="w">subject&#8217;s</span> <span class="w hl">random</span> <span class="w hl">effects.</span> <span class="w">When</span> <span class="w">the</span> <span class="w">next</span> <span class="w">step</span> <span class="w">can</span> <span class="w">no</span> <span class="w">longer</span> <span class="w">change</span> <span class="w">the</span> <span class="w">estimates</span> <span class="w">at</span> <span class="w hl">NSIG</span> <span class="w">significant</span> <span class="w">digits,</span> <span class="w">it</span> <span class="w">stops</span> <span class="w">and</span> <span class="w">reports</span> <span class="w hl">MINIMIZATION</span> <span class="w hl">SUCCESSFUL.</span></p>
+    <p class="wipe" data-wipe><span class="w">NONMEM</span> <span class="w">fits</span> <span class="w">a</span> <span class="w">model</span> <span class="w">by</span> <span class="w">searching</span> <span class="w">for</span> <span class="w">the</span> <span class="w">parameter</span> <span class="w">values</span> <span class="w">that</span> <span class="w">make</span> <span class="w">the</span> <span class="w">observed</span> <span class="w">data</span> <span class="w">most</span> <span class="w hl hue-1">likely.</span> <span class="w">An</span> <span class="w hl hue-2">outer</span> <span class="w">loop</span> <span class="w">moves</span> <span class="w">the</span> <span class="w">population</span> <span class="w">parameters</span> <span class="w hl hue-2">downhill</span> <span class="w">on</span> <span class="w">the</span> <span class="w">objective</span> <span class="w">function.</span> <span class="w">At</span> <span class="w">every</span> <span class="w">step,</span> <span class="w">an</span> <span class="w hl hue-4">inner</span> <span class="w">loop</span> <span class="w">first</span> <span class="w">estimates</span> <span class="w">each</span> <span class="w">subject&#8217;s</span> <span class="w hl hue-4">random</span> <span class="w hl hue-4">effects.</span> <span class="w">When</span> <span class="w">the</span> <span class="w">next</span> <span class="w">step</span> <span class="w">can</span> <span class="w">no</span> <span class="w">longer</span> <span class="w">change</span> <span class="w">the</span> <span class="w">estimates</span> <span class="w">at</span> <span class="w hl hue-5">NSIG</span> <span class="w">significant</span> <span class="w">digits,</span> <span class="w">it</span> <span class="w">stops</span> <span class="w">and</span> <span class="w">reports</span> <span class="w hl hue-6">MINIMIZATION</span> <span class="w hl hue-6">SUCCESSFUL.</span></p>
   </div>
   <div class="container">
     <div class="glance">
-      <div class="gl reveal"><p class="k">Outer loop</p><p class="v">Move &#952; downhill.</p><p>A quasi-Newton search on the OFV, using finite-difference gradients.</p></div>
-      <div class="gl reveal" style="--d:.08s"><p class="k">Inner loop</p><p class="v">Find each &#951;&#770;.</p><p>Every OFV evaluation first fits each subject&#8217;s random effects.</p></div>
-      <div class="gl reveal" style="--d:.16s"><p class="k">Stopping rule</p><p class="v"><code>NSIG</code> digits.</p><p>A stopping rule, not a quality guarantee.</p></div>
-      <div class="gl reveal" style="--d:.24s"><p class="k">Afterwards</p><p class="v"><code>$COV</code></p><p>The curvature at the minimum gives the standard errors.</p></div>
+      <div class="gl reveal"><p class="k">Outer loop</p><p class="v">Move &#952; downhill.</p><p>A quasi-Newton search on the OFV, using finite-difference gradients.<sup class="cite"><a href="#ref-1" aria-label="Reference 1">1</a></sup></p></div>
+      <div class="gl reveal" style="--d:.08s"><p class="k">Inner loop</p><p class="v">Find each &#951;&#770;.</p><p>Every OFV evaluation first fits each subject&#8217;s random effects.<sup class="cite"><a href="#ref-2" aria-label="Reference 2">2</a></sup></p></div>
+      <div class="gl reveal" style="--d:.16s"><p class="k">Stopping rule</p><p class="v"><code>NSIG</code> digits.</p><p>A stopping rule, not a quality guarantee.<sup class="cite"><a href="#ref-1" aria-label="Reference 1">1</a></sup></p></div>
+      <div class="gl reveal" style="--d:.24s"><p class="k">Afterwards</p><p class="v"><code>$COV</code></p><p>The curvature at the minimum gives the standard errors.<sup class="cite"><a href="#ref-1" aria-label="Reference 1">1</a>,<a href="#ref-3" aria-label="Reference 3">3</a></sup></p></div>
     </div>
     <dl class="facts">
     <div><dt>Subjects</dt><dd>12 <small>· 4 sparse</small></dd></div>
@@ -536,7 +595,7 @@ nav.toc a.lnk[aria-current="true"]{opacity:1;color:var(--t-accent)}
 
 <main id="main">
 <section class="chapter"><div class="container">
-<header class="chap reveal-head" id="run"><p class="eyebrow">Chapter I</p><h2>Run the estimation.</h2><p class="copy">Choose a method and stopping rules, then step through the fit on the OFV surface. The note on the right explains each step as it happens.</p></header>
+<header class="chap reveal-head" id="run"><p class="eyebrow">Chapter 1</p><h2>Run the <span class="grad">estimation.</span></h2><p class="copy">Choose a method and stopping rules, then step through the fit on the OFV surface. The note on the right explains each step as it happens.</p></header>
 <section class="grid g-work">
   <aside class="card" aria-labelledby="h-setup">
     <div class="card-h"><h3 id="h-setup">Run setup</h3></div>
@@ -611,7 +670,7 @@ nav.toc a.lnk[aria-current="true"]{opacity:1;color:var(--t-accent)}
 </section>
 </div></section>
 <section class="chapter alt"><div class="container">
-<header class="chap reveal-head" id="output"><p class="eyebrow">Chapter II</p><h2>Read the output.</h2><p class="copy">The same run, as NONMEM reports it in the .lst file, and as a picture of convergence.</p></header>
+<header class="chap reveal-head" id="output"><p class="eyebrow">Chapter 2</p><h2>Read the <span class="grad">output.</span></h2><p class="copy">The same run, as NONMEM reports it in the .lst file, and as a picture of convergence.</p></header>
 <section class="grid g-2 wide-l">
   <div class="card">
     <div class="card-h"><div><h3>NONMEM-style output</h3><p class="sub">The PRINT=1 blocks from the .lst file. Grey lines are individual function evaluations that NONMEM does not print.</p></div></div>
@@ -631,7 +690,7 @@ nav.toc a.lnk[aria-current="true"]{opacity:1;color:var(--t-accent)}
 </section>
 </div></section>
 <section class="chapter"><div class="container">
-<header class="chap reveal-head" id="inner"><p class="eyebrow">Chapter III</p><h2>Look inside the inner loop.</h2><p class="copy">Every outer-loop evaluation first estimates each subject’s random effects. Here is that hidden step for one subject at a time.</p></header>
+<header class="chap reveal-head" id="inner"><p class="eyebrow">Chapter 3</p><h2>Look inside the <span class="grad">inner loop.</span></h2><p class="copy">Every outer-loop evaluation first estimates each subject’s random effects. Here is that hidden step for one subject at a time.</p></header>
 <section class="card">
   <div class="card-h">
     <div><h3>Inside the inner loop: individual η estimates</h3>
@@ -661,14 +720,14 @@ nav.toc a.lnk[aria-current="true"]{opacity:1;color:var(--t-accent)}
   <p class="note" id="innerNote" style="margin-block-start:12px"></p>
   <h4 class="mini">All subjects at the current θ</h4>
   <table class="t" id="etaTable"><thead><tr><th>Subject</th><th>Samples</th><th>η̂ CL</th><th>η̂ V</th><th>Indiv. CL</th><th>Indiv. V</th><th>Inner iters</th></tr></thead><tbody></tbody></table>
-  <p class="note" style="margin-block-start:10px">η-shrinkage = 1 − SD(η̂)/ω. Sparse subjects' data say little, so their η̂ is pulled toward 0.</p>
+  <p class="note" style="margin-block-start:10px">η-shrinkage = 1 − SD(η̂)/ω. Sparse subjects' data say little, so their η̂ is pulled toward 0.<sup class="cite"><a href="#ref-4" aria-label="Reference 4">4</a></sup></p>
 </section>
 </div></section>
 <section class="chapter alt"><div class="container">
-<header class="chap reveal-head" id="after"><p class="eyebrow">Chapter IV</p><h2>After convergence.</h2><p class="copy">How precise are the estimates, and would a different approximation have landed elsewhere?</p></header>
+<header class="chap reveal-head" id="after"><p class="eyebrow">Chapter 4</p><h2>After <span class="grad">convergence.</span></h2><p class="copy">How precise are the estimates, and would a different approximation have landed elsewhere?</p></header>
 <section class="grid g-2">
   <div class="card">
-    <div class="card-h"><div><h3>Covariance step ($COV)</h3><p class="sub">Runs after a successful minimization. A sharp valley at the minimum gives precise estimates; a flat one gives large SEs.</p></div></div>
+    <div class="card-h"><div><h3>Covariance step ($COV)</h3><p class="sub">Runs after a successful minimization. A sharp valley at the minimum gives precise estimates; a flat one gives large SEs.<sup class="cite"><a href="#ref-1" aria-label="Reference 1">1</a></sup></p></div></div>
     <div class="radio" role="radiogroup" aria-label="Covariance matrix">
       <input type="radio" name="mat" id="matRS" value="RS" checked><label for="matRS">R⁻¹SR⁻¹ (default)</label>
       <input type="radio" name="mat" id="matR" value="R"><label for="matR">MATRIX=R</label>
@@ -677,20 +736,20 @@ nav.toc a.lnk[aria-current="true"]{opacity:1;color:var(--t-accent)}
     <div id="covOut"><div class="empty">Run the estimation to completion to see standard errors, correlation and the confidence ellipse.</div></div>
   </div>
   <div class="card">
-    <div class="card-h"><div><h3>Compare estimation methods</h3><p class="sub">FO, FOCE and FOCE-I from the same initial estimates: same data, different likelihood approximations.</p></div>
+    <div class="card-h"><div><h3>Compare estimation methods</h3><p class="sub">FO, FOCE and FOCE-I from the same initial estimates: same data, different likelihood approximations.<sup class="cite"><a href="#ref-2" aria-label="Reference 2">2</a>,<a href="#ref-5" aria-label="Reference 5">5</a></sup></p></div>
       <button class="b" id="bCompare" type="button">Run comparison</button></div>
     <div id="cmpOut"><div class="empty">Click <b>Run comparison</b>. Each method's minimum is then marked on the surface.</div></div>
   </div>
 </section>
 </div></section>
 <section class="chapter"><div class="container">
-<header class="chap reveal-head" id="practice"><p class="eyebrow">Chapter V</p><h2>Practise.</h2><p class="copy">Test your understanding, then try the exercises on the live model above.</p></header>
+<header class="chap reveal-head" id="practice"><p class="eyebrow">Chapter 5</p><h2><span class="grad">Practise.</span></h2><p class="copy">Test your understanding, then try the exercises on the live model above.</p></header>
 <section class="grid g-2">
   <div class="card">
     <div class="card-h"><h3>Check your understanding</h3></div>
     <details class="q"><summary>Why is the number of function evaluations much larger than the number of iterations?</summary><p>Each iteration needs a gradient. NONMEM gets it by finite differences: one extra OFV evaluation per parameter (more with central differences), plus one or more line-search trials. Every evaluation re-runs the inner loop for all subjects, so cost grows with parameters × subjects.</p></details>
     <details class="q"><summary>Why do subjects 9–12 have η̂ values closer to 0?</summary><p>With only two samples, their own data barely constrain η, so the Ω penalty dominates and η̂ shrinks toward the population value. High shrinkage makes EBE-based diagnostics (η vs covariate plots, IPRED fits) less reliable.</p></details>
-    <details class="q"><summary>Why might FO give a different minimum from FOCE-I?</summary><p>FO linearizes the model around η = 0 (the typical individual). With sizeable between-subject variability and a nonlinear model, that biases the likelihood. FOCE linearizes around each subject's η̂. INTER also evaluates the residual error at η̂, which matters for proportional or combined error.</p></details>
+    <details class="q"><summary>Why might FO give a different minimum from FOCE-I?</summary><p>FO linearizes the model around η = 0 (the typical individual). With sizeable between-subject variability and a nonlinear model, that biases the likelihood. FOCE linearizes around each subject's η̂. INTER also evaluates the residual error at η̂, which matters for proportional or combined error.<sup class="cite"><a href="#ref-2" aria-label="Reference 2">2</a>,<a href="#ref-5" aria-label="Reference 5">5</a></sup></p></details>
     <details class="q"><summary>Set NSIG = 1 and finish the run. Why is the result worse even though it says “successful”?</summary><p>NSIG is a stopping rule, not a quality guarantee. With NSIG = 1 the optimizer stops as soon as it predicts one significant digit, while still partway down the valley (the OFV is roughly 10 points above the true minimum here). Each extra digit costs more iterations. In real, higher-dimensional models, asking for more digits than the OFV can numerically support ends in <i>MINIMIZATION TERMINATED DUE TO ROUNDING ERRORS (ERROR=134)</i>.</p></details>
     <details class="q"><summary>Minimization was successful but $COV failed. What does that suggest?</summary><p>Usually a surface that is flat or ill-conditioned in some direction: an over-parameterized model, highly correlated parameters, or a saddle point rather than a true minimum. Check the correlation matrix, the condition number and initial-estimate sensitivity.</p></details>
     <details class="q"><summary>“MINIMIZATION SUCCESSFUL” means I found the best model, right?</summary><p>No. It means the optimizer met its stopping rule at <i>a</i> minimum. Try several initial estimates (click different places on the surface) and confirm they reach the same OFV. Then judge the model with diagnostics.</p></details>
@@ -711,13 +770,14 @@ nav.toc a.lnk[aria-current="true"]{opacity:1;color:var(--t-accent)}
       <ul class="note">
         <li>Only θ<sub>CL</sub> and θ<sub>V</sub> are estimated. Ω (ω²<sub>CL</sub> = 0.09, ω²<sub>V</sub> = 0.04) and σ (15% proportional, 0.05 mg/L additive) are fixed at their true values so the surface can be drawn in 2D.</li>
         <li>Parameters start at an internal value of 0.1, as in NONMEM's “PARAMETER:” lines, but the transform here is a simple log scale.</li>
-        <li>The outer loop is textbook BFGS with forward-difference gradients and a backtracking line search. NONMEM follows the same ideas but differs in detail.</li>
+        <li>The outer loop is textbook BFGS with forward-difference gradients and a backtracking line search. NONMEM follows the same ideas but differs in detail.<sup class="cite"><a href="#ref-6" aria-label="Reference 6">6</a></sup></li>
         <li>OFVs omit constant terms, as NONMEM does. Data are simulated.</li>
       </ul>
     </div>
   </div>
 </section>
 </div></section>
+<section class="refs-sec" id="refs" aria-labelledby="refs-h"><div class="container"><h2 id="refs-h">References</h2><ol class="refs"><li id="ref-1">Beal SL, Sheiner LB, Boeckmann AJ, Bauer RJ (eds). <em>NONMEM 7.5 Users Guides</em> (1989&#8211;2020). ICON plc, Gaithersburg, MD.</li><li id="ref-2">Bauer RJ. NONMEM tutorial part II: estimation methods and advanced examples. <em>CPT Pharmacometrics Syst Pharmacol.</em> 2019;8(8):538&#8211;556.</li><li id="ref-3">Bauer RJ. NONMEM tutorial part I: description of commands and options, with simple examples of population analysis. <em>CPT Pharmacometrics Syst Pharmacol.</em> 2019;8(8):525&#8211;537.</li><li id="ref-4">Savic RM, Karlsson MO. Importance of shrinkage in empirical Bayes estimates for diagnostics: problems and solutions. <em>AAPS J.</em> 2009;11(3):558&#8211;569.</li><li id="ref-5">Wang Y. Derivation of various NONMEM estimation methods. <em>J Pharmacokinet Pharmacodyn.</em> 2007;34(5):575&#8211;593.</li><li id="ref-6">Nocedal J, Wright SJ. <em>Numerical Optimization.</em> 2nd ed. Springer, New York; 2006.</li></ol></div></section>
 </main>
 <footer class="fat"><div class="container">
   <ol class="fnotes">
@@ -726,13 +786,15 @@ nav.toc a.lnk[aria-current="true"]{opacity:1;color:var(--t-accent)}
   </ol>
   <div class="fcols">
     <div><h3>This lesson</h3><ul><li><a href="#run">Run the estimation</a></li><li><a href="#output">Read the output</a></li><li><a href="#inner">The inner loop</a></li><li><a href="#after">After convergence</a></li><li><a href="#practice">Practise</a></li></ul></div>
-    <div><h3>Series</h3><ul><li><a href="index.html">&#8249; Series home</a></li><li><a href="nonmem_blq_tutorial.html">Next: BLQ handling, M1&#8211;M7</a></li></ul></div>
-    <div><h3>Resources</h3><ul><li><a href="#top">Back to top</a></li></ul></div>
+    <div><h3>Series</h3><ul><li><a href="index.html">&#8249; Series home</a></li><li data-series-prev><a href="nonmem_straight_line.html">Previous: It all starts with a straight line</a></li><li data-series-next><a href="nonmem_estimation_intuition.html">Next: Estimation Intuition</a></li></ul></div>
+    <div><h3>Resources</h3><ul><li><a href="#refs">References</a></li><li><a href="#top">Back to top</a></li></ul></div>
     <div><h3>About this page</h3><p style="margin:0">An interactive guide to what NONMEM does between $ESTIMATION and MINIMIZATION SUCCESSFUL.</p></div>
   </div>
   <!-- AUTHOR & VERSION: edit the line below -->
-  <div class="fbot"><p>NONMEM is a registered trademark of ICON plc. This series is independent and not affiliated with ICON.</p><p class="sig">Ruichao Xu &#183; v1.3 &#183; Dec. 2026</p></div>
+  <div class="fbot"><p>NONMEM is a registered trademark of ICON plc. This series is independent and not affiliated with ICON.</p><p class="sig">Ruichao Xu &#183; v1.4 &#183; Dec. 2026</p></div>
 </div></footer>
+<!-- SERIES: lesson numbers, order and Previous/Next links come from series.js -->
+<script src="series.js"></script>
 
 <script>
 (function(){
@@ -1100,12 +1162,15 @@ function drawInner(){
   // conc plot
   var c=document.getElementById('conc'),S=setupCanvas(c,0.62),ctx=S.ctx,m={l:52,r:12,t:10,b:34},W=S.w-m.l-m.r,H=S.h-m.t-m.b;
   ctx.clearRect(0,0,S.w,S.h);ctx.strokeStyle=css('--line');ctx.strokeRect(m.l,m.t,W,H);
-  var ylo=Math.log(0.02),yhi=Math.log(10);
-  var X=function(t){return m.l+t/24*W;},Y=function(v){return m.t+(1-(Math.log(Math.max(v,0.02))-ylo)/(yhi-ylo))*H;};
+  var tt0=[];for(var q0=0;q0<=96;q0++)tt0.push(q0/4);
+  var vmax=Math.max.apply(null,s.y.concat(predict(th,[0,0],tt0).f,predict(th,sub.eta,tt0).f));
+  var raw=vmax*1.08/5,mag=Math.pow(10,Math.floor(Math.log10(raw))),nr=raw/mag,step=(nr<=1?1:nr<=2?2:nr<=2.5?2.5:nr<=5?5:10)*mag,yhi=Math.ceil(vmax*1.08/step)*step,ticks=[];
+  for(var tv=0;tv<=yhi+step/2;tv+=step)ticks.push(+tv.toFixed(6));
+  var X=function(t){return m.l+t/24*W;},Y=function(v){return m.t+(1-Math.max(v,0)/yhi)*H;};
   ctx.fillStyle=css('--muted');ctx.font='11.5px Segoe UI Variable Text, Segoe UI, sans-serif';ctx.textAlign='end';
-  [0.02,0.05,0.1,0.2,0.5,1,2,5,10].forEach(function(v){ctx.fillText(v,m.l-6,Y(v)+4);ctx.strokeStyle='rgba(128,128,128,0.15)';ctx.beginPath();ctx.moveTo(m.l,Y(v));ctx.lineTo(m.l+W,Y(v));ctx.stroke();});
+  ticks.forEach(function(v){ctx.fillText(v,m.l-6,Y(v)+4);ctx.strokeStyle='rgba(128,128,128,0.15)';ctx.beginPath();ctx.moveTo(m.l,Y(v));ctx.lineTo(m.l+W,Y(v));ctx.stroke();});
   ctx.textAlign='center';[0,4,8,12,16,20,24].forEach(function(t){ctx.fillText(t,X(t),m.t+H+15);});ctx.fillText('Time (h)',m.l+W/2,m.t+H+29);
-  ctx.save();ctx.translate(12,m.t+H/2);ctx.rotate(-Math.PI/2);ctx.fillText('Conc. (mg/L, log)',0,0);ctx.restore();
+  ctx.save();ctx.translate(12,m.t+H/2);ctx.rotate(-Math.PI/2);ctx.fillText('Conc. (mg/L)',0,0);ctx.restore();
   function curve(eta,col,w){var tt=[];for(var q=0;q<=96;q++)tt.push(q/4);var p=predict(th,eta,tt);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();tt.forEach(function(t,k){k?ctx.lineTo(X(t),Y(p.f[k])):ctx.moveTo(X(t),Y(p.f[k]));});ctx.stroke();}
   curve([0,0],'#9ca3af',2);curve(sub.eta,'#00857c',2.5);
   s.t.forEach(function(t,k){ctx.beginPath();ctx.arc(X(t),Y(s.y[k]),4.5,0,7);ctx.fillStyle=css('--ink');ctx.fill();});
