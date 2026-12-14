@@ -115,7 +115,7 @@ nav.toc a.lnk:hover,nav.toc a.lnk[aria-current="true"]{opacity:1;color:var(--acc
 .stat p{font-size:clamp(1rem,.9rem + .3vw,1.1875rem);font-weight:600;color:var(--muted);max-width:16em;margin-inline:auto}
 @media (max-width:640px){.stats{grid-template-columns:1fr}}
 /* path */
-.path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:step}
+.path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:16px;counter-reset:step}
 .step{background:var(--card);border-radius:22px;padding:28px 24px 26px;display:flex;flex-direction:column;position:relative}
 .step .k{font:600 12px var(--font-mono);letter-spacing:.08em;color:var(--muted);margin:0 0 14px;display:flex;justify-content:space-between;align-items:center}
 .badge{font:600 11px var(--font);letter-spacing:0;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
@@ -126,6 +126,7 @@ nav.toc a.lnk:hover,nav.toc a.lnk[aria-current="true"]{opacity:1;color:var(--acc
 .step.planned{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
 .step.planned h3{color:var(--text-2)}
 .step .more.off{color:var(--muted);cursor:default}.step .more.off::after{content:none}
+@media (max-width:1080px){.path{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:900px){.path{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:560px){.path{grid-template-columns:1fr}}
 /* bento */
@@ -316,13 +317,32 @@ nav.toc.on-dark{--nav-bg:rgba(255,255,255,.8);--nav-line:rgba(0,0,0,.08);--text:
 <main id="main">
 <section class="sec" id="lessons">
   <div class="wrap wide">
-    <div class="sec-intro center reveal"><p class="eyebrow">The lessons</p><h2 class="headline">Two lessons. <span class="grad">Zero installs.</span></h2>
+    <div class="sec-intro center reveal"><p class="eyebrow">The lessons</p><h2 class="headline">Three lessons. <span class="grad">Zero installs.</span></h2>
       <p class="copy">Each lesson is a single page with simulated data. <strong>Open it, play with it, and watch the numbers move.</strong></p></div>
     <div class="lessons">
       <!-- LESSON LINK: file must sit next to index.html in the repository -->
-      <a class="lesson dark reveal" href="nonmem_minimization_explorer.html">
+      <a class="lesson dark reveal" href="nonmem_straight_line.html">
         <div class="lesson-copy">
           <p class="num">LESSON 01</p>
+          <p class="kind">Foundations</p>
+          <h3>It all starts with a straight line</h3>
+          <p class="desc">Six steps from linear regression to NONMEM, then back down again. <strong>Build a nonlinear mixed-effects model one piece at a time.</strong></p>
+          <ul class="chips"><li>Linear regression</li><li>Likelihood</li><li>Nonlinear curves</li><li>Fixed &amp; random effects</li><li>THETA &#183; OMEGA &#183; SIGMA</li></ul>
+          <div class="go"><span class="pill">Open lesson</span><span class="more">6 steps &#183; interactive figures</span></div>
+        </div>
+        <div class="lesson-art" aria-hidden="true">
+          <svg viewBox="0 0 420 320">
+            <line x1="30" y1="40" x2="30" y2="290" stroke="var(--line)"/><line x1="30" y1="290" x2="400" y2="290" stroke="var(--line)"/>
+            <g fill="var(--slate)" opacity=".85"><circle cx="58" cy="262" r="4.5"/><circle cx="92" cy="236" r="4.5"/><circle cx="124" cy="226" r="4.5"/><circle cx="160" cy="190" r="4.5"/><circle cx="196" cy="182" r="4.5"/><circle cx="232" cy="148" r="4.5"/><circle cx="270" cy="140" r="4.5"/><circle cx="306" cy="104" r="4.5"/><circle cx="344" cy="96" r="4.5"/><circle cx="378" cy="66" r="4.5"/></g>
+            <line x1="44" y1="270" x2="392" y2="62" stroke="var(--text)" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M44 70 C 110 150, 170 205, 240 236 S 350 268, 392 272" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="7 6"/>
+            <text x="42" y="30" style="font:600 12px var(--font-mono);fill:var(--muted)">y = a + b&#183;x &#8594; NONMEM</text>
+          </svg>
+        </div>
+      </a>
+      <a class="lesson dark reveal" href="nonmem_minimization_explorer.html">
+        <div class="lesson-copy">
+          <p class="num">LESSON 02</p>
           <p class="kind">Interactive lab</p>
           <h3>Minimization Explorer</h3>
           <p class="desc">See what happens between <code>$ESTIMATION</code> and <code>MINIMIZATION SUCCESSFUL</code>. <strong>Fit a simulated PK study live and watch the optimizer think.</strong></p>
@@ -347,7 +367,7 @@ nav.toc.on-dark{--nav-bg:rgba(255,255,255,.8);--nav-line:rgba(0,0,0,.08);--text:
       </a>
       <a class="lesson light reveal" href="nonmem_blq_tutorial.html">
         <div class="lesson-copy">
-          <p class="num">LESSON 02</p>
+          <p class="num">LESSON 03</p>
           <p class="kind">Visual guide</p>
           <h3>BLQ handling, M1&#8211;M7</h3>
           <p class="desc">Seven ways to handle concentrations below the limit of quantification. <strong>Explained, animated and coded, with a method explorer and a decision workflow.</strong></p>
@@ -374,7 +394,7 @@ nav.toc.on-dark{--nav-bg:rgba(255,255,255,.8);--nav-line:rgba(0,0,0,.08);--text:
 
 <section class="sec alt" aria-label="Series in numbers">
   <div class="wrap stats">
-    <div class="stat reveal"><span class="n grad" data-to="2">2</span><p><strong>lessons live</strong>, with more on the way.</p></div>
+    <div class="stat reveal"><span class="n grad" data-to="3">3</span><p><strong>lessons live</strong>, with more on the way.</p></div>
     <div class="stat reveal" style="--d:.1s"><span class="n grad" data-to="3">3</span><p><strong>estimation methods</strong> to compare: FO, FOCE and FOCE-I.</p></div>
     <div class="stat reveal" style="--d:.2s"><span class="n grad-warm" data-to="7">7</span><p><strong>BLQ methods</strong>, from simple discard to censored likelihood.</p></div>
   </div>
@@ -383,13 +403,14 @@ nav.toc.on-dark{--nav-bg:rgba(255,255,255,.8);--nav-line:rgba(0,0,0,.08);--text:
 <section class="sec" id="path">
   <div class="wrap wide">
     <div class="sec-intro center reveal"><p class="eyebrow">Learning path</p><h2 class="headline">Start here. <span class="grad">Go deeper.</span></h2>
-      <p class="copy">Lessons stand alone, but they build on each other. <strong>Begin with how NONMEM estimates, then learn how to treat difficult data.</strong></p></div>
+      <p class="copy">Lessons stand alone, but they build on each other. <strong>Begin with the maths behind the model, then see how NONMEM estimates it and how to treat difficult data.</strong></p></div>
     <!-- PLANNED LESSONS: edit titles below, then swap class "planned" and the badge when a lesson goes live -->
     <ol class="path">
-      <li class="step reveal"><p class="k">01 <span class="badge">Live</span></p><h3>How estimation works</h3><p>The objective function, the inner and outer loop, and what convergence really means.</p><a class="more" href="nonmem_minimization_explorer.html">Open lesson</a></li>
-      <li class="step reveal" style="--d:.08s"><p class="k">02 <span class="badge">Live</span></p><h3>Data below the LLOQ</h3><p>Why censoring is informative, and how M1&#8211;M7 change the likelihood.</p><a class="more" href="nonmem_blq_tutorial.html">Open lesson</a></li>
-      <li class="step planned reveal" style="--d:.16s"><p class="k">03 <span class="badge soon">Coming soon</span></p><h3>Variability: &#969; vs &#963;</h3><p>Between-subject and residual variability, and how each shapes the data.</p><span class="more off">In development</span></li>
-      <li class="step planned reveal" style="--d:.24s"><p class="k">04 <span class="badge soon">Coming soon</span></p><h3>Parameter uncertainty</h3><p>Standard errors, the covariance step and confidence in your estimates.</p><span class="more off">In development</span></li>
+      <li class="step reveal"><p class="k">01 <span class="badge">Live</span></p><h3>From a straight line to NONMEM</h3><p>Linear regression, likelihood, curves and random effects, one step at a time.</p><a class="more" href="nonmem_straight_line.html">Open lesson</a></li>
+      <li class="step reveal" style="--d:.06s"><p class="k">02 <span class="badge">Live</span></p><h3>How estimation works</h3><p>The objective function, the inner and outer loop, and what convergence really means.</p><a class="more" href="nonmem_minimization_explorer.html">Open lesson</a></li>
+      <li class="step reveal" style="--d:.12s"><p class="k">03 <span class="badge">Live</span></p><h3>Data below the LLOQ</h3><p>Why censoring is informative, and how M1&#8211;M7 change the likelihood.</p><a class="more" href="nonmem_blq_tutorial.html">Open lesson</a></li>
+      <li class="step planned reveal" style="--d:.18s"><p class="k">04 <span class="badge soon">Coming soon</span></p><h3>Variability: &#969; vs &#963;</h3><p>Between-subject and residual variability, and how each shapes the data.</p><span class="more off">In development</span></li>
+      <li class="step planned reveal" style="--d:.24s"><p class="k">05 <span class="badge soon">Coming soon</span></p><h3>Parameter uncertainty</h3><p>Standard errors, the covariance step and confidence in your estimates.</p><span class="more off">In development</span></li>
     </ol>
   </div>
 </section>
@@ -414,13 +435,13 @@ nav.toc.on-dark{--nav-bg:rgba(255,255,255,.8);--nav-line:rgba(0,0,0,.08);--text:
     <li>Code snippets are templates: adapt them to your project and check them against the Users Guide for your NONMEM version. Not regulatory advice.</li>
   </ol>
   <div class="fcols">
-    <div><h3>Lessons</h3><ul><li><a href="nonmem_minimization_explorer.html">Minimization Explorer</a></li><li><a href="nonmem_blq_tutorial.html">BLQ handling, M1&#8211;M7</a></li></ul></div>
+    <div><h3>Lessons</h3><ul><li><a href="nonmem_straight_line.html">It all starts with a straight line</a></li><li><a href="nonmem_minimization_explorer.html">Minimization Explorer</a></li><li><a href="nonmem_blq_tutorial.html">BLQ handling, M1&#8211;M7</a></li></ul></div>
     <div><h3>Coming soon</h3><ul><li>Variability: &#969; vs &#963;</li><li>Parameter uncertainty</li></ul></div>
     <div><h3>On this page</h3><ul><li><a href="#lessons">Lessons</a></li><li><a href="#path">Learning path</a></li><li><a href="#how">How it works</a></li><li><a href="#top">Back to top</a></li></ul></div>
     <div><h3>About the series</h3><p style="margin:0">A growing set of interactive guides to the ideas behind NONMEM, written for new and practising modellers.</p></div>
   </div>
   <!-- AUTHOR & VERSION: edit the line below -->
-  <div class="fbot"><p>NONMEM is a registered trademark of ICON plc. This series is independent and not affiliated with ICON.</p><p class="sig">Ruichao Xu &#183; v1.2 &#183; Dec. 2026</p></div>
+  <div class="fbot"><p>NONMEM is a registered trademark of ICON plc. This series is independent and not affiliated with ICON.</p><p class="sig">Ruichao Xu &#183; v1.3 &#183; Dec. 2026</p></div>
 </div></footer>
 
 <script>
