@@ -409,7 +409,7 @@ figure{margin:0}
 .axis line,.axis path{stroke:var(--t-line-2)}
 .eq{background:none;border:0;border-radius:0;padding:4px 0;font-family:var(--serif)}
 .step .eq{background:none}
-/* sub-panels in step 3: a hairline, not a box */
+/* sub-panels in steps 2 and 3: a hairline, not a box */
 .sub{grid-column:1/-1;background:none;border-radius:0;padding:32px 0 0;margin-block-start:8px;border-block-start:1px solid var(--t-line);gap:clamp(24px,4vw,48px)}
 .sub h3{font-size:clamp(1.25rem,1.1rem + .5vw,1.5rem);margin:4px 0 10px}
 .sub-k,.mini-t{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--hue,var(--t-muted))}
@@ -510,6 +510,14 @@ footer.fat .wrap{max-width:1200px;margin-inline:auto;padding-inline:22px}
   .pill:active,button.btn:active,.seg button:active,.stagebar button:active{transform:none}
 }
 @media print{nav.toc{display:none}.step,.segment,.band{border-image:none}.hero .ln,.hero p.lede,.ctas,.rv{opacity:1!important;transform:none!important;animation:none!important}}
+/* Q&A (step 2a): whole row is the click target */
+.faq-lede{margin:0 0 8px;color:var(--t-text-2);max-width:72ch}
+.faq details>summary{cursor:pointer;user-select:none;-webkit-user-select:none;display:flex;align-items:center;min-height:44px;-webkit-tap-highlight-color:transparent}
+.faq details>summary::after{content:"Open";margin-inline-start:auto;padding-inline-start:16px;font-size:13px;font-weight:500;color:var(--t-muted);transition:color 160ms var(--ease-out)}
+.faq details[open]>summary::after{content:"Close"}
+.faq details>summary:focus-visible{outline:2px solid var(--hue,var(--t-accent));outline-offset:4px;border-radius:4px}
+.faq details>summary:active{opacity:.7}
+@media (hover:hover) and (pointer:fine){.faq details>summary:hover::after{color:var(--hue,var(--t-text))}}
 /* ================= END STRAIGHT LINE LAYOUT ================= */
 /* ================= REFERENCES (same look as the BLQ lesson) ================= */
 sup.cite{font-size:.68em;line-height:0;vertical-align:.5em;margin-inline-start:1px;font-weight:500;letter-spacing:0}
@@ -536,7 +544,7 @@ ol.refs em{font-style:italic}
 </div></nav>
 <main id="main">
 <header class="hero" id="top">
-  <p class="hero-eyebrow">Lesson 01 &#183; A zero-to-hero guide to the maths</p>
+  <p class="hero-eyebrow">Lesson <span data-lesson-num>01</span> &#183; A zero-to-hero guide to the maths</p>
   <h1 class="hero-title"><span class="ln ln-top">NONMEM, from scratch</span><span class="ln">It all starts with</span><span class="ln grad">a straight line.</span></h1>
   <p class="lede">Linear regression moves (we'll say <i>squiggles</i>) a straight line through dots until it fits best. NONMEM does the same thing. It just adds a few pieces, one at a time. Here are six steps from one to the other: three for the <b class="hue-2">nonlinear</b> part of NONMEM, three for the <b class="hue-5">mixed effects</b>. Then we undo them.</p>
   <div class="ctas"><a class="pill" href="#st1">Start at step 1</a><a class="more" href="#words">Jump to the NONMEM words</a></div>
@@ -626,6 +634,40 @@ ol.refs em{font-style:italic}
   </div>
   <figcaption>The bell around the line shows where dots are expected to land if that line were the truth. A dot's believability is how tall the bell is at that dot's height. The likelihood multiplies every dot's value together. NONMEM reports −2 × log of it and leaves out a fixed constant, which doesn't change which line wins.</figcaption>
  </figure>
+
+ <div class="sub faq">
+  <div class="sub-k">2a · How the line moves until it fits the dots</div>
+  <p class="faq-lede">Press <b>② Watch the line find its best spot</b> above, then open a question to see what each move is doing.</p>
+  <details>
+   <summary>How does the algorithm know which way to move the line?</summary>
+   <p>It nudges the line a tiny bit and checks whether the fit gets better or worse. If tilting up makes it worse, it tilts down. If raising it makes it better, it keeps raising.</p>
+  </details>
+  <details>
+   <summary>What is "the slope" it's looking for?</summary>
+   <p>Picture the score as a valley, with the best line at the bottom. Wherever the line is now, the algorithm feels which way the ground slopes. That slope says which direction is downhill and how steep it is.</p>
+  </details>
+  <details id="pd">
+   <summary>Why "partial" derivatives?</summary>
+   <p>The line has more than one knob: height and tilt for a straight line (and, from step 3, two settings for the drug curve). A <b>partial derivative</b> is the slope you get when you nudge <i>one</i> knob and hold the others still. Take one for each knob, put them together, and you get the downhill direction. That combined direction is called the <i>gradient</i>.</p>
+   <div class="pdfig">
+    <div class="controls">
+      <span>Nudge</span><div class="seg" id="segpd"><button type="button" data-v="tilt" class="on">Tilt (hold height still)</button><button type="button" data-v="height">Height (hold tilt still)</button></div>
+      <label>Current setting <input type="range" id="pdx" min="0" max="1" step="0.005" value="0.15"></label>
+    </div>
+    <svg id="cpd" viewBox="0 0 640 280" role="img" aria-label="Score versus one knob with the slope at the current point"></svg>
+    <div class="controls"><span>Slope here: <span class="read" id="pds"></span></span><span id="pdm" class="small"></span></div>
+    <p class="small">Data from step 1. The curve is the score (OFV) as you turn just one knob. The orange line touching the curve is the slope at the current setting, and the arrow points downhill. At the bottom the slope is zero.</p>
+   </div>
+  </details>
+  <details>
+   <summary>How big a step does it take, and when does it stop?</summary>
+   <p>It also checks how sharply the valley curves. A steep, narrow valley calls for small steps, and a wide, gentle one allows bigger steps. It stops when the ground is flat in every direction, meaning every partial derivative is about zero. That's the bottom.</p>
+  </details>
+  <details>
+   <summary>Does NONMEM do the same thing?</summary>
+   <p>Yes. NONMEM works out these slopes for its score (the OFV) by nudging each setting slightly and measuring the change, then walks downhill. The only difference is that it has more knobs.</p>
+  </details>
+ </div>
 </section>
 
 <section class="step" id="st3">
@@ -662,39 +704,6 @@ ol.refs em{font-style:italic}
    <svg id="c4" viewBox="0 0 560 300" role="img" aria-label="Curve with a band showing the expected scatter"></svg>
    <figcaption>The shaded band shows where dots are expected to land under each error model. Switch between them to see how the band changes shape.</figcaption>
   </figure>
- </div>
-
- <div class="sub faq">
-  <div class="sub-k">3b · Curious how the squiggling works? Click a question.</div>
-  <details>
-   <summary>How does the algorithm know which way to move the line?</summary>
-   <p>It nudges the line a tiny bit and checks whether the fit gets better or worse. If tilting up makes it worse, it tilts down. If raising it makes it better, it keeps raising.</p>
-  </details>
-  <details>
-   <summary>What is "the slope" it's looking for?</summary>
-   <p>Picture the score as a valley, with the best line at the bottom. Wherever the line is now, the algorithm feels which way the ground slopes. That slope says which direction is downhill and how steep it is.</p>
-  </details>
-  <details id="pd">
-   <summary>Why "partial" derivatives?</summary>
-   <p>The line has more than one knob: height and tilt for a straight line, or two settings for the drug curve. A <b>partial derivative</b> is the slope you get when you nudge <i>one</i> knob and hold the others still. Take one for each knob, put them together, and you get the downhill direction. That combined direction is called the <i>gradient</i>.</p>
-   <div class="pdfig">
-    <div class="controls">
-      <span>Nudge</span><div class="seg" id="segpd"><button type="button" data-v="tilt" class="on">Tilt (hold height still)</button><button type="button" data-v="height">Height (hold tilt still)</button></div>
-      <label>Current setting <input type="range" id="pdx" min="0" max="1" step="0.005" value="0.15"></label>
-    </div>
-    <svg id="cpd" viewBox="0 0 640 280" role="img" aria-label="Score versus one knob with the slope at the current point"></svg>
-    <div class="controls"><span>Slope here: <span class="read" id="pds"></span></span><span id="pdm" class="small"></span></div>
-    <p class="small">Data from step 1. The curve is the score (OFV) as you turn just one knob. The orange line touching the curve is the slope at the current setting, and the arrow points downhill. At the bottom the slope is zero.</p>
-   </div>
-  </details>
-  <details>
-   <summary>How big a step does it take, and when does it stop?</summary>
-   <p>It also checks how sharply the valley curves. A steep, narrow valley calls for small steps, and a wide, gentle one allows bigger steps. It stops when the ground is flat in every direction, meaning every partial derivative is about zero. That's the bottom.</p>
-  </details>
-  <details>
-   <summary>Does NONMEM do the same thing?</summary>
-   <p>Yes. NONMEM works out these slopes for its score (the OFV) by nudging each setting slightly and measuring the change, then walks downhill. The only difference is that it has more knobs.</p>
-  </details>
  </div>
 </section>
 
@@ -817,13 +826,15 @@ ol.refs em{font-style:italic}
   </ol>
   <div class="fcols">
     <div><h3>This lesson</h3><ul><li><a href="#st1">Steps 1&#8211;3: Nonlinear</a></li><li><a href="#mixed">Steps 4&#8211;6: Mixed effects</a></li><li><a href="#down">Going back down</a></li><li><a href="#caution">One caution</a></li><li><a href="#words">Plain words &#8594; NONMEM words</a></li></ul></div>
-    <div><h3>Series</h3><ul><li><a href="index.html">&#8249; Series home</a></li><li><a href="nonmem_minimization_explorer.html">Next: Minimization Explorer</a></li></ul></div>
+    <div><h3>Series</h3><ul><li><a href="index.html">&#8249; Series home</a></li><li data-series-prev hidden></li><li data-series-next><a href="nonmem_minimization_explorer.html">Next: Minimization Explorer</a></li></ul></div>
     <div><h3>Resources</h3><ul><li><a href="#fn1">Note on the miss score</a></li><li><a href="#refs">References</a></li><li><a href="#top">Back to top</a></li></ul></div>
     <div><h3>About this page</h3><p style="margin:0">Six steps from linear regression to NONMEM, then back down again.</p></div>
   </div>
   <!-- AUTHOR & VERSION: edit the line below -->
-  <div class="fbot"><p>NONMEM is a registered trademark of ICON plc. This series is independent and not affiliated with ICON.</p><p class="sig">Ruichao Xu &#183; v1.3 &#183; Dec. 2026</p></div>
+  <div class="fbot"><p>NONMEM is a registered trademark of ICON plc. This series is independent and not affiliated with ICON.</p><p class="sig">Ruichao Xu &#183; v1.4 &#183; Dec. 2026</p></div>
 </div></footer>
+<!-- SERIES: lesson numbers, order and Previous/Next links come from series.js -->
+<script src="series.js"></script>
 
 <script>window.__DATA__={"lin":{"x":[5.85,9.05,4.56,1.92,5.67,4.35,7.3,2.72,0.56,6.53,1.41,2.56,1.02,8.31,3.22,4.36,9.3,8.57,4.35,8.69,2.21,6.12,5.31,7.54,1.22,7.36,9.72,0.43,0.76,3.6],"y":[7.112,8.148,6.597,4.266,6.231,6.301,11.493,4.231,4.815,8.132,1.87,3.298,3.607,9.092,5.194,7.323,8.752,8.509,6.205,9.672,4.687,6.373,7.692,9.775,2.047,7.903,7.607,1.025,3.247,5.631],"b0":2.53685,"b1":0.76592,"rss":41.77162,"s2ml":1.39239,"s2unb":1.49184,"ofv":39.93059,"se":[0.4325,0.0769],"ml_b0":2.53685,"ml_b1":0.76592,"ml_s2":1.39239,"ml_ofv":39.93059},"pk1":{"t":[0.5,1.0,2.0,4.0,6.0,8.0,12.0,24.0],"c":[8.2256,8.271,5.9861,5.2799,3.5511,2.0273,0.8627,0.0732],"D":100.0,"V_log":9.75267,"CL_log":1.99056,"rss_log":0.08404,"V_nls":10.80229,"CL_nls":1.85},"pop":{"N":12,"t":[0.5,1.0,2.0,4.0,6.0,8.0,12.0,24.0],"Y":[[2.2937,2.3695,2.185,1.8118,1.1725,1.0278,-0.0678,-2.2541],[2.5567,1.9348,1.9093,1.2092,0.5254,-0.094,-1.4292,-5.28],[2.1967,2.2146,2.1601,1.7014,1.164,1.0872,0.1929,-1.7358],[2.0459,2.0423,1.7378,1.5046,1.3185,0.8807,0.4106,-1.4311],[1.934,1.8367,1.8842,1.194,1.2417,1.1613,0.7633,-0.3966],[2.2371,2.0437,1.9344,1.4646,0.9724,0.8445,-0.1828,-2.6421],[2.4316,2.3316,2.178,1.7841,1.141,0.7264,-0.4171,-3.3899],[2.2098,2.0759,1.7824,1.2998,1.0037,1.0089,0.0248,-2.5295],[2.3089,2.246,2.038,1.7528,1.109,0.952,-0.1245,-2.2384],[1.8797,1.932,1.6515,1.7628,1.4485,1.236,1.1472,-0.0518],[2.604,2.4399,2.0547,1.5129,1.0023,0.5531,-0.5975,-3.49],[2.2521,2.1027,2.0849,1.3042,0.4981,0.3439,-0.7932,-4.3288]],"Vp":9.64201,"CLp":1.93737,"ofv_pooled":-0.94893,"sig_pooled":0.60354,"Vnp":[8.12854,8.17638,9.42636,11.96976,14.99162,9.89449,7.04695,10.3652,8.88514,14.08877,7.33812,8.65094],"CLnp":[1.63135,2.65898,1.62497,1.76382,1.45036,2.03633,1.76908,2.0294,1.7496,1.14485,1.89098,2.42469],"Veb":[8.26101,8.07916,9.486,11.81285,14.63107,9.81976,7.1996,10.259,8.94698,13.82392,7.45039,8.56943],"CLeb":[1.65037,2.63023,1.63347,1.75242,1.45296,2.0239,1.79695,2.0136,1.75809,1.17011,1.91155,2.4039],"fits":{"FO":{"V":9.43366,"CL":1.96298,"omegaV":0.22855,"omegaCL":0.17621,"sigma":0.12284,"ofv_raw":-45.05897,"ofv":-221.49517,"p":[2.24428,0.67446,-1.47598,-1.7361,-2.0969]},"FOCE":{"V":9.63088,"CL":1.81169,"omegaV":0.22707,"omegaCL":0.21075,"sigma":0.12288,"ofv_raw":-43.43558,"ofv":-219.87177,"p":[2.26497,0.59426,-1.48249,-1.55708,-2.09655]},"Laplace":{"V":9.63082,"CL":1.81052,"omegaV":0.22703,"omegaCL":0.21126,"sigma":0.12284,"ofv_raw":-43.37769,"ofv":-219.81389,"p":[2.26497,0.59362,-1.48269,-1.55469,-2.09689]},"Exact (quadrature)":{"V":9.63084,"CL":1.8105,"omegaV":0.22704,"omegaCL":0.21128,"sigma":0.12286,"ofv_raw":-43.40689,"ofv":-219.84309,"p":[2.26497,0.5936,-1.48263,-1.55455,-2.09672]}},"omega0":{"FO":-0.94893,"FOCE":-0.94893,"Laplace":-0.94893,"Exact (quadrature)":-0.94893},"true":{"V":10.0,"CL":2.0,"omegaV":0.2,"omegaCL":0.3,"sigma":0.15}},"step7":{"subject":9,"draws":[[13.7349,1.1843],[14.30019,1.13758],[14.47161,1.1388],[13.38942,1.23318],[14.38624,1.15727],[13.36045,1.17062],[14.02192,1.1235],[13.64125,1.2045],[15.01147,1.19364],[15.74799,1.17266],[15.34714,1.22169],[14.71792,1.22667],[13.76231,1.15611],[16.0209,1.23028],[13.82662,1.17712],[15.16954,1.19903],[14.82887,1.16457],[13.28151,1.09868],[13.58855,1.21386],[14.30086,1.18443],[13.72293,1.16944],[14.74571,1.21555],[13.278,1.05725],[13.16313,1.14725],[13.71153,1.29222],[13.61118,1.09067],[13.59948,1.19518],[13.76297,1.2094],[13.67695,1.20442],[12.97662,1.0927],[13.80932,1.14174],[14.08255,1.11119],[14.32342,1.18024],[12.84987,1.19451],[15.10326,1.17678],[13.93077,1.05972],[14.20373,1.18105],[12.72714,1.16074],[14.18191,1.16363],[13.56247,1.25343]],"V":13.82392,"CL":1.17011,"sd":[0.05811,0.04953]}};</script>
 <script>
@@ -1014,7 +1025,7 @@ function d1(){const a=+$('h1').value,b=+$('t1').value;let s=0;
   P.area(tt,tt.map(t=>f(t)+2*sdf[m](t)),tt.map(t=>f(t)-2*sdf[m](t)),{c:'var(--accent)',o:.22});
   P.line(tt,tt.map(f),{c:'var(--c1)',w:2.8});P.pts(ts,ts.map((t,i)=>f(t)+sdf[m](t)*zz[i]),{c:'var(--ink)',r:3.6,o:.8});}
  segs('seg4',d4);d4('prop');})();
-/* 3b partial derivative */
+/* 2a partial derivative */
 (function(){const xb=L.x.reduce((p,q)=>p+q)/n;
  const knobs={tilt:{lo:0,hi:1.5,best:L.b1,f:v=>ofvOf(L.b0,v),lab:'tilt (slope)'},height:{lo:-1,hi:6,best:L.b0,f:v=>ofvOf(v,L.b1),lab:'height (intercept)'}};
  function ofvOf(a,b){let s=0;for(let i=0;i<n;i++){const r=L.y[i]-a-b*L.x[i];s+=r*r;}return n*Math.log(s/n)+n;}
