@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>It All Starts with a Straight Line: the maths behind NONMEM | NONMEM Learning Series</title>
+<meta name="description" content="Lesson 01 of the NONMEM Learning Series: six steps from linear regression to a nonlinear mixed-effects model, with interactive figures.">
+<style>
+:root{
+  --bg:#fbfaf7; --panel:#ffffff; --ink:#1d2433; --muted:#5d6676; --line:#d9dce3; --soft:#eef1f6;
+  --accent:#0b6e75; --accent-soft:#d8eeef; --c1:#2b6cb0; --c2:#d9822b; --c3:#2f9e6f; --c4:#8a4fbf; --c5:#c2410c;
+  --code-bg:#f3f4f7; --chg:#fff1c2; --warn:#fff6e5; --warn-line:#e8b04b;
+  --serif: "Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;
+  --sans: "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono: "Cascadia Code",Consolas,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171d; --panel:#1b1f27; --ink:#e6e9ef; --muted:#9aa3b2; --line:#2e3440; --soft:#232833;
+    --accent:#4fc1c8; --accent-soft:#163a3d; --c1:#6aa7ec; --c2:#f0a35a; --c3:#5cc995; --c4:#b88ae6; --c5:#f08a5d;
+    --code-bg:#20252e; --chg:#4a3f12; --warn:#2b2414; --warn-line:#b8862f; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.62}
+header.top{position:sticky;inset-block-start:0;z-index:10;background:var(--panel);border-block-end:1px solid var(--line)}
+.topin{max-width:1060px;margin:0 auto;padding:10px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.2px}
+.brand span{color:var(--accent)}
+nav.tabs{display:flex;gap:6px;margin-inline-start:auto}
+nav.tabs a{padding:6px 14px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:600;font-size:14px;border:1px solid var(--line)}
+nav.tabs a.on{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+main{max-width:1060px;margin:0 auto;padding:8px 24px 80px}
+.hero{padding:40px 0 18px}
+.kicker{text-transform:uppercase;letter-spacing:.12em;font-size:12.5px;color:var(--accent);font-weight:700}
+h1{font-family:var(--serif);font-size:42px;line-height:1.12;margin:8px 0 12px;font-weight:600}
+h2{font-family:var(--serif);font-size:29px;margin:56px 0 8px;font-weight:600;line-height:1.2}
+h2 .num{color:var(--accent);margin-inline-end:10px}
+h3{font-size:18px;margin:28px 0 6px}
+p.lede{font-size:19px;color:var(--muted);max-width:62ch}
+p,li{max-width:76ch}
+a{color:var(--accent)}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:22px 0}
+.toc a{display:block;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);font-size:14.5px}
+.toc a b{color:var(--accent);margin-inline-end:6px}
+.eq{font-family:var(--serif);font-size:19px;background:var(--panel);border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:8px;padding:12px 18px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.eq .lbl{font-family:var(--sans);font-size:12.5px;color:var(--muted);display:block;white-space:normal;margin-block-end:2px}
+.eq.multi{white-space:normal}
+.eq.multi div{white-space:nowrap}
+i.v{font-family:var(--serif)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 10px;margin:18px 0}
+.fig figcaption{font-size:13.5px;color:var(--muted);margin-block-start:6px}
+.fig svg{width:100%;height:auto;display:block}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media (max-width:820px){.row,.row3{grid-template-columns:1fr}}
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;font-size:14px;margin:6px 0 4px}
+.controls label{display:flex;gap:8px;align-items:center}
+.controls input[type=range]{width:200px;accent-color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--panel);color:var(--ink);padding:5px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.seg button+button{border-inline-start:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:var(--panel)}
+button.btn{border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:8px;padding:5px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.read{font-family:var(--mono);font-size:13.5px;background:var(--soft);padding:2px 8px;border-radius:6px}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.badge.yes{background:var(--accent);color:var(--panel)}
+.badge.no{background:var(--soft);color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
+th,td{padding:7px 10px;border-block-end:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:13.5px}
+tr.hl td{background:var(--accent-soft)}
+.key{background:var(--accent-soft);border-radius:12px;padding:14px 18px;margin:18px 0;border:1px solid var(--accent)}
+.key b:first-child{color:var(--accent)}
+.note{background:var(--warn);border-inline-start:4px solid var(--warn-line);border-radius:8px;padding:10px 14px;margin:14px 0;font-size:15px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.5;margin:8px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0}
+.chg{background:var(--chg);display:inline-block;width:100%}
+.codecols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:980px){.codecols{grid-template-columns:1fr}}
+.codecols h4{margin:4px 0;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:2px 0 6px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-inline-end:6px;border-radius:2px}
+.legend i.dot{width:9px;height:9px;border-radius:50%}
+.ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0}
+@media (max-width:820px){.ladder{grid-template-columns:1fr}}
+.rung{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:var(--ink);position:relative}
+.rung .st{font-size:11.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+.rung h4{margin:4px 0 6px;font-size:15.5px}
+.rung .add{font-size:13px;color:var(--muted)}
+.rung .nm{font-family:var(--mono);font-size:11.5px;margin-block-start:8px;color:var(--c4)}
+.rung.final{border-color:var(--accent);border-width:2px}
+.axis text{font-size:11.5px;fill:var(--muted);font-family:var(--sans)}
+.axis line,.axis path{stroke:var(--line)}
+.grid line{stroke:var(--soft)}
+.alab{font-size:12.5px;fill:var(--muted);font-family:var(--sans)}
+.view{display:block}
+.js .view{display:none}
+.js .view.on{display:block}
+.pagehead{border-block-end:2px solid var(--accent);padding-block-end:10px;margin-block-end:12px}
+footer{color:var(--muted);font-size:13px;border-block-start:1px solid var(--line);margin-block-start:60px;padding-block-start:16px}
+.step{counter-increment:st}
+ol.steps{padding-inline-start:22px}
+.small{font-size:13.5px;color:var(--muted)}
+@media print{
+  header.top{position:static}
+  .js .view{display:block}
+  .view+.view{break-before:page}
+  .controls,.seg,button{display:none}
+  .fig,.card,.eq,pre,table{break-inside:avoid}
+  body{background:#fff}
+}
+.rail{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0 8px}
+.rail .half{display:grid;grid-template-columns:repeat(3,1fr);position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:30px 6px 12px}
+.rail .half-t{position:absolute;inset-block-start:8px;inset-inline-start:14px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+.rail .half::before{content:"";position:absolute;inset-inline:17%;inset-block-start:47px;border-block-start:2px solid var(--line)}
+.rail a{position:relative;text-align:center;text-decoration:none;color:var(--ink);font-size:13px;line-height:1.3;padding:0 4px}
+.rail a span{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 6px;border-radius:50%;background:var(--panel);border:2px solid var(--accent);color:var(--accent);font-weight:700}
+.rail a.last span{background:var(--accent);color:var(--panel)}
+@media (max-width:760px){.rail{grid-template-columns:1fr}}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:22px 0}
+@media (max-width:860px){.step{grid-template-columns:1fr}}
+.step h2{margin:0 0 6px;font-size:25px}
+.step .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--panel);font-family:var(--sans);font-size:16px;font-weight:700;margin-inline-end:10px;vertical-align:3px}
+.adds{display:inline-block;background:var(--accent-soft);color:var(--ink);border:1px solid var(--accent);border-radius:999px;padding:2px 12px;font-size:13.5px;font-weight:600;margin:2px 0 10px}
+.step dl{margin:0}
+.step dt{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-block-start:10px}
+.step dd{margin:2px 0 0}
+.step figure{margin:0}
+.step figcaption{font-size:13.5px;color:var(--muted);margin-block-start:6px}
+.step svg{width:100%;height:auto;display:block}
+.step.hero-step{border:2px solid var(--accent)}
+sup a{text-decoration:none;font-weight:700}
+.switches{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+@media (max-width:760px){.switches{grid-template-columns:1fr}}
+.switch{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.switch b{display:block;color:var(--accent);margin-block-end:4px}
+.switch .gone{font-size:13px;color:var(--muted);margin-block-start:6px}
+.endpoint{text-align:center;font-family:var(--serif);font-size:22px;margin:8px 0 0}
+.fn{font-size:14.5px;border-block-start:1px solid var(--line);padding-block-start:10px;margin-block-start:40px}
+
+.step.wide{grid-template-columns:1fr}
+.step.wide>div:first-child{max-width:80ch}
+.split2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+@media (max-width:860px){.split2{grid-template-columns:1fr}}
+.explain{background:var(--accent-soft);border-inline-start:4px solid var(--accent);border-radius:8px;padding:9px 13px;margin:8px 0 10px;font-size:15px;min-height:3.2em}
+.mini-t{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:2px 0}
+.scorebox{display:grid;gap:6px;margin:8px 0 12px}
+.scorebox>div{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--soft);border-radius:8px;padding:6px 10px}
+.read.big{font-size:15px;font-weight:700;background:var(--panel);white-space:nowrap}
+.flash{animation:fl .9s ease-out}
+@keyframes fl{from{background:var(--chg)}to{background:var(--panel)}}
+@media (prefers-reduced-motion: reduce){.flash{animation:none}}
+
+.sub{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;background:var(--soft);border-radius:12px;padding:16px 18px;margin-block-start:4px}
+@media (max-width:860px){.sub{grid-template-columns:1fr}}
+.sub h3{margin:2px 0 6px}
+.sub ul{padding-inline-start:20px;margin:6px 0}
+.sub-k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.sub.faq{display:block}
+.faq .sub-k{margin-block-end:8px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0 14px}
+details[open]{border-color:var(--accent)}
+summary{cursor:pointer;padding:10px 0;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);font-weight:700;line-height:1}
+details[open] summary::before{content:"−";background:var(--accent);color:var(--panel)}
+details>p{margin:0 0 12px}
+.pdfig{margin:0 0 12px}
+.segment{margin:56px 0 18px;padding:26px 26px 20px;border-radius:16px;background:var(--accent-soft);border:2px solid var(--accent)}
+.segment .seg-h{margin:6px 0 8px;font-size:30px}
+.segment .lede{margin:0;color:var(--ink);font-size:17.5px}
+@media print{details{display:block}details>*{display:block}}
+
+.tip{position:relative;border-block-end:2px dotted var(--accent);color:var(--accent);font-weight:700;cursor:help;outline:none}
+.tipbox{display:none;position:fixed;z-index:50;inset-block-start:50%;inset-inline-start:50%;transform:translate(-50%,-50%);width:min(760px,94vw);max-height:90vh;overflow-y:auto;background:var(--panel);color:var(--ink);border:1.5px solid var(--accent);border-radius:12px;padding:12px 14px;box-shadow:0 10px 28px rgba(0,0,0,.18);font-weight:400;font-size:14px;line-height:1.45;cursor:default}
+
+.tipbox>span{display:block}
+.tip-h{font-weight:700;color:var(--accent);margin-block-end:6px}
+.tl{margin-block-start:7px}
+.tm{font-family:var(--serif);font-size:17px;background:var(--soft);border-radius:6px;padding:4px 10px;margin-block-start:3px;white-space:nowrap;overflow-x:auto}
+.cp{color:var(--c2);font-weight:700}.cl{color:var(--c4);font-weight:700}.co{color:var(--accent);font-weight:700}
+.cd{color:var(--c3);font-weight:700}.cm{color:var(--c5);font-weight:700}.cs{color:var(--c1);font-weight:700}
+.tex{margin-block-start:8px;background:var(--accent-soft);border-radius:6px;padding:6px 10px;font-size:13.5px}
+.tkey{margin-block-start:8px;font-size:12px;color:var(--muted)}
+@media print{.tipbox{display:none!important}}
+
+.tip-i{font-size:.8em;margin-inline-start:3px;vertical-align:super}
+.tip:hover{background:var(--accent-soft);border-radius:4px}
+.tipbox.open{display:block;font-size:16.5px;padding:22px 26px;box-shadow:0 0 0 100vmax rgba(10,14,22,.55),0 20px 50px rgba(0,0,0,.35);animation:pop .22s ease-out}
+.tipbox.open .tm{font-size:22px;padding:8px 14px}
+.tipbox.open .tip-h{font-size:20px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.tipbox.open .tex{font-size:15px}
+.tipbox.open .tkey{font-size:13.5px}
+.tip-x{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@media (prefers-reduced-motion: reduce){.tipbox.open{animation:none}}
+
+.tbell{background:var(--soft);border-radius:8px;padding:6px;margin-block-start:4px}
+.tbell svg{width:100%;height:auto;display:block}
+.mathline{font-family:var(--serif);font-size:17px;display:inline-block;margin:4px 0}
+
+.stagebar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 6px}
+.stagebar button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:6px 4px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.stagebar button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+#clnote{min-height:4.4em;transition:background .3s}
+
+
+/* ================= THEME: Daylight Spectrum (v1.2, Dec. 2026) =================
+   Same block in every page of the NONMEM Learning Series.
+   To re-colour the whole series: edit the values in the first :root{} below
+   and paste this whole block into each page (replace the old block).        */
+:root{
+  /* core palette: change these */
+  --t-bg:#ffffff;        /* page background */
+  --t-bg-alt:#f5f5f7;    /* alternate sections, cards, former dark panels */
+  --t-card:#ffffff;      /* cards that sit on grey sections */
+  --t-card-2:#e8e8ed;    /* chips, inline code */
+  --t-line:#d2d2d7;      /* hairlines */
+  --t-line-2:#b0b0b8;
+  --t-text:#1d1d1f;      /* main text: near-black */
+  --t-text-2:#424245;
+  --t-muted:#6e6e73;
+  --t-ink-btn:#1d1d1f;   /* primary buttons */
+  --t-accent:#00857c;    /* links and highlights */
+  --t-accent-2:#006b64;
+  --t-accent-soft:#e1f3f0;
+  --t-on-accent:#ffffff;
+  --t-warm:#b8631a;      /* BLQ / warning colour */
+  --t-warm-soft:#fbefe3;
+  --t-blue:#3d5a80;
+  --t-violet:#7a5aa8;
+  --t-code:#1d1d1f;      /* code blocks stay dark */
+  --t-rainbow:linear-gradient(90deg,#e5484d 0%,#f76b15 20%,#d9a400 38%,#30a46c 56%,#0090ff 76%,#8e4ec6 100%);
+
+  /* mapping onto each page's own variables: normally leave alone */
+  --bg:var(--t-bg);--bg-alt:var(--t-bg-alt);--card:var(--t-card);--surface:var(--t-bg-alt);--surface-2:var(--t-card-2);
+  --text:var(--t-text);--text-2:var(--t-text-2);--muted:var(--t-muted);--faint:var(--t-line);
+  --line:var(--t-line);--line-strong:var(--t-line-2);--line-2:var(--t-line-2);
+  --accent:var(--t-accent);--accent-2:var(--t-accent-2);--accent-soft:var(--t-accent-soft);--on-accent:var(--t-on-accent);
+  --accent-ink:var(--t-on-accent);--accent-line:#9fd6cf;
+  --grad-a:#0090ff;--grad-b:var(--t-violet);
+  --slate:var(--t-blue);--warn:var(--t-warm);--warn-soft:var(--t-warm-soft);--violet:var(--t-violet);--bad:#c0392b;
+  --s1:var(--t-accent);--s2:var(--t-blue);--s3:var(--t-violet);--s4:var(--t-warm);
+  --code-bg:var(--t-code);--code-fg:#f5f5f7;--code-dim:#86868b;
+  --nav-bg:rgba(255,255,255,.8);--nav-line:rgba(0,0,0,.08);
+  /* Minimization Explorer names */
+  --ink:var(--t-text);--ink-2:var(--t-text-2);--navy:var(--t-code);--navy-2:#2c2c2e;
+  --teal:var(--t-accent);--teal-deep:var(--t-accent-2);--mint:#6ee2d2;
+  --good:#0f7b4a;--good-soft:#e5f4ec;--bad-soft:#fcebe9;
+  --code-ink:#d5dde8;--code-hl:#5fd4c4;
+}
+html{color-scheme:light}
+::selection{background:#dbe7ff}
+/* rainbow text replaces the two-colour gradient */
+.grad{background-image:var(--t-rainbow)}
+/* primary buttons: near-black pills */
+.pill:not(.ghost),.b.primary{background:var(--t-ink-btn);color:#fff}
+.pill:not(.ghost):hover,.b.primary:hover:not(:disabled){background:#000;border-color:#000;color:#fff}
+.b.primary{border-color:var(--t-ink-btn)}
+/* hint of rainbow: hairlines on the top bar, under the hero and above the footer */
+nav.toc{position:sticky;inset-block-start:0;z-index:50}
+nav.toc::after,.hero::after,footer.fat::before{content:"";display:block;height:2px;background:var(--t-rainbow);opacity:.85}
+nav.toc::after{position:absolute;inset-inline:0;inset-block-end:-1px;height:1px}
+footer.fat::before{margin-block:-44px 42px}
+/* former dark panels become soft grey with dark text */
+.g-item.dark,.lesson.dark,.tile.dark,.sec.alt .tile.dark,.dark-panel{background:var(--t-bg-alt);color:var(--t-text);
+  --bg:var(--t-bg-alt);--bg-alt:var(--t-bg);--surface:var(--t-bg);--surface-2:var(--t-card-2);--line:var(--t-line);
+  --text:var(--t-text);--text-2:var(--t-text-2);--muted:var(--t-muted);--accent:var(--t-accent);--warn:var(--t-warm);
+  --grad-a:#0090ff;--grad-b:var(--t-violet);--on-accent:#fff}
+.sec.alt .tile.dark,.sec.alt .tile{background:var(--t-card)}
+.tile.dark h3{color:var(--t-text)}
+.g-item.dark .pb{fill:var(--t-bg-alt)}
+.lesson.dark .kind{color:var(--t-accent)}
+nav.toc.on-dark{--nav-bg:rgba(255,255,255,.8);--nav-line:rgba(0,0,0,.08);--text:var(--t-text);--accent:var(--t-accent)}
+/* lesson cards on the home page */
+.lesson{background:var(--t-bg-alt)}
+.lesson .lesson-art,.lesson.dark .lesson-art{background:var(--t-bg)}
+.lesson:hover{box-shadow:0 20px 50px -24px rgba(0,0,0,.22)}
+/* carousel controls */
+.dots,.g-play{background:rgba(210,210,215,.64)}
+.dot{background:rgba(0,0,0,.42)}
+/* ================= END THEME ================= */
+/* ================= STRAIGHT LINE LAYOUT v1.4 (minimal; colours come from THEME above) =================
+   Quiet white/grey bands like the BLQ lesson. No text backgrounds: highlights are a
+   solid spectrum hue in the font colour (--h1..--h6, all >= 4.5:1 on white and grey). */
+:root{
+  --panel:var(--t-bg);--ink:var(--t-text);--soft:var(--t-bg-alt);
+  --code-bg:transparent;--chg:transparent;--warn:var(--t-warm-soft);--warn-line:var(--t-warm);
+  --c1:#2f6fd0;--c2:var(--t-warm);--c3:#1f8a5b;--c4:var(--t-violet);--c5:#d14b2a;
+  /* spectrum hues for text highlights (step 1 → 6 runs red → violet) */
+  --h1:#c8262c;--h2:#b84a0c;--h3:#8f6300;--h4:#18794e;--h5:#0a6bc4;--h6:#7b3fb3;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI Variable Text","Segoe UI",system-ui,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font:var(--sans);
+  --serif:"STIX Two Text","Cambria Math","Cambria",Georgia,serif;
+  --mono:"SF Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+  --font-mono:var(--mono);
+  /* motion tokens */
+  --ease:ease;--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  --band-pad:clamp(64px,8vw,112px);
+}
+html{overflow-x:clip}
+body{background:var(--t-bg);color:var(--t-text);font:400 17px/1.55 var(--sans);letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
+a{color:var(--t-accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--t-accent);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;inset-inline-start:-999px}.skip:focus{inset-inline-start:12px;inset-block-start:8px;z-index:99;background:var(--t-bg);padding:8px 14px;border-radius:999px}
+b,strong{font-weight:600}
+/* text highlights: colour only, never a background */
+.hue-1{color:var(--h1)}.hue-2{color:var(--h2)}.hue-3{color:var(--h3)}.hue-4{color:var(--h4)}.hue-5{color:var(--h5)}.hue-6{color:var(--h6)}
+/* rainbow text (hero line and closing line): the gradient sits in the letters, not behind them */
+.grad{color:var(--h5);background-image:var(--t-rainbow);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@media (forced-colors:active){.grad{-webkit-text-fill-color:currentColor;background:none}}
+/* top bar (same as the series home) */
+nav.toc{z-index:40;height:52px;background:var(--nav-bg);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-block-end:1px solid var(--nav-line)}
+.toc-inner{display:flex;align-items:center;height:52px;gap:22px;max-width:1060px;margin-inline:auto;padding-inline:22px}
+.home-link{font-size:12px;color:var(--t-text);opacity:.8;white-space:nowrap;padding-inline-end:16px;border-inline-end:1px solid var(--nav-line);margin-inline-end:-6px}
+.brand{font-size:21px;font-weight:600;color:var(--t-text);white-space:nowrap}.brand:hover{text-decoration:none}
+.brand span{color:inherit}
+nav.toc ol{display:flex;gap:22px;list-style:none;margin:0;margin-inline-start:auto;padding:0;overflow-x:auto;scrollbar-width:none}
+nav.toc a.lnk{font-size:12px;color:var(--t-text);opacity:.8;white-space:nowrap;transition:opacity 200ms var(--ease),color 200ms var(--ease)}
+nav.toc a.lnk[aria-current="true"]{opacity:1;color:var(--t-accent-2)}
+.home-link:hover,nav.toc a.lnk:hover{text-decoration:none}
+@media (hover:hover) and (pointer:fine){.home-link:hover,nav.toc a.lnk:hover{opacity:1;color:var(--t-accent-2)}}
+@media (max-width:760px){nav.toc ol{display:none}.toc-inner .pill{margin-inline-start:auto}.brand{font-size:17px}}
+/* the rainbow hairline under the bar doubles as a reading-progress line */
+nav.toc::after{transform-origin:0 50%}
+@supports (animation-timeline: scroll()){
+  @media (prefers-reduced-motion:no-preference){
+    nav.toc::after{opacity:1;animation:readbar linear both;animation-timeline:scroll(root)}
+    @keyframes readbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
+}
+/* buttons */
+.pill{display:inline-flex;align-items:center;border:0;border-radius:980px;padding:12px 23px;font:400 17px/1.18 var(--sans);cursor:pointer;transition:background-color 200ms var(--ease),transform 160ms var(--ease-out)}
+.pill:hover{text-decoration:none}.pill:active{transform:scale(.97)}
+.pill.sm{padding:5px 13px;font-size:12px}
+.more{font-size:17px;color:var(--t-accent-2);white-space:nowrap}
+.more::after{content:"\203A";display:inline-block;margin-inline-start:6px;transition:transform 200ms var(--ease-out)}
+.more:hover{text-decoration:none}
+@media (hover:hover) and (pointer:fine){.more:hover::after{transform:translateX(3px)}}
+/* hero */
+.hero{padding:clamp(64px,10vw,128px) 0 clamp(40px,5vw,64px);text-align:center}
+.hero-eyebrow{font-size:clamp(1.05rem,.9rem + .6vw,1.4rem);font-weight:600;color:var(--t-muted);margin:0 0 10px}
+.hero-title{font:700 clamp(3rem,1.2rem + 6vw,6rem)/1.04 var(--sans);letter-spacing:-.025em;margin:0 auto 24px;max-width:15ch;color:var(--t-text)}
+.hero-title .ln{display:block}
+.hero-title .ln-top{font-size:.62em;letter-spacing:-.015em;color:var(--t-text-2);margin-block-end:.12em}
+.hero p.lede{font-size:clamp(1.1rem,.95rem + .55vw,1.4rem);line-height:1.38;color:var(--t-text-2);max-width:34em;margin:0 auto 32px}
+.ctas{display:flex;justify-content:center;align-items:center;gap:30px;flex-wrap:wrap}
+.hero .ln,.hero p.lede,.ctas{opacity:0;transform:translateY(16px);animation:rise 800ms var(--ease-out) forwards}
+.hero .ln:nth-child(2){animation-delay:60ms}.hero .ln:nth-child(3){animation-delay:120ms}
+.hero p.lede{animation-delay:180ms}.ctas{animation-delay:240ms}
+@keyframes rise{to{opacity:1;transform:none}}
+/* page body */
+main{max-width:1060px;padding:0 22px}
+h1,h2,h3{text-wrap:balance}
+h2{font:600 clamp(2.25rem,1.4rem + 2.6vw,3.5rem)/1.06 var(--sans);letter-spacing:-.022em;margin:0 0 18px}
+h3{font-weight:600;letter-spacing:-.01em}
+p,li{text-wrap:pretty}
+p.lede{color:var(--t-text-2)}
+.small{color:var(--t-muted)}
+code{font-family:var(--mono);font-size:.88em;background:none;padding:0;color:var(--h6);font-weight:500}
+pre{background:none;border:0;border-radius:0;padding:0}
+/* full-bleed bands: the background runs edge to edge, the content stays in the column */
+.step,.segment,.band{position:relative;padding-block:var(--band-pad);margin:0;
+  border:0;border-radius:0;background:var(--band,var(--t-bg));border-image:conic-gradient(var(--band,var(--t-bg)) 0 0) fill 0//0 100vmax}
+#st1,#st3,#st5,#st7,.band.alt{--band:var(--t-bg-alt)}
+/* step rail: two quiet groups, numbers carry the spectrum */
+.rail{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,56px);margin:0 0 8px}
+.rail .half{display:grid;grid-template-columns:repeat(3,1fr);position:relative;background:none;border:0;border-radius:0;padding:36px 0 0}
+.rail .half::before{content:"";position:absolute;inset-inline:16.6%;inset-block-start:54px;border-block-start:1px solid var(--t-line)}
+.rail .half-t{position:absolute;inset-block-start:0;inset-inline-start:0;inset-inline-end:0;text-align:center;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0}
+.rail .half:first-child .half-t{color:var(--h2)}.rail .half:last-child .half-t{color:var(--h5)}
+.rail a{position:relative;text-align:center;text-decoration:none;color:var(--t-text-2);font-size:13.5px;font-weight:500;line-height:1.3;padding:0 4px}
+.rail a span{display:grid;place-items:center;width:36px;height:36px;margin:0 auto 8px;border-radius:50%;background:var(--t-bg);border:1px solid var(--t-line);color:var(--hue);font:600 15px var(--sans);transition:background-color 200ms var(--ease),color 200ms var(--ease),border-color 200ms var(--ease)}
+.rail a[href="#st1"]{--hue:var(--h1)}.rail a[href="#st2"]{--hue:var(--h2)}.rail a[href="#st3"]{--hue:var(--h3)}
+.rail a[href="#st5"]{--hue:var(--h4)}.rail a[href="#st6"]{--hue:var(--h5)}.rail a[href="#st7"]{--hue:var(--h6)}
+.rail a.last span{background:var(--t-bg);border-color:var(--hue)}
+.rail a:hover{text-decoration:none}
+@media (hover:hover) and (pointer:fine){.rail a:hover{color:var(--t-text)}.rail a:hover span{background:var(--hue);border-color:var(--hue);color:#fff}}
+@media (max-width:760px){.rail{grid-template-columns:1fr;gap:28px}}
+.rail + p.small{text-align:center;margin:28px auto clamp(40px,5vw,64px)}
+/* steps */
+#st1{--hue:var(--h1)}#st2{--hue:var(--h2)}#st3{--hue:var(--h3)}#st5{--hue:var(--h4)}#st6{--hue:var(--h5)}#st7{--hue:var(--h6)}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(28px,4vw,56px);align-items:start}
+@media (max-width:860px){.step{grid-template-columns:1fr}}
+.step h2{font:600 clamp(1.75rem,1.25rem + 1.5vw,2.5rem)/1.1 var(--sans);letter-spacing:-.02em;margin:0 0 10px}
+.step .n{display:block;background:none;width:auto;height:auto;border-radius:0;margin:0 0 10px;color:var(--hue);font:600 15px/1.2 var(--sans);letter-spacing:0;vertical-align:baseline}
+.step .n::before{content:"Step "}
+.adds{display:block;background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:0 0 18px;color:var(--hue);font-size:15px;font-weight:600}
+.step dl{margin:0 0 14px}
+.step dt{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--t-muted);margin-block-start:14px}
+.step dd{margin:2px 0 0;color:var(--t-text-2)}
+.step.wide{grid-template-columns:1fr}
+.step.wide>div:first-child{max-width:72ch}
+.step.hero-step{border:0;border-image:conic-gradient(var(--band) 0 0) fill 0//0 100vmax;box-shadow:none;overflow:visible}
+.step.hero-step::before{content:none}
+/* figures: plain on white bands, a white sheet on grey bands */
+figure{margin:0}
+.fig,.card{background:none;border:0;border-radius:0;padding:0;margin:28px 0}
+.step figure,.step .fig{background:none;border-radius:0;padding:0}
+:is(#st1,#st3,#st5,#st7,.band.alt) :is(figure,.fig){background:var(--t-bg);border-radius:16px;padding:clamp(14px,2vw,22px)}
+:is(#st1,#st3,#st5,#st7) .sub figure{background:var(--t-bg)}
+.fig figcaption,.step figcaption,figcaption{font-size:13.5px;line-height:1.45;color:var(--t-muted);margin-block-start:10px}
+.fig svg,.step svg{width:100%;height:auto;display:block}
+.grid line{stroke:var(--t-line);stroke-opacity:.55}
+.axis line,.axis path{stroke:var(--t-line-2)}
+.eq{background:none;border:0;border-radius:0;padding:4px 0;font-family:var(--serif)}
+.step .eq{background:none}
+/* sub-panels in step 3: a hairline, not a box */
+.sub{grid-column:1/-1;background:none;border-radius:0;padding:32px 0 0;margin-block-start:8px;border-block-start:1px solid var(--t-line);gap:clamp(24px,4vw,48px)}
+.sub h3{font-size:clamp(1.25rem,1.1rem + .5vw,1.5rem);margin:4px 0 10px}
+.sub-k,.mini-t{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--hue,var(--t-muted))}
+.mini-t{color:var(--t-muted);font-size:13px}
+/* live explanations and read-outs: plain text */
+.explain{background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:10px 0 14px;font-size:15px;color:var(--t-text-2);min-height:3.2em}
+#clnote{min-height:4.4em;transition:none}
+.scorebox{gap:0;margin:10px 0 16px}
+.scorebox>div{background:none;border-radius:0;padding:10px 0;border-block-end:1px solid var(--t-line)}
+.scorebox>div:first-child{border-block-start:1px solid var(--t-line)}
+.read{background:none;padding:0;border-radius:0;font-family:var(--mono);font-size:14px;font-weight:600;color:var(--t-text);font-variant-numeric:tabular-nums}
+.read.big{background:none;box-shadow:none;font-size:17px}
+#O2{color:var(--h6)}
+.badge{background:none!important;padding:0;border-radius:0;font-size:14px;font-weight:600}
+.badge.yes{color:var(--h4)}.badge.no{color:var(--t-muted)}
+.note{background:none;border:0;padding:0;color:var(--t-warm)}
+.key{background:none;border:0;padding:0}
+tr.hl td{background:none;color:var(--h5)}
+/* controls */
+.controls{gap:12px 22px;margin:4px 0 10px}
+.controls input[type=range]{accent-color:var(--t-ink-btn)}
+.seg{border:0;background:var(--t-card-2);border-radius:999px;padding:3px;gap:3px}
+.seg button{background:transparent;border:0;border-radius:999px;color:var(--t-text-2);font-weight:500;padding:6px 14px;transition:background-color 200ms var(--ease),color 200ms var(--ease),box-shadow 200ms var(--ease)}
+.seg button+button{border:0}
+.seg button.on{background:var(--t-bg);color:var(--t-text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+button.btn{border:0;background:var(--t-ink-btn);color:#fff;border-radius:999px;padding:7px 16px;font-weight:500;transition:background-color 200ms var(--ease),transform 160ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){button.btn:hover{background:#000}.seg button:not(.on):hover{color:var(--t-text)}.stagebar button:not(.on):hover{color:var(--t-text)}}
+button.btn:active,.seg button:active,.stagebar button:active{transform:scale(.97)}
+.stagebar{gap:6px;margin:4px 0 10px}
+.stagebar button{border:0;background:var(--t-card-2);color:var(--t-text-2);border-radius:999px;font-weight:500;transition:background-color 200ms var(--ease),color 200ms var(--ease),transform 160ms var(--ease-out)}
+.stagebar button.on{background:var(--t-ink-btn);color:#fff}
+/* FAQ: hairline list, the plus turns into a cross */
+.sub.faq{display:block}
+.faq .sub-k{margin-block-end:8px}
+details{background:none;border:0;border-radius:0;box-shadow:none;margin:0;padding:0;border-block-end:1px solid var(--t-line)}
+details[open]{box-shadow:none}
+summary{padding:16px 0;font-weight:600;gap:14px}
+summary::before,details[open] summary::before{content:"+";width:20px;height:20px;border:0;border-radius:0;background:none;color:var(--hue,var(--t-text));font:300 24px/20px var(--sans);transition:transform 200ms var(--ease-out)}
+details[open] summary::before{transform:rotate(45deg)}
+details[open]>:not(summary){animation:open 240ms var(--ease-out)}
+@keyframes open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+details>p{margin:0 0 16px;color:var(--t-text-2)}
+@media (hover:hover) and (pointer:fine){summary:hover{color:var(--hue,var(--t-text))}}
+/* halfway point: big centred statement on white */
+.segment{text-align:center}
+.segment::before{content:none}
+.segment .kicker{text-transform:none;letter-spacing:0;font-size:clamp(1.05rem,.9rem + .6vw,1.4rem);font-weight:600;color:var(--t-muted)}
+.segment .seg-h{font:700 clamp(2.25rem,1.3rem + 3vw,3.75rem)/1.06 var(--sans);letter-spacing:-.025em;margin:10px auto 20px;max-width:18ch}
+.segment .lede{font-size:clamp(1.0625rem,.95rem + .4vw,1.25rem);line-height:1.45;font-weight:500;color:var(--t-text-2);max-width:38em;margin:0 auto}
+/* sections after the steps */
+.band > h2,main > h2{text-align:center}
+main > h2{padding-block-start:var(--band-pad)}
+main > h2 + p{text-align:center;max-width:40em;margin:0 auto 32px;font-size:clamp(1.0625rem,.95rem + .4vw,1.25rem);line-height:1.45;color:var(--t-text-2)}
+.band .row{align-items:center;gap:clamp(28px,4vw,56px);margin-block-start:28px}
+.band .row p{color:var(--t-text-2)}
+.switches{gap:clamp(20px,3vw,40px);margin:clamp(36px,5vw,56px) 0}
+.switch{background:none;border:0;border-radius:0;padding:18px 0 0;border-block-start:1px solid var(--t-line);color:var(--t-text-2);font-size:15.5px}
+.switch b{display:block;font-size:17px;margin-block-end:6px}
+.switch:nth-child(1) b{color:var(--h5)}.switch:nth-child(2) b{color:var(--h3)}.switch:nth-child(3) b{color:var(--h1)}
+.switch .gone{font-size:13.5px;color:var(--t-muted);margin-block-start:10px}
+.endpoint{font:600 clamp(1.5rem,1.1rem + 1.2vw,2.25rem)/1.2 var(--sans);letter-spacing:-.02em;margin:clamp(48px,6vw,72px) auto 0;max-width:24ch;padding-block-end:var(--band-pad)}
+/* tables */
+table{margin:8px 0 0}
+th{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--t-muted)}
+th,td{border-color:var(--t-line);padding:12px 10px}
+/* term pop-ups */
+.tip{border-block-end:1px dotted var(--t-accent);color:var(--t-accent-2);font-weight:600}
+.tip:hover{background:none;border-block-end-style:solid}
+.tipbox{z-index:60;border:0;border-radius:16px}
+.tipbox.open{box-shadow:0 0 0 100vmax rgba(0,0,0,.4),0 24px 60px rgba(0,0,0,.25);animation:pop 220ms var(--ease-out)}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.tip-h{color:var(--t-text)}
+.tm,.tipbox.open .tm{font-family:var(--serif);background:none;padding:2px 0;border-radius:0}
+.tex{background:none;padding:10px 0 0;border-radius:0;border-block-start:1px solid var(--t-line);color:var(--t-text-2)}
+.tbell{background:none;padding:0}
+/* footnote + footer, as on the series home */
+.fn{border-color:var(--t-line);color:var(--t-text-2);font-size:14px;margin:0;padding-block:24px clamp(48px,6vw,80px)}
+footer.fat{background:var(--t-bg-alt);color:var(--t-muted);font-size:12px;line-height:1.5;padding-block:44px 30px;border:0;margin:0}
+footer.fat .wrap{max-width:1200px;margin-inline:auto;padding-inline:22px}
+.fnotes{list-style:none;margin:0 0 26px;padding:0 0 22px;border-block-end:1px solid var(--t-line)}
+.fnotes li{margin:0 0 8px;max-width:none}
+.fcols{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;padding-block-end:24px;border-block-end:1px solid var(--t-line)}
+.fcols h3{font-size:12px;font-weight:600;color:var(--t-text);margin:0 0 10px}
+.fcols ul{list-style:none;margin:0;padding:0}.fcols li{margin:0 0 8px}
+.fcols a{color:var(--t-muted)}.fcols a:hover{color:var(--t-text)}
+.fbot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-block-start:18px}.fbot p{margin:0}
+.sig{white-space:nowrap;color:var(--t-text-2)}
+@media (max-width:720px){.fcols{grid-template-columns:repeat(2,1fr)}}
+/* reveal on scroll: only content below the fold is ever hidden, and only with JS */
+.rv{opacity:0;transform:translateY(16px);transition:opacity 700ms var(--ease-out) var(--d,0ms),transform 700ms var(--ease-out) var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .hero .ln,.hero p.lede,.ctas{animation:none;opacity:1;transform:none}
+  .rv{transform:none;transition:opacity 300ms var(--ease)}
+  .tipbox.open{animation:none}
+  details[open]>:not(summary){animation:fade 200ms var(--ease)}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .pill:active,button.btn:active,.seg button:active,.stagebar button:active{transform:none}
+}
+@media print{nav.toc{display:none}.step,.segment,.band{border-image:none}.hero .ln,.hero p.lede,.ctas,.rv{opacity:1!important;transform:none!important;animation:none!important}}
+/* ================= END STRAIGHT LINE LAYOUT ================= */
+/* ================= REFERENCES (same look as the BLQ lesson) ================= */
+sup.cite{font-size:.68em;line-height:0;vertical-align:.5em;margin-inline-start:1px;font-weight:500;letter-spacing:0}
+sup.cite a{color:var(--t-accent-2);text-decoration:none}
+sup.cite a:hover{text-decoration:underline}
+.refs-sec{padding-block:48px 24px;border-block-start:1px solid var(--t-line);background:var(--t-bg)}
+.refs-sec h2{font-size:12px;line-height:1.4;font-weight:600;color:var(--t-muted);margin:0 0 14px;padding:0;letter-spacing:0;text-align:start}
+ol.refs{margin:0;padding-inline-start:18px;font-size:12px;line-height:1.5;color:var(--t-muted);letter-spacing:-.01em;max-width:none}
+ol.refs li{margin-block-end:10px;padding-inline-start:4px;max-width:none}
+ol.refs li:target{color:var(--t-text)}
+ol.refs em{font-style:italic}
+/* ================= END REFERENCES ================= */
+.fn{padding-block-end:8px}
+.refs-sec{margin-block-start:24px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="toc" aria-label="Page"><div class="toc-inner">
+  <a class="home-link" href="index.html" aria-label="Back to NONMEM Learning Series home">&#8249; Series</a>
+  <a class="brand" href="#top">Straight Line to NONMEM</a>
+  <ol><li><a class="lnk" href="#st1">Nonlinear</a></li><li><a class="lnk" href="#mixed">Mixed effects</a></li><li><a class="lnk" href="#down">Going back down</a></li><li><a class="lnk" href="#caution">Caution</a></li><li><a class="lnk" href="#words">NONMEM words</a></li></ol>
+  <a class="pill sm" href="#st1">Start</a>
+</div></nav>
+<main id="main">
+<header class="hero" id="top">
+  <p class="hero-eyebrow">Lesson 01 &#183; A zero-to-hero guide to the maths</p>
+  <h1 class="hero-title"><span class="ln ln-top">NONMEM, from scratch</span><span class="ln">It all starts with</span><span class="ln grad">a straight line.</span></h1>
+  <p class="lede">Linear regression moves (we'll say <i>squiggles</i>) a straight line through dots until it fits best. NONMEM does the same thing. It just adds a few pieces, one at a time. Here are six steps from one to the other: three for the <b class="hue-2">nonlinear</b> part of NONMEM, three for the <b class="hue-5">mixed effects</b>. Then we undo them.</p>
+  <div class="ctas"><a class="pill" href="#st1">Start at step 1</a><a class="more" href="#words">Jump to the NONMEM words</a></div>
+</header>
+
+<nav class="rail" aria-label="Steps">
+  <div class="half"><div class="half-t">Nonlinear</div>
+   <a href="#st1"><span>1</span>Straight line</a>
+   <a href="#st2"><span>2</span>New score</a>
+   <a href="#st3"><span>3</span>Curve</a>
+  </div>
+  <div class="half"><div class="half-t">Mixed effects</div>
+   <a href="#st5"><span>4</span>People</a>
+   <a href="#st6"><span>5</span>Link</a>
+   <a href="#st7" class="last"><span>6</span>Averaging = NONMEM</a>
+  </div>
+</nav>
+<p class="small">Every picture uses simulated data. Each step adds exactly one thing to the step before it.</p>
+
+<section class="step" id="st1">
+ <div>
+  <h2><span class="n">1</span>Start: linear regression</h2>
+  <div class="adds">The starting point</div>
+  <dl>
+   <dt>The line</dt><dd>A straight line through the dots.</dd>
+   <dt>The squiggling</dt><dd>Move the line until the dots sit as close to it as possible overall.<sup><a href="#fn1" aria-label="Note">*</a></sup></dd>
+  </dl>
+  <p>A straight line has a shortcut formula, so the best line is found in one go.</p>
+ </div>
+ <figure>
+  <div class="controls">
+   <label>Height <input type="range" id="h1" min="-1" max="6" step="0.01" value="0.8"></label>
+   <label>Tilt <input type="range" id="t1" min="0" max="1.5" step="0.005" value="1.05"></label>
+   <button class="btn" id="best1" type="button">Show best line</button>
+  </div>
+  <svg id="c1" viewBox="0 0 560 330" role="img" aria-label="Dots with an adjustable straight line"></svg>
+  <div class="controls"><span>Total miss score<sup><a href="#fn1" aria-label="Note">*</a></sup>: <span class="read" id="r1"></span></span><span id="m1" class="small"></span></div>
+  <figcaption>Try it yourself. The red sticks are the gaps between each dot and the line. The best line makes the total miss score as small as it can be.</figcaption>
+ </figure>
+</section>
+
+<section class="step wide" id="st2">
+ <div>
+  <h2><span class="n">2</span>A different way to score the fit</h2>
+  <div class="adds">Adds: a new score</div>
+  <p>Instead of measuring how close the dots are, ask: <b>"If this line were the truth, how believable are these dots?"</b> This score is called the <i>likelihood</i>. NONMEM's <span class="tip" id="tip2" tabindex="0" role="button" aria-expanded="false" aria-controls="tipbox2" title="Click to see how the OFV is built from the likelihood">objective function value<span class="tip-i" aria-hidden="true">ⓘ</span><span class="tipbox" id="tipbox2" role="dialog" aria-label="How NONMEM turns the likelihood into the OFV">
+<span class="tip-h">How NONMEM turns the likelihood into the OFV<span class="tip-x">Click anywhere to close ✕</span></span>
+<span class="tl"><b>1 · Each dot gets a believability</b> (bell height at that dot)</span>
+<span class="tm"><span class="cp">p<sub>1</sub></span>, <span class="cp">p<sub>2</sub></span>, … , <span class="cp">p<sub>n</sub></span></span>
+<span class="tl"><b>2 · Likelihood</b> = multiply them all</span>
+<span class="tm"><span class="cl">L</span> = <span class="cp">p<sub>1</sub></span> × <span class="cp">p<sub>2</sub></span> × … × <span class="cp">p<sub>n</sub></span></span>
+<span class="tl"><b>3 · OFV</b> = −2 × log of that. The log turns × into +, so the OFV is a sum of one piece per dot.</span>
+<span class="tm"><span class="co">OFV</span> = −2·log <span class="cl">L</span> = <span class="cd">piece<sub>1</sub></span> + <span class="cd">piece<sub>2</sub></span> + … + <span class="cd">piece<sub>n</sub></span></span>
+<span class="tl"><b>4 · Each dot's piece</b> (dropping a fixed constant):</span>
+<span class="tm"><span class="cd">piece<sub>i</sub></span> = ( <span class="cm">miss<sub>i</sub></span> ÷ <span class="cs">spread</span> )² + log( <span class="cs">spread</span>² )</span>
+<span class="tl small">A tall bell height (a believable dot) means a small piece. So <b class="hue-6">higher likelihood = lower OFV</b>.</span>
+<span class="tl"><b>The same pieces, on one dot's bell curve</b></span>
+<span class="tbell"><svg id="cbell" viewBox="0 0 700 300" role="img" aria-label="Bell curve for one dot, with the miss, spread and believability marked"></svg></span>
+<span class="tex" id="tipex"></span>
+<span class="tkey"><span class="cp">■</span> believability <span class="cl">■</span> likelihood <span class="co">■</span> OFV <span class="cd">■</span> per-dot piece <span class="cm">■</span> gap from dot to line <span class="cs">■</span> scatter width (σ)</span>
+</span></span> is based on it.<sup class="cite"><a href="#ref-1" aria-label="Reference 1">1</a></sup></p>
+  <dl>
+   <dt>The line</dt><dd>Unchanged.</dd>
+   <dt>The squiggling</dt><dd>For a straight line with even scatter, both scores pick the same line, so nothing changes yet. This score matters later, once people are added.</dd>
+  </dl>
+ </div>
+ <figure>
+  <div class="controls">
+   <div class="seg" id="seg2"><button type="button" data-v="A" class="on">① Where the score comes from</button><button type="button" data-v="B">② Watch the line find its best spot</button></div>
+   <button class="btn" id="next2" type="button">Next dot</button>
+   <button class="btn" id="play2" type="button" hidden>▶ Play</button>
+   <button class="btn" id="reset2" type="button" hidden>Start over</button>
+  </div>
+  <div class="explain" id="ex2"></div>
+  <div class="split2">
+   <svg id="c2" viewBox="0 0 600 350" role="img" aria-label="Dots, a line, and bell curves showing how believable each dot is"></svg>
+   <div>
+    <div class="mini-t">Believability of each dot (bar height)</div>
+    <svg id="c2b" viewBox="0 0 420 170" role="img" aria-label="Bar chart of each dot's believability"></svg>
+    <div class="scorebox">
+      <div><span class="small">Overall believability = all bars multiplied together (the likelihood)</span><span class="read big" id="L2"></span></div>
+      <div><span class="small">NONMEM's version: −2 × log of that (the OFV), so lower is better</span><span class="read big" id="O2"></span></div>
+    </div>
+    <div class="mini-t" id="tr2t">OFV at each step</div>
+    <svg id="c2t" viewBox="0 0 420 150" role="img" aria-label="Score at each step of the fit"></svg>
+   </div>
+  </div>
+  <figcaption>The bell around the line shows where dots are expected to land if that line were the truth. A dot's believability is how tall the bell is at that dot's height. The likelihood multiplies every dot's value together. NONMEM reports −2 × log of it and leaves out a fixed constant, which doesn't change which line wins.</figcaption>
+ </figure>
+</section>
+
+<section class="step" id="st3">
+ <div>
+  <h2><span class="n">3</span>Bend the line into a curve</h2>
+  <div class="adds">Adds: a curved shape</div>
+  <p>Swap the straight line for a curve, such as a drug concentration falling over time.</p>
+  <dl>
+   <dt>The line</dt><dd>Now a curve, but still one curve through all the dots.</dd>
+   <dt>The squiggling</dt><dd>There's no shortcut formula anymore. The algorithm works step by step: guess, check, adjust, repeat, until the fit stops improving.</dd>
+  </dl>
+ </div>
+ <figure>
+  <svg id="c3" viewBox="0 0 560 330" role="img" aria-label="Concentration dots with a curve and a straight line"></svg>
+  <div class="legend"><span><i style="background:var(--c1)"></i>best curve</span><span><i style="background:var(--muted)"></i>best straight line (for comparison)</span></div>
+  <figcaption>One person's drug concentrations over 24 hours. A straight line can't follow the fast early drop; a curve can.</figcaption>
+ </figure>
+
+ <div class="sub">
+  <div>
+   <div class="sub-k">3a · Side panel</div>
+   <h3>Describing the noise (the error model)</h3>
+   <p>Every regression has two parts: <b>the line</b> (where the dots <i>should</i> be) and <b>the error</b> (how far real dots stray from it). The error part works the same way for straight lines and curves.</p>
+   <ul>
+    <li><b>Even scatter:</b> dots stray by about the same amount everywhere. Plain linear regression quietly assumes this.</li>
+    <li><b>Scatter that grows with the value:</b> big concentrations wobble more than small ones, which is common when values span 100-fold.</li>
+    <li><b>A mix of the two.</b></li>
+   </ul>
+   <p>Whichever you choose sets how wide the bells from step 2 are at each point. Where the bell is narrow, a miss counts for more, so the algorithm trusts some dots more than others.</p>
+   <p class="small">In NONMEM this is <code>SIGMA</code> (each dot's miss is an <code>EPS</code>). It's the scatter <i>within one person</i>, around their own curve. Keep that in mind: the mixed-effects part adds a second, different kind of variation, <i>between</i> people.</p>
+  </div>
+  <figure>
+   <div class="controls"><div class="seg" id="seg4"><button type="button" data-v="add">Even scatter</button><button type="button" data-v="prop" class="on">Grows with value</button><button type="button" data-v="comb">Mix</button></div></div>
+   <svg id="c4" viewBox="0 0 560 300" role="img" aria-label="Curve with a band showing the expected scatter"></svg>
+   <figcaption>The shaded band shows where dots are expected to land under each error model. Switch between them to see how the band changes shape.</figcaption>
+  </figure>
+ </div>
+
+ <div class="sub faq">
+  <div class="sub-k">3b · Curious how the squiggling works? Click a question.</div>
+  <details>
+   <summary>How does the algorithm know which way to move the line?</summary>
+   <p>It nudges the line a tiny bit and checks whether the fit gets better or worse. If tilting up makes it worse, it tilts down. If raising it makes it better, it keeps raising.</p>
+  </details>
+  <details>
+   <summary>What is "the slope" it's looking for?</summary>
+   <p>Picture the score as a valley, with the best line at the bottom. Wherever the line is now, the algorithm feels which way the ground slopes. That slope says which direction is downhill and how steep it is.</p>
+  </details>
+  <details id="pd">
+   <summary>Why "partial" derivatives?</summary>
+   <p>The line has more than one knob: height and tilt for a straight line, or two settings for the drug curve. A <b>partial derivative</b> is the slope you get when you nudge <i>one</i> knob and hold the others still. Take one for each knob, put them together, and you get the downhill direction. That combined direction is called the <i>gradient</i>.</p>
+   <div class="pdfig">
+    <div class="controls">
+      <span>Nudge</span><div class="seg" id="segpd"><button type="button" data-v="tilt" class="on">Tilt (hold height still)</button><button type="button" data-v="height">Height (hold tilt still)</button></div>
+      <label>Current setting <input type="range" id="pdx" min="0" max="1" step="0.005" value="0.15"></label>
+    </div>
+    <svg id="cpd" viewBox="0 0 640 280" role="img" aria-label="Score versus one knob with the slope at the current point"></svg>
+    <div class="controls"><span>Slope here: <span class="read" id="pds"></span></span><span id="pdm" class="small"></span></div>
+    <p class="small">Data from step 1. The curve is the score (OFV) as you turn just one knob. The orange line touching the curve is the slope at the current setting, and the arrow points downhill. At the bottom the slope is zero.</p>
+   </div>
+  </details>
+  <details>
+   <summary>How big a step does it take, and when does it stop?</summary>
+   <p>It also checks how sharply the valley curves. A steep, narrow valley calls for small steps, and a wide, gentle one allows bigger steps. It stops when the ground is flat in every direction, meaning every partial derivative is about zero. That's the bottom.</p>
+  </details>
+  <details>
+   <summary>Does NONMEM do the same thing?</summary>
+   <p>Yes. NONMEM works out these slopes for its score (the OFV) by nudging each setting slightly and measuring the change, then walks downhill. The only difference is that it has more knobs.</p>
+  </details>
+ </div>
+</section>
+
+<div class="segment" id="mixed">
+  <div class="kicker">Halfway point</div>
+  <h2 class="seg-h">That's the <span class="hue-2">&#8220;Nonlinear&#8221;</span> in NONMEM. Now for the <span class="hue-5">&#8220;Mixed Effects&#8221;</span>.</h2>
+  <p class="lede">Everyone follows the same basic curve, but each person has their own version of it. "Mixed effects" means the model mixes these two parts: what everyone shares (the <b>fixed effects</b>) and how each person differs from that (the <b>random effects</b>).<sup class="cite"><a href="#ref-2" aria-label="Reference 2">2</a>,<a href="#ref-3" aria-label="Reference 3">3</a></sup></p>
+</div>
+
+<section class="step" id="st5">
+ <div>
+  <h2><span class="n">4</span>Group the dots by person</h2>
+  <div class="adds">Adds: who each dot belongs to</div>
+  <p>Each dot is labelled with the person it came from, and each person gets their own curve.</p>
+  <dl>
+   <dt>The line</dt><dd>Now many curves, one per person.</dd>
+   <dt>The squiggling</dt><dd>At this step, each person's curve is fitted on its own, as if the other people didn't exist.</dd>
+  </dl>
+ </div>
+ <figure>
+  <svg id="c5" viewBox="0 0 560 330" role="img" aria-label="Twelve people, each with their own separately fitted curve"></svg>
+  <figcaption>Twelve people, one colour each, with each curve fitted separately. Nothing connects one person to another.</figcaption>
+ </figure>
+</section>
+
+<section class="step" id="st6">
+ <div>
+  <h2><span class="n">5</span>Link the people together</h2>
+  <div class="adds">Adds: a typical curve and the spread between people</div>
+  <p>Assume everyone's curve is a variation of <b>one typical curve</b>. A new number, the <b>between-person spread</b>, says how far people usually stray from it.<sup class="cite"><a href="#ref-2" aria-label="Reference 2">2</a></sup></p>
+  <dl>
+   <dt>The line</dt><dd>A typical curve, plus personal curves that are pulled toward it. People with few dots are pulled harder.</dd>
+   <dt>The squiggling</dt><dd>The algorithm now has to find three things: the typical curve, the spread between people, and the noise around each person's curve.</dd>
+  </dl>
+ </div>
+ <figure>
+  <div class="controls"><div class="seg" id="seg6"><button type="button" data-v="sep">Fitted separately (step 4)</button><button type="button" data-v="link" class="on">Linked to typical curve (step 5)</button></div></div>
+  <svg id="c6" viewBox="0 0 560 330" role="img" aria-label="Personal curves linked to a typical curve"></svg>
+  <div class="legend"><span><i style="background:var(--ink)"></i>typical curve</span><span>coloured: each person's curve</span></div>
+  <figcaption>Switch between the two views. With 7 dots per person the pull is gentle, so the curves barely move. With only one or two dots per person, they would slide much closer to the typical curve.</figcaption>
+ </figure>
+</section>
+
+<section class="step hero-step" id="st7">
+ <div>
+  <h2><span class="n">6</span>Average over what you can't see</h2>
+  <div class="adds">Adds: averaging. This is NONMEM.</div>
+  <p>You never see anyone's true curve, only their dots. So for each person, the algorithm considers every curve they could plausibly have and averages the fit over all of them.<sup class="cite"><a href="#ref-4" aria-label="Reference 4">4</a></sup></p>
+  <dl>
+   <dt>The line</dt><dd>Unchanged from step 5.</dd>
+   <dt>The squiggling</dt><dd>This averaging is the heavy math in NONMEM. Its estimation methods (FO, FOCE, Laplace and others) are different shortcuts for doing it.<sup class="cite"><a href="#ref-1" aria-label="Reference 1">1</a>,<a href="#ref-4" aria-label="Reference 4">4</a></sup></dd>
+  </dl>
+ </div>
+ <figure>
+  <svg id="c7" viewBox="0 0 560 330" role="img" aria-label="One person's dots with many plausible curves"></svg>
+  <div class="legend"><span><i style="background:var(--c2)"></i>40 plausible curves for this person</span><span><i style="background:var(--ink)"></i>typical curve</span></div>
+  <figcaption>One person's dots. The orange bundle is the set of curves this person could plausibly have, given their dots and what's typical. NONMEM scores the fit by averaging over a bundle like this for every person. With 7 dots the bundle is tight; with fewer dots it would be much wider.</figcaption>
+ </figure>
+</section>
+
+<h2 id="down">Going back down: when NONMEM becomes linear regression</h2>
+<p>Watch NONMEM shrink back into linear regression in one picture. Press play, or drag the slider yourself. Three things are switched off, one after another.</p>
+<figure class="fig" id="collapse">
+  <div class="controls">
+    <button class="btn" id="clplay" type="button">▶ Play</button>
+    <label style="flex:1;min-width:260px">Progress <input type="range" id="clp" min="0" max="3" step="0.005" value="0" style="width:100%"></label>
+  </div>
+  <div class="stagebar" id="clstages">
+    <button type="button" data-s="0">NONMEM</button>
+    <button type="button" data-s="1">① People alike</button>
+    <button type="button" data-s="2">② Straightened</button>
+    <button type="button" data-s="3">③ Noise off</button>
+  </div>
+  <div class="explain" id="clnote" aria-live="polite"></div>
+  <svg id="ccl" viewBox="0 0 900 360" role="img" aria-label="Twelve people's dots and curves collapsing step by step into one straight line"></svg>
+  <figcaption>4 of the 12 people from steps 4 to 6 (one colour each), 7 dots per person. In stage ① the 4 dots at each time point merge into one; the dot kept is the orange person’s measurement. The scatter is enlarged about 2× so it’s easier to see.</figcaption>
+</figure>
+<div class="switches">
+  <div class="switch"><b>① Make everyone alike</b>Set the between-person spread to zero. Every person's curve slides onto one typical curve, so there's nothing left to average over. All of NONMEM's estimation methods give the same answer.<div class="gone">Steps 6, 5 and 4 fall away.</div></div>
+  <div class="switch"><b>② Straighten the curve</b>Take the log of concentration. The curve, and the dots around it, become a straight line, and the shortcut formula works again.<div class="gone">Steps 3 and 2 fall away.</div></div>
+  <div class="switch"><b>③ Turn the noise off</b>Dots slide onto the line. <span class="small">Real data always has some noise. What regression actually needs is <i>even</i> noise, which these dots already have on the log scale. We turn it off only to show the line they come from.</span><div class="gone">The 3a noise panel falls away.</div></div>
+</div>
+<p class="endpoint">What's left is linear regression: <span class="grad">a straight line</span> squiggled through dots.</p>
+
+<section class="band alt" aria-labelledby="caution">
+<h2 id="caution">One caution</h2>
+<div class="row">
+ <div>
+  <p>You can't skip step 5 just because it's inconvenient. With a curve, <b class="hue-1">the average of everyone's curves is not the typical person's curve</b>. If people really do differ and you fit a single curve to everyone's dots, you get the crowd's average curve, not the typical person's.<sup class="cite"><a href="#ref-2" aria-label="Reference 2">2</a></sup></p>
+  <p>Straight lines don't have this problem, because the average of straight lines is the middle line. That's why NONMEM collapses neatly only when the differences between people really are zero.</p>
+ </div>
+ <figure class="fig" style="margin:0">
+  <svg id="cc" viewBox="0 0 520 300" role="img" aria-label="Average curve differs from the typical curve"></svg>
+  <div class="legend"><span><i style="background:var(--ink)"></i>typical person</span><span><i style="background:var(--c5)"></i>average of everyone</span></div>
+  <figcaption>When people differ, the two curves separate. The shaded gap is what a single-curve fit gets wrong.</figcaption>
+ </figure>
+</div>
+</section>
+
+<h2 id="words">Plain words → NONMEM words</h2>
+<table>
+<thead><tr><th>In this guide</th><th>In NONMEM<sup class="cite"><a href="#ref-3" aria-label="Reference 3">3</a>,<a href="#ref-5" aria-label="Reference 5">5</a></sup></th></tr></thead>
+<tbody>
+<tr><td>The typical curve's settings (e.g., how fast the drug clears)</td><td><code>THETA</code></td></tr>
+<tr><td>Between-person spread</td><td><code>OMEGA</code> (each person's deviation is an <code>ETA</code>)</td></tr>
+<tr><td>Noise around each person's curve</td><td><code>SIGMA</code> (each dot's miss is an <code>EPS</code>)</td></tr>
+<tr><td>The "how believable" score</td><td>Objective function value (OFV)</td></tr>
+<tr><td>Each person's own best curve</td><td>Individual estimates (<code>POSTHOC</code>)</td></tr>
+<tr><td>Shortcuts for the averaging in step 6</td><td><code>$ESTIMATION METHOD=</code> FO, FOCE, LAPLACIAN, IMP, SAEM</td></tr>
+<tr><td>Turning the spread to zero</td><td><code>$OMEGA 0 FIX</code></td></tr>
+</tbody></table>
+
+<div class="fn" id="fn1"><sup>*</sup> <b>What "as close as possible" means.</b> For each dot, measure the vertical gap between the dot and the line. Multiply each gap by itself (square it), then add them all up. That total is the miss score, and the best line has the smallest total. Squaring does two things: dots above and below the line both count as misses (they don't cancel out), and big misses count much more than small ones. This is why linear regression is also called <i>least squares</i>.</div>
+<section class="refs-sec" id="refs" aria-labelledby="refs-h"><div class="refs-in"><h2 id="refs-h">References</h2><ol class="refs"><li id="ref-1">Wang Y. Derivation of various NONMEM estimation methods. <em>J Pharmacokinet Pharmacodyn.</em> 2007;34(5):575&#8211;593.</li><li id="ref-2">Mould DR, Upton RN. Basic concepts in population modeling, simulation, and model-based drug development. <em>CPT Pharmacometrics Syst Pharmacol.</em> 2012;1(9):e6.</li><li id="ref-3">Bauer RJ. NONMEM tutorial part I: description of commands and options, with simple examples of population analysis. <em>CPT Pharmacometrics Syst Pharmacol.</em> 2019;8(8):525&#8211;537.</li><li id="ref-4">Bauer RJ. NONMEM tutorial part II: estimation methods and advanced examples. <em>CPT Pharmacometrics Syst Pharmacol.</em> 2019;8(8):538&#8211;556.</li><li id="ref-5">Beal SL, Sheiner LB, Boeckmann AJ, Bauer RJ (eds). <em>NONMEM 7.5 Users Guides</em> (1989&#8211;2020). ICON plc, Gaithersburg, MD.</li></ol></div></section>
+</main>
+<footer class="fat"><div class="wrap">
+  <ol class="fnotes">
+    <li>All data are simulated for illustration. The fitted curves were computed from those data. Prepared December 14, 2026.</li>
+    <li>Educational material for population PK modellers. Not regulatory advice.</li>
+  </ol>
+  <div class="fcols">
+    <div><h3>This lesson</h3><ul><li><a href="#st1">Steps 1&#8211;3: Nonlinear</a></li><li><a href="#mixed">Steps 4&#8211;6: Mixed effects</a></li><li><a href="#down">Going back down</a></li><li><a href="#caution">One caution</a></li><li><a href="#words">Plain words &#8594; NONMEM words</a></li></ul></div>
+    <div><h3>Series</h3><ul><li><a href="index.html">&#8249; Series home</a></li><li><a href="nonmem_minimization_explorer.html">Next: Minimization Explorer</a></li></ul></div>
+    <div><h3>Resources</h3><ul><li><a href="#fn1">Note on the miss score</a></li><li><a href="#refs">References</a></li><li><a href="#top">Back to top</a></li></ul></div>
+    <div><h3>About this page</h3><p style="margin:0">Six steps from linear regression to NONMEM, then back down again.</p></div>
+  </div>
+  <!-- AUTHOR & VERSION: edit the line below -->
+  <div class="fbot"><p>NONMEM is a registered trademark of ICON plc. This series is independent and not affiliated with ICON.</p><p class="sig">Ruichao Xu &#183; v1.3 &#183; Dec. 2026</p></div>
+</div></footer>
+
+<script>window.__DATA__={"lin":{"x":[5.85,9.05,4.56,1.92,5.67,4.35,7.3,2.72,0.56,6.53,1.41,2.56,1.02,8.31,3.22,4.36,9.3,8.57,4.35,8.69,2.21,6.12,5.31,7.54,1.22,7.36,9.72,0.43,0.76,3.6],"y":[7.112,8.148,6.597,4.266,6.231,6.301,11.493,4.231,4.815,8.132,1.87,3.298,3.607,9.092,5.194,7.323,8.752,8.509,6.205,9.672,4.687,6.373,7.692,9.775,2.047,7.903,7.607,1.025,3.247,5.631],"b0":2.53685,"b1":0.76592,"rss":41.77162,"s2ml":1.39239,"s2unb":1.49184,"ofv":39.93059,"se":[0.4325,0.0769],"ml_b0":2.53685,"ml_b1":0.76592,"ml_s2":1.39239,"ml_ofv":39.93059},"pk1":{"t":[0.5,1.0,2.0,4.0,6.0,8.0,12.0,24.0],"c":[8.2256,8.271,5.9861,5.2799,3.5511,2.0273,0.8627,0.0732],"D":100.0,"V_log":9.75267,"CL_log":1.99056,"rss_log":0.08404,"V_nls":10.80229,"CL_nls":1.85},"pop":{"N":12,"t":[0.5,1.0,2.0,4.0,6.0,8.0,12.0,24.0],"Y":[[2.2937,2.3695,2.185,1.8118,1.1725,1.0278,-0.0678,-2.2541],[2.5567,1.9348,1.9093,1.2092,0.5254,-0.094,-1.4292,-5.28],[2.1967,2.2146,2.1601,1.7014,1.164,1.0872,0.1929,-1.7358],[2.0459,2.0423,1.7378,1.5046,1.3185,0.8807,0.4106,-1.4311],[1.934,1.8367,1.8842,1.194,1.2417,1.1613,0.7633,-0.3966],[2.2371,2.0437,1.9344,1.4646,0.9724,0.8445,-0.1828,-2.6421],[2.4316,2.3316,2.178,1.7841,1.141,0.7264,-0.4171,-3.3899],[2.2098,2.0759,1.7824,1.2998,1.0037,1.0089,0.0248,-2.5295],[2.3089,2.246,2.038,1.7528,1.109,0.952,-0.1245,-2.2384],[1.8797,1.932,1.6515,1.7628,1.4485,1.236,1.1472,-0.0518],[2.604,2.4399,2.0547,1.5129,1.0023,0.5531,-0.5975,-3.49],[2.2521,2.1027,2.0849,1.3042,0.4981,0.3439,-0.7932,-4.3288]],"Vp":9.64201,"CLp":1.93737,"ofv_pooled":-0.94893,"sig_pooled":0.60354,"Vnp":[8.12854,8.17638,9.42636,11.96976,14.99162,9.89449,7.04695,10.3652,8.88514,14.08877,7.33812,8.65094],"CLnp":[1.63135,2.65898,1.62497,1.76382,1.45036,2.03633,1.76908,2.0294,1.7496,1.14485,1.89098,2.42469],"Veb":[8.26101,8.07916,9.486,11.81285,14.63107,9.81976,7.1996,10.259,8.94698,13.82392,7.45039,8.56943],"CLeb":[1.65037,2.63023,1.63347,1.75242,1.45296,2.0239,1.79695,2.0136,1.75809,1.17011,1.91155,2.4039],"fits":{"FO":{"V":9.43366,"CL":1.96298,"omegaV":0.22855,"omegaCL":0.17621,"sigma":0.12284,"ofv_raw":-45.05897,"ofv":-221.49517,"p":[2.24428,0.67446,-1.47598,-1.7361,-2.0969]},"FOCE":{"V":9.63088,"CL":1.81169,"omegaV":0.22707,"omegaCL":0.21075,"sigma":0.12288,"ofv_raw":-43.43558,"ofv":-219.87177,"p":[2.26497,0.59426,-1.48249,-1.55708,-2.09655]},"Laplace":{"V":9.63082,"CL":1.81052,"omegaV":0.22703,"omegaCL":0.21126,"sigma":0.12284,"ofv_raw":-43.37769,"ofv":-219.81389,"p":[2.26497,0.59362,-1.48269,-1.55469,-2.09689]},"Exact (quadrature)":{"V":9.63084,"CL":1.8105,"omegaV":0.22704,"omegaCL":0.21128,"sigma":0.12286,"ofv_raw":-43.40689,"ofv":-219.84309,"p":[2.26497,0.5936,-1.48263,-1.55455,-2.09672]}},"omega0":{"FO":-0.94893,"FOCE":-0.94893,"Laplace":-0.94893,"Exact (quadrature)":-0.94893},"true":{"V":10.0,"CL":2.0,"omegaV":0.2,"omegaCL":0.3,"sigma":0.15}},"step7":{"subject":9,"draws":[[13.7349,1.1843],[14.30019,1.13758],[14.47161,1.1388],[13.38942,1.23318],[14.38624,1.15727],[13.36045,1.17062],[14.02192,1.1235],[13.64125,1.2045],[15.01147,1.19364],[15.74799,1.17266],[15.34714,1.22169],[14.71792,1.22667],[13.76231,1.15611],[16.0209,1.23028],[13.82662,1.17712],[15.16954,1.19903],[14.82887,1.16457],[13.28151,1.09868],[13.58855,1.21386],[14.30086,1.18443],[13.72293,1.16944],[14.74571,1.21555],[13.278,1.05725],[13.16313,1.14725],[13.71153,1.29222],[13.61118,1.09067],[13.59948,1.19518],[13.76297,1.2094],[13.67695,1.20442],[12.97662,1.0927],[13.80932,1.14174],[14.08255,1.11119],[14.32342,1.18024],[12.84987,1.19451],[15.10326,1.17678],[13.93077,1.05972],[14.20373,1.18105],[12.72714,1.16074],[14.18191,1.16363],[13.56247,1.25343]],"V":13.82392,"CL":1.17011,"sd":[0.05811,0.04953]}};</script>
+<script>
+(function(){
+"use strict";
+const R = window.__DATA__;
+
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function niceTicks(a,b,n){const span=b-a;let step=Math.pow(10,Math.floor(Math.log10(span/n)));const err=span/n/step;if(err>=7.5)step*=10;else if(err>=3.5)step*=5;else if(err>=1.5)step*=2;const t=[];for(let v=Math.ceil(a/step-1e-9)*step;v<=b+1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+function fmt(v){const a=Math.abs(v);if(a===0)return"0";if(a>=100)return v.toFixed(0);if(a>=10)return v.toFixed(0);if(a>=1)return (+v.toFixed(1)).toString();if(a>=0.1)return (+v.toFixed(2)).toString();return (+v.toPrecision(1)).toString();}
+function Plot(svg,o){
+  svg.innerHTML="";
+  const vb=svg.viewBox.baseVal, W=vb.width, H=vb.height;
+  const m=Object.assign({l:58,r:16,t:14,b:44},o.margin||{});
+  const pw=W-m.l-m.r, ph=H-m.t-m.b;
+  const ty=o.logy?(v=>Math.log10(v)):(v=>v);
+  const y0=ty(o.ylim[0]), y1=ty(o.ylim[1]);
+  const sx=v=>m.l+(v-o.xlim[0])/(o.xlim[1]-o.xlim[0])*pw;
+  const sy=v=>m.t+ph-(ty(v)-y0)/(y1-y0)*ph;
+  const g=el('g',{class:'grid'},svg), ax=el('g',{class:'axis'},svg);
+  const xt=o.xticks||niceTicks(o.xlim[0],o.xlim[1],o.nx||6);
+  let yt; if(o.logy){yt=[];for(let e=Math.floor(y0);e<=Math.ceil(y1);e++)for(const mm of[1,2,5]){const v=mm*Math.pow(10,e);if(ty(v)>=y0-1e-9&&ty(v)<=y1+1e-9)yt.push(v);}} else yt=o.yticks||niceTicks(o.ylim[0],o.ylim[1],o.ny||5);
+  xt.forEach(v=>{el('line',{x1:sx(v),x2:sx(v),y1:m.t,y2:m.t+ph},g);const t=el('text',{x:sx(v),y:m.t+ph+16,'text-anchor':'middle'},ax);t.textContent=fmt(v);});
+  yt.forEach(v=>{el('line',{x1:m.l,x2:m.l+pw,y1:sy(v),y2:sy(v)},g);const t=el('text',{x:m.l-7,y:sy(v)+4,'text-anchor':'end'},ax);t.textContent=fmt(v);});
+  el('path',{d:`M${m.l},${m.t}V${m.t+ph}H${m.l+pw}`,fill:'none'},ax);
+  if(o.xlab){const t=el('text',{x:m.l+pw/2,y:H-6,'text-anchor':'middle',class:'alab'},svg);t.textContent=o.xlab;}
+  if(o.ylab){const t=el('text',{x:14,y:m.t+ph/2,'text-anchor':'middle',class:'alab',transform:`rotate(-90 14 ${m.t+ph/2})`},svg);t.textContent=o.ylab;}
+  const clipId='c'+Math.random().toString(36).slice(2);
+  const cp=el('clipPath',{id:clipId},el('defs',{},svg));el('rect',{x:m.l,y:m.t,width:pw,height:ph},cp);
+  const layer=el('g',{'clip-path':`url(#${clipId})`},svg);
+  const top=el('g',{},svg);
+  const P={sx,sy,svg,layer,top,m,pw,ph,
+    group(){return el('g',{},layer);},
+    line(xs,ys,st,parent){let d="";xs.forEach((x,i)=>{const y=ys[i];if(!isFinite(y)||(o.logy&&y<=0))return;d+=(d?"L":"M")+sx(x).toFixed(1)+","+sy(y).toFixed(1);});return el('path',{d,fill:'none',style:`stroke:${st.c};stroke-width:${st.w||2};stroke-opacity:${st.o??1};${st.dash?'stroke-dasharray:'+st.dash:''}`},parent||layer);},
+    pts(xs,ys,st,parent){const gg=el('g',{},parent||layer);xs.forEach((x,i)=>el('circle',{cx:sx(x),cy:sy(ys[i]),r:st.r||3.6,style:`fill:${st.c};fill-opacity:${st.o??0.9};stroke:var(--panel);stroke-width:1`},gg));return gg;},
+    area(xs,ya,yb,st,parent){let d="";xs.forEach((x,i)=>{d+=(i?"L":"M")+sx(x)+","+sy(ya[i]);});for(let i=xs.length-1;i>=0;i--)d+="L"+sx(xs[i])+","+sy(yb[i]);d+="Z";return el('path',{d,style:`fill:${st.c};fill-opacity:${st.o??0.2};stroke:none`},parent||layer);},
+    text(x,y,s,st,parent){const t=el('text',{x:sx(x),y:sy(y),style:`fill:${st&&st.c||'var(--muted)'};font-size:${st&&st.size||12}px;font-family:var(--sans)`,'text-anchor':st&&st.anchor||'start'},parent||top);t.textContent=s;return t;},
+    heat(xg,yg,z,parent){const gg=el('g',{},parent||layer);let mn=Infinity,mx=-Infinity;z.forEach(r=>r.forEach(v=>{if(v<mn)mn=v;if(v>mx)mx=v;}));
+      const dx=(xg[1]-xg[0])/2, dy=(yg[1]-yg[0])/2;
+      for(let j=0;j<yg.length;j++)for(let i=0;i<xg.length;i++){const f=(z[j][i]-mn)/(mx-mn);const x0=sx(xg[i]-dx),x1=sx(xg[i]+dx),ya=sy(yg[j]+dy),yb=sy(yg[j]-dy);
+        el('rect',{x:x0,y:ya,width:x1-x0+0.6,height:yb-ya+0.6,style:`fill:var(--accent);fill-opacity:${(0.85*(1-f)**1.6+0.03).toFixed(3)}`},gg);}
+      return gg;}
+  };
+  return P;
+}
+function linspace(a,b,n){return Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function normGen(seed){const u=mulberry(seed);return()=>{let a=u()||1e-12,b=u();return Math.sqrt(-2*Math.log(a))*Math.cos(2*Math.PI*b);};}
+function probit(p){const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155211965],c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];const pl=0.02425;let q,r;if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}if(p<=1-pl){q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+const $=id=>document.getElementById(id);
+const PAL=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--accent)'];
+
+
+const L=R.lin,n=L.x.length,K=R.pk1,PP=R.pop,D=100,S7=R.step7,F=PP.fits.FOCE;
+function segs(id,cb){const box=$(id);box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v);}));}
+function curve(P,V,CL,st,tmax){const tt=linspace(0,tmax||25,90);return P.line(tt,tt.map(t=>D/V*Math.exp(-CL/V*t)),st);}
+/* 1 */
+const best=(()=>{let s=0;for(let i=0;i<n;i++){const r=L.y[i]-L.b0-L.b1*L.x[i];s+=r*r;}return s;})();
+function d1(){const a=+$('h1').value,b=+$('t1').value;let s=0;
+ const P=Plot($('c1'),{xlim:[0,10],ylim:[0,13],xlab:'x',ylab:'y'});
+ L.x.forEach((x,i)=>{P.line([x,x],[L.y[i],a+b*x],{c:'var(--c5)',w:1.4,o:.8});const r=L.y[i]-a-b*x;s+=r*r;});
+ P.pts(L.x,L.y,{c:'var(--ink)'});P.line([0,10],[a,a+10*b],{c:'var(--c1)',w:2.8});
+ $('r1').textContent=s.toFixed(1);$('m1').textContent=(s-best<0.05)?'This is the best line.':'Best possible: '+best.toFixed(1);}
+['h1','t1'].forEach(i=>$(i).addEventListener('input',d1));$('best1').addEventListener('click',()=>{$('h1').value=L.b0;$('t1').value=L.b1;d1();});d1();
+/* 2 */
+(function(){
+ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const xs=L.x, ys=L.y, ord=xs.map((x,i)=>i).sort((p,q)=>xs[p]-xs[q]);
+ const fitStats=(a,b)=>{let s=0;for(let i=0;i<n;i++){const r=ys[i]-a-b*xs[i];s+=r*r;}const sd=Math.sqrt(s/n);return{rss:s,sd};};
+ const dens=(y,m,sd)=>Math.exp(-0.5*((y-m)/sd)**2)/(sd*Math.sqrt(2*Math.PI));
+ const start=[6.2,0.05], opt=[L.b0,L.b1];
+ const path=[start.slice()];for(let k=0;k<14;k++){const p=path[path.length-1];path.push([p[0]+0.35*(opt[0]-p[0]),p[1]+0.35*(opt[1]-p[1])]);}
+ const ofvAt=p=>{const st=fitStats(p[0],p[1]);return n*Math.log(st.sd*st.sd)+n;};
+ const trace=path.map(ofvAt);
+ let mode='A', hi=ord[Math.floor(n*0.15)], timer=null, cur=opt.slice(), stepNow=0, anim=null;
+ const showcase=[ord[Math.floor(n*0.15)],ord[Math.floor(n*0.45)],ord[Math.floor(n*0.7)],ord[n-2]];
+ let sc=0;
+ function sci(v){if(v===0)return'0';const e=Math.floor(Math.log10(v));const sup={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};return (v/Math.pow(10,e)).toFixed(1)+' × 10'+String(e).split('').map(c=>sup[c]).join('');}
+ function bell(P,x0,m,sd,st){const yy=linspace(m-3.2*sd,m+3.2*sd,70),w=1.5;let d='';
+   yy.forEach((y,i)=>{d+=(i?'L':'M')+P.sx(x0+w*Math.exp(-0.5*((y-m)/sd)**2))+','+P.sy(y);});
+   d+='L'+P.sx(x0)+','+P.sy(yy[yy.length-1])+'L'+P.sx(x0)+','+P.sy(yy[0])+'Z';
+   el('path',{d,style:`fill:var(--c1);fill-opacity:${st.fo};stroke:var(--c1);stroke-opacity:${st.so};stroke-width:1.2`},P.layer);}
+ function draw(a,b){
+  const {sd}=fitStats(a,b);
+  const P=Plot($('c2'),{xlim:[0,10],ylim:[0,13],xlab:'x',ylab:'y'});
+  if(mode==='A'){
+    const x0=xs[hi],m=a+b*x0,z=(ys[hi]-m)/sd;
+    bell(P,x0,m,sd,{fo:.16,so:.8});
+    P.line([0,10],[a,a+10*b],{c:'var(--c1)',w:2.6});
+    P.line([x0,x0+1.5*Math.exp(-0.5*z*z)],[ys[hi],ys[hi]],{c:'var(--c2)',w:5});
+    P.pts(xs,ys,{c:'var(--ink)',o:.35});
+    P.pts([x0],[ys[hi]],{c:'var(--c2)',r:7,o:1});
+    P.text(x0+1.6*Math.exp(-0.5*z*z)+0.1,ys[hi]-0.1,'← bell height at this dot',{c:'var(--c2)',size:13});
+    P.text(x0+0.05,m+3.3*sd+0.2,'expected spread if this line is true',{c:'var(--c1)',size:12});
+  } else {
+    [1.5,5,8.5].forEach(x0=>bell(P,x0,a+b*x0,sd,{fo:.10,so:.45}));
+    P.line([0,10],[a,a+10*b],{c:'var(--c1)',w:2.8});
+    if(stepNow===path.length-1){P.line([0,10],[L.b0,L.b0+10*L.b1],{c:'var(--ink)',w:1.2,dash:'3 3'});}
+    xs.forEach((x,i)=>{const v=Math.exp(-0.5*((ys[i]-a-b*x)/sd)**2);
+      el('circle',{cx:P.sx(x),cy:P.sy(ys[i]),r:4.6,style:`fill:var(--c2);fill-opacity:${(0.12+0.88*v).toFixed(2)};stroke:var(--ink);stroke-width:1`},P.layer);});
+    P.text(0.2,12.3,'Dot colour: brighter = more believable',{c:'var(--muted)',size:12});
+  }
+  // bars
+  const vals=ord.map(i=>dens(ys[i],a+b*xs[i],sd));
+  const B=Plot($('c2b'),{xlim:[0,n],ylim:[0,0.45],xticks:[],ny:3,margin:{l:44,b:14,t:8,r:6}});
+  vals.forEach((v,k)=>{const i=ord[k];const isHi=(mode==='A'&&i===hi);
+    el('rect',{x:B.sx(k+0.12),y:B.sy(v),width:B.sx(k+0.88)-B.sx(k+0.12),height:B.sy(0)-B.sy(v),
+      style:`fill:${isHi?'var(--c2)':'var(--c1)'};fill-opacity:${isHi?1:(mode==='A'?.35:.8)}`},B.layer);});
+  const logL=vals.reduce((s,v)=>s+Math.log(v),0);
+  $('L2').textContent=sci(Math.exp(logL));
+  $('O2').textContent=(-2*logL-n*Math.log(2*Math.PI)).toFixed(2);
+  // trace
+  const T=Plot($('c2t'),{xlim:[0,path.length-1],ylim:[Math.floor(trace[trace.length-1])-3,Math.ceil(trace[0])+3],ny:3,nx:7,xlab:'step',margin:{l:44,b:34,t:8,r:8}});
+  if(mode==='B'){const k=stepNow;T.line([...Array(k+1).keys()],trace.slice(0,k+1),{c:'var(--c1)',w:2.2});T.pts([...Array(k+1).keys()],trace.slice(0,k+1),{c:'var(--c1)',r:3.4});
+    T.line([0,path.length-1],[trace[trace.length-1],trace[trace.length-1]],{c:'var(--muted)',w:1,dash:'4 4'});}
+  else T.text((path.length-1)/2,(trace[0]+trace[trace.length-1])/2,'Switch to ② to see the score fall',{anchor:'middle'});
+ }
+ function explainA(){const x0=xs[hi],m=L.b0+L.b1*x0,sd=Math.sqrt(L.ml_s2),v=dens(ys[hi],m,sd);
+  $('ex2').innerHTML='<b>The highlighted dot.</b> The bell shows where a dot at this spot <i>should</i> land if the line were true. The orange bar is how tall the bell is at the dot: <b>'+v.toFixed(3)+'</b>. A dot near the middle of the bell gets a tall bar; a dot out in the tail gets a short one. The same orange bar appears in the chart on the right. Multiply all '+n+' bars together and you get the likelihood.';}
+ function explainB(){const k=stepNow,last=path.length-1;
+  $('ex2').innerHTML=k===0?'<b>Step 0: a poor starting line.</b> Most dots sit far out in the bell\'s tails, so their bars are short and the score is bad. Press Play.'
+   :k<last?'<b>Step '+k+'.</b> Each step moves the line in the direction that makes the dots more believable. Bars grow, dots brighten, and the OFV falls. The bells also get narrower as the misses shrink.'
+   :'<b>Converged.</b> The line has stopped moving. This is the most believable line, and it sits exactly on the least-squares line from step 1 (dotted): intercept '+L.b0.toFixed(2)+', slope '+L.b1.toFixed(2)+'.';}
+ function stopAll(){if(timer){clearInterval(timer);timer=null;}if(anim){cancelAnimationFrame(anim);anim=null;}}
+ function setMode(v){stopAll();mode=v;$('next2').hidden=v!=='A';$('play2').hidden=v!=='B';$('reset2').hidden=v!=='B';
+  if(v==='A'){draw(L.b0,L.b1);explainA();timer=reduce?null:setInterval(()=>{sc=(sc+1)%showcase.length;hi=showcase[sc];draw(L.b0,L.b1);explainA();},3200);}
+  else{stepNow=0;cur=path[0].slice();draw(cur[0],cur[1]);explainB();$('play2').textContent='▶ Play';}}
+ $('next2').addEventListener('click',()=>{if(timer){clearInterval(timer);timer=null;}sc=(sc+1)%showcase.length;hi=showcase[sc];draw(L.b0,L.b1);explainA();});
+ function play(){if(stepNow>=path.length-1){stepNow=0;}
+  $('play2').textContent='❚❚ Pause';
+  const go=()=>{if(stepNow>=path.length-1){$('play2').textContent='▶ Replay';anim=null;explainB();return;}
+    const p0=path[stepNow],p1=path[stepNow+1],dur=reduce?0:650,t0=performance.now();
+    const fr=now=>{const u=dur?Math.min(1,(now-t0)/dur):1,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+      const a=p0[0]+(p1[0]-p0[0])*e,b=p0[1]+(p1[1]-p0[1])*e;
+      if(u<1){draw(a,b);anim=requestAnimationFrame(fr);}else{stepNow++;draw(p1[0],p1[1]);explainB();anim=setTimeout(go,reduce?400:250);}};
+    anim=requestAnimationFrame(fr);};
+  go();}
+ $('play2').addEventListener('click',()=>{if(anim){if(typeof anim==='number'){cancelAnimationFrame(anim);clearTimeout(anim);}anim=null;$('play2').textContent='▶ Play';return;}play();});
+ $('reset2').addEventListener('click',()=>setMode('B'));
+ segs('seg2',setMode);setMode('A');
+ (function(){const sd=Math.sqrt(L.ml_s2),i=showcase[0],m=L.b0+L.b1*xs[i],yo=ys[i],miss=yo-m,p=dens(yo,m,sd);
+  const P=Plot($('cbell'),{xlim:[m-3.4*sd,m+3.4*sd],ylim:[0,0.43],xlab:'y value at this dot\u2019s x',ylab:'bell height',ny:4,margin:{l:52,b:40,t:16,r:14}});
+  const g=linspace(m-3.4*sd,m+3.4*sd,200);
+  P.area(g,g.map(v=>dens(v,m,sd)),g.map(()=>0),{c:'var(--c1)',o:.10});
+  P.line(g,g.map(v=>dens(v,m,sd)),{c:'var(--c1)',w:2.6});
+  // line prediction
+  P.line([m,m],[0,dens(m,m,sd)],{c:'var(--ink)',w:1.4,dash:'4 4'});
+  P.text(m,0.415,'line\u2019s prediction',{anchor:'middle',c:'var(--ink)',size:13});
+  // spread
+  const ys_=dens(m+sd,m,sd);P.line([m,m+sd],[ys_,ys_],{c:'var(--c1)',w:3});
+  P.text(m+sd/2,ys_+0.015,'spread (\u03c3) = '+sd.toFixed(2),{anchor:'middle',c:'var(--c1)',size:13});
+  // miss
+  P.line([m,yo],[0.035,0.035],{c:'var(--c5)',w:3.4});
+  P.text((m+yo)/2,0.055,'miss = '+miss.toFixed(2),{anchor:'middle',c:'var(--c5)',size:13});
+  // p
+  P.line([yo,yo],[0,p],{c:'var(--c2)',w:4});
+  P.pts([yo],[0],{c:'var(--ink)',r:6.5,o:1});
+  P.text(yo-0.05*sd*(miss<0?-1:1),p+0.02,'p = bell height = '+p.toFixed(3),{anchor:miss<0?'start':'end',c:'var(--c2)',size:13});
+  P.text(yo,-0.0,'',{});
+  // piece & product
+  P.text(m+3.3*sd,0.30,'piece = (miss \u00f7 \u03c3)\u00b2 + log(\u03c3\u00b2)',{anchor:'end',c:'var(--c3)',size:13});
+  P.text(m+3.3*sd,0.27,'= '+((miss/sd)**2+Math.log(sd*sd)).toFixed(2)+' for this dot',{anchor:'end',c:'var(--c3)',size:13});
+  P.text(m+3.3*sd,0.20,'L = this p \u00d7 the other '+(n-1)+' p\u2019s',{anchor:'end',c:'var(--c4)',size:13});
+  P.text(m+3.3*sd,0.17,'OFV = sum of all '+n+' pieces',{anchor:'end',c:'var(--accent)',size:13});
+  P.text(yo,-0.0,'',{});
+ })();
+ (function(){const tip=$('tip2'),box=$('tipbox2');let justOpened=false;
+  function set(o){box.classList.toggle('open',o);tip.setAttribute('aria-expanded',o?'true':'false');}
+  tip.addEventListener('click',e=>{e.stopPropagation();set(!box.classList.contains('open'));});
+  tip.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();set(!box.classList.contains('open'));}if(e.key==='Escape')set(false);});
+  document.addEventListener('click',()=>set(false));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});})();
+ (function(){const sd=Math.sqrt(L.ml_s2),i=showcase[0],m=L.b0+L.b1*xs[i],miss=ys[i]-m,p=dens(ys[i],m,sd),piece=(miss/sd)**2+Math.log(sd*sd);
+  let tot=0;for(let j=0;j<n;j++){const r=ys[j]-L.b0-L.b1*xs[j];tot+=(r/sd)**2+Math.log(sd*sd);}
+  $('tipex').innerHTML='<b>Example, best line from step 1:</b> one dot has <span class="cm">miss</span> = '+miss.toFixed(2)+' and <span class="cs">spread</span> = '+sd.toFixed(2)+', so <span class="cp">p</span> = '+p.toFixed(3)+' and <span class="cd">piece</span> = ('+miss.toFixed(2)+' ÷ '+sd.toFixed(2)+')² + log('+sd.toFixed(2)+'²) = '+piece.toFixed(2)+'. Adding all '+n+' pieces gives <span class="co">OFV</span> = '+tot.toFixed(2)+', the number in the score box below.';})();
+})();
+/* 3 */
+(function(){const P=Plot($('c3'),{xlim:[0,25],ylim:[0,10],xlab:'time (hours)',ylab:'concentration'});
+ const tn=K.t.length,mt=K.t.reduce((a,b)=>a+b)/tn,mc=K.c.reduce((a,b)=>a+b)/tn;let sxy=0,sxx=0;K.t.forEach((t,i)=>{sxy+=(t-mt)*(K.c[i]-mc);sxx+=(t-mt)**2;});
+ const sl=sxy/sxx,ic=mc-sl*mt;P.line([0,25],[ic,ic+25*sl],{c:'var(--muted)',w:2,dash:'6 4'});
+ curve(P,K.V_log,K.CL_log,{c:'var(--c1)',w:2.8});P.pts(K.t,K.c,{c:'var(--ink)',r:4.5});})();
+/* 3a noise */
+(function(){const f=t=>D/K.V_log*Math.exp(-K.CL_log/K.V_log*t);const tt=linspace(0,25,140);
+ const sdf={add:t=>0.9,prop:t=>0.15*f(t),comb:t=>Math.sqrt((0.12*f(t))**2+0.5**2)};
+ const rn=normGen(321),zz=Array.from({length:24},()=>rn()),ts=linspace(0.5,24,24);
+ function d4(m){const P=Plot($('c4'),{xlim:[0,25],ylim:[-1.5,14],xlab:'time (hours)',ylab:'concentration'});
+  P.area(tt,tt.map(t=>f(t)+2*sdf[m](t)),tt.map(t=>f(t)-2*sdf[m](t)),{c:'var(--accent)',o:.22});
+  P.line(tt,tt.map(f),{c:'var(--c1)',w:2.8});P.pts(ts,ts.map((t,i)=>f(t)+sdf[m](t)*zz[i]),{c:'var(--ink)',r:3.6,o:.8});}
+ segs('seg4',d4);d4('prop');})();
+/* 3b partial derivative */
+(function(){const xb=L.x.reduce((p,q)=>p+q)/n;
+ const knobs={tilt:{lo:0,hi:1.5,best:L.b1,f:v=>ofvOf(L.b0,v),lab:'tilt (slope)'},height:{lo:-1,hi:6,best:L.b0,f:v=>ofvOf(v,L.b1),lab:'height (intercept)'}};
+ function ofvOf(a,b){let s=0;for(let i=0;i<n;i++){const r=L.y[i]-a-b*L.x[i];s+=r*r;}return n*Math.log(s/n)+n;}
+ let k='tilt';
+ function dpd(){const K_=knobs[k],u=+$('pdx').value,x=K_.lo+(K_.hi-K_.lo)*u;
+  const xs=linspace(K_.lo,K_.hi,160),ys=xs.map(K_.f),mn=Math.min(...ys),mx=Math.max(...ys);
+  const P=Plot($('cpd'),{xlim:[K_.lo,K_.hi],ylim:[mn-4,mx+4],xlab:K_.lab+' — the other knob held still',ylab:'score (OFV)'});
+  P.line(xs,ys,{c:'var(--c1)',w:2.6});
+  const h=(K_.hi-K_.lo)*1e-4,sl=(K_.f(x+h)-K_.f(x-h))/(2*h),y=K_.f(x),w=(K_.hi-K_.lo)*0.12;
+  P.line([x-w,x+w],[y-sl*w,y+sl*w],{c:'var(--c2)',w:3});
+  P.pts([K_.best],[K_.f(K_.best)],{c:'var(--ink)',r:4.5});P.pts([x],[y],{c:'var(--c2)',r:6.5,o:1});
+  const flat=Math.abs(x-K_.best)<(K_.hi-K_.lo)*0.006;
+  if(!flat){const dir=sl>0?-1:1,ax=x+dir*w*0.9,ay=y+(mx-mn)*0.10;
+   P.line([x,ax],[ay,ay],{c:'var(--c5)',w:2.6});
+   const tip=el('path',{d:`M${P.sx(ax)},${P.sy(ay)} l${-dir*10},-6 l0,12 z`,style:'fill:var(--c5)'},P.top);
+   P.text(x+dir*w*0.45,ay+(mx-mn)*0.05,'downhill',{c:'var(--c5)',anchor:'middle',size:12.5});}
+  $('pds').textContent=sl.toFixed(1);
+  $('pdm').textContent=flat?'Flat: this knob is at its best setting.':(sl>0?'Positive slope: turning this knob up makes the score worse, so turn it down.':'Negative slope: turning this knob up makes the score better, so turn it up.');}
+ $('pdx').addEventListener('input',dpd);segs('segpd',v=>{k=v;dpd();});dpd();})();
+/* 5,6 */
+function people(id,mode){const P=Plot($(id),{xlim:[0,25],ylim:[0,15],xlab:'time (hours)',ylab:'concentration'});
+ for(let i=0;i<PP.N;i++){const c=PAL[i%PAL.length];
+  if(mode==='sep')curve(P,PP.Vnp[i],PP.CLnp[i],{c,w:1.6,o:.85});else curve(P,PP.Veb[i],PP.CLeb[i],{c,w:1.6,o:.85});
+  P.pts(PP.t,PP.Y[i].map(Math.exp),{c,r:3.2,o:.85});}
+ if(mode==='link')curve(P,F.V,F.CL,{c:'var(--ink)',w:3.4});}
+people('c5','sep');people('c6','link');segs('seg6',v=>people('c6',v));
+/* 7 */
+(function(){const P=Plot($('c7'),{xlim:[0,25],ylim:[0,15],xlab:'time (hours)',ylab:'concentration'});
+ S7.draws.forEach(d=>curve(P,d[0],d[1],{c:'var(--c2)',w:1.2,o:.35}));
+ curve(P,F.V,F.CL,{c:'var(--ink)',w:2.4,dash:'7 4'});
+ P.pts(PP.t,PP.Y[S7.subject].map(Math.exp),{c:'var(--ink)',r:4.5});})();
+/* down: collapse */
+(function(){
+ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const T=PP.t,SEL=(()=>{const o=PP.CLeb.map((c,i)=>i).sort((p,q)=>PP.CLeb[p]-PP.CLeb[q]);return[o[0],o[4],o[7],o[11]];})(),N=SEL.length,tV=F.V,tCL=F.CL,tt=linspace(0,25,120);
+ const lpred=(V,CL,t)=>Math.log(D/V)-CL/V*t;
+ const res=SEL.map(s=>PP.Y[s]).map((row,ii)=>{const i=SEL[ii];return row.map((y,j)=>y-lpred(PP.Veb[i],PP.CLeb[i],T[j]));});const _x=PP.Y.map((row,i)=>row.map((y,j)=>y-lpred(PP.Veb[i],PP.CLeb[i],T[j])));
+ const etaV=SEL.map(i=>Math.log(PP.Veb[i]/tV)),etaC=SEL.map(i=>Math.log(PP.CLeb[i]/tCL));
+ const bcx=(c,l)=>l<1e-6?Math.log(c):(Math.pow(c,l)-1)/l;
+ const clamp=v=>Math.max(0,Math.min(1,v)),ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+ const notes=[
+  [0,0,'<b>Start: NONMEM.</b> 4 people, each with their own colour and their own curve. The dots scatter around each person\'s curve: that scatter is the noise (SIGMA).'],
+  [0.001,0.649,'<b>① Making everyone alike…</b> The between-person spread (OMEGA) shrinks toward zero. Each coloured curve, with its dots, slides toward the typical curve, and the colours fade.'],
+  [0.65,0.999,'<b>① …and merging the dots.</b> Everyone now shares one curve, so there is no reason to keep 4 people. The 4 dots at each time point merge into one, as if a single person had been measured.'],
+  [1,1,'<b>One curve, one dot per time point.</b> No more people, no more averaging. This is ordinary nonlinear regression, just like step 3: one curve squiggled through the dots.'],
+  [1.001,1.999,'<b>② Straightening…</b> We switch to log(concentration). Because the drug halves at a steady pace, the bend melts away, and the dots ride along with the line.'],
+  [2,2,'<b>A straight line through scattered dots.</b> On the log scale the scatter is even, so this is already linear regression, the same picture as step 1.'],
+  [2.001,2.999,'<b>③ Turning the noise off…</b> Each dot slides onto the line. (Only to show the line the dots come from: real data always has some noise.)'],
+  [3,3,'<b>Just the line.</b> This is the straight line that linear regression squiggles through dots. NONMEM is this, plus a curve, plus people, plus the averaging over them.']];
+ function draw(p){
+  const w=1-ease(clamp(p/0.6)),mg=ease(clamp((p-0.65)/0.35)),RP=1,s=ease(clamp(p-1)),e=1-ease(clamp(p-2)),lam=1-s;
+  const vi=i=>tV*Math.exp(w*etaV[i]),ci=i=>tCL*Math.exp(w*etaC[i]);
+  const tf=lc=>bcx(Math.exp(lc),lam);
+  let lo=Infinity,hi=-Infinity;const curves=[],dots=[];
+  for(let i=0;i<N;i++){const cv=tt.map(t=>tf(lpred(vi(i),ci(i),t)));const dv=T.map((t,j)=>tf(lpred(vi(i),ci(i),t)+2.2*e*((1-mg)*res[i][j]+mg*res[RP][j])));
+   curves.push(cv);dots.push(dv);cv.concat(dv).forEach(v=>{if(v<lo)lo=v;if(v>hi)hi=v;});}
+  const typ=tt.map(t=>tf(lpred(tV,tCL,t)));
+  let ylim;if(s===0)ylim=[0,Math.max(16,Math.ceil(hi*1.05))];else{const pad=(hi-lo)*0.06;ylim=[lo-pad,hi+pad];}
+  const P=Plot($('ccl'),{xlim:[0,25],ylim,yticks:s===0?undefined:[],xlab:'time (hours)',ylab:s===0?'concentration':s>0.999?'log(concentration)':'concentration → log'});
+  const mix=(c,f)=>`color-mix(in srgb, ${c} ${(f*100).toFixed(0)}%, var(--ink))`;
+  for(let i=0;i<N;i++){const col=mix(['var(--c1)','var(--c2)','var(--c3)','var(--c4)'][i],w);
+   P.line(tt,curves[i],{c:col,w:1.8,o:.85});
+   if(i!==RP&&mg>0.999)continue;P.pts(T,dots[i],{c:col,r:4,o:i===RP?.9:.85*(1-0.5*mg)});}
+  if(w<0.02)P.line(tt,typ,{c:'var(--ink)',w:3.2});else P.line(tt,typ,{c:'var(--ink)',w:2.2,dash:'7 5',o:.7});
+  if(s>0.999&&e<0.02){const y0=typ[0],y1=typ[typ.length-1];P.text(24.5,y0+(y1-y0)*0.98+(ylim[1]-ylim[0])*0.06,'y = height + tilt × x',{anchor:'end',c:'var(--ink)',size:14});}
+  const k=Math.round(p*1000)/1000;const nt=notes.find(n=>k>=n[0]&&k<=n[1])||notes[0];$('clnote').innerHTML=nt[2];
+document.querySelectorAll('#clstages button').forEach(bt=>bt.classList.toggle('on',+bt.dataset.s===(k>=3?3:k===2?2:k===1?1:k===0?0:-1)));
+ }
+ let an=null;
+ function animateTo(target,dur){if(an)cancelAnimationFrame(an);const from=+$('clp').value,t0=performance.now();dur=reduce?0:dur;
+  const fr=now=>{const u=dur?Math.min(1,(now-t0)/dur):1;const v=from+(target-from)*u;$('clp').value=v;draw(v);if(u<1)an=requestAnimationFrame(fr);else{an=null;}};an=requestAnimationFrame(fr);}
+ let playing=false;
+ function play(){if(+$('clp').value>=2.999){$('clp').value=0;draw(0);}playing=true;$('clplay').textContent='❚❚ Pause';
+  const seq=()=>{if(!playing)return;const v=+$('clp').value;if(v>=2.999){playing=false;$('clplay').textContent='↺ Replay';return;}
+   const nxt=Math.min(3,Math.floor(v+1e-6)+1);const dur=3000*(nxt-v);const t0=performance.now(),from=v;
+   const fr=now=>{if(!playing)return;const u=reduce?1:Math.min(1,(now-t0)/dur),x=from+(nxt-from)*u;$('clp').value=x;draw(x);
+    if(u<1)an=requestAnimationFrame(fr);else{an=null;setTimeout(seq,reduce?600:1800);}};an=requestAnimationFrame(fr);};seq();}
+ function pause(){playing=false;if(an)cancelAnimationFrame(an);an=null;$('clplay').textContent='▶ Play';}
+ $('clplay').addEventListener('click',()=>playing?pause():play());
+ $('clp').addEventListener('input',()=>{pause();draw(+$('clp').value);});
+ document.querySelectorAll('#clstages button').forEach(bt=>bt.addEventListener('click',()=>{pause();animateTo(+bt.dataset.s,900);}));
+ draw(0);
+})();
+/* caution */
+(function(){const NQ=300,QZ=Array.from({length:NQ},(_,k)=>probit((k+0.5)/NQ)),w=0.5,V=10,CL=2,tt=linspace(0,24,97);
+ const typ=tt.map(t=>D/V*Math.exp(-CL/V*t)),mean=tt.map(t=>{let s=0;for(const z of QZ)s+=D/V*Math.exp(-CL*Math.exp(w*z)/V*t);return s/NQ;});
+ const P=Plot($('cc'),{xlim:[0,24],ylim:[0,10.5],xlab:'time (hours)',ylab:'concentration',nx:5});
+ P.area(tt,mean,typ,{c:'var(--c5)',o:.22});P.line(tt,typ,{c:'var(--ink)',w:2.6});P.line(tt,mean,{c:'var(--c5)',w:2.6,dash:'7 4'});})();
+})();
+
+</script>
+<script>
+/* Series motion layer: staggered reveal for content below the fold + top-bar chapter state */
+(function(){
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if('IntersectionObserver' in window){
+    /* each group's children come in 60 ms apart; nothing already on screen is ever hidden */
+    var groups=[].slice.call(document.querySelectorAll('main .rail, main .step, main .segment, main .band, main .switches, main > h2, main > figure'));
+    var els=[];
+    groups.forEach(function(g){
+      var kids=g.matches('h2, figure')?[g]:[].slice.call(g.children);
+      kids.forEach(function(k,i){if(k.getBoundingClientRect().top>innerHeight){k.style.setProperty('--d',(Math.min(i,4)*60)+'ms');k.classList.add('rv');els.push(k);}});
+    });
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px',threshold:.01});
+    els.forEach(function(e){io.observe(e);});
+    var links=[].slice.call(document.querySelectorAll('nav.toc a.lnk'));
+    var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+    var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.removeAttribute('aria-current');});var a=map[e.target.id];if(a)a.setAttribute('aria-current','true');}});},{rootMargin:'-40% 0px -55% 0px'});
+    Object.keys(map).forEach(function(id){var s=document.getElementById(id);if(s)io2.observe(s);});
+  }
+  /* hash links: jump instantly when reduced motion is on */
+  if(reduce)document.documentElement.style.scrollBehavior='auto';
+})();
+</script>
+</body>
+</html>
